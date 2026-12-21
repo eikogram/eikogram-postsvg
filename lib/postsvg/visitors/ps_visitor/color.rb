@@ -29,7 +29,33 @@ module Postsvg
           @graphics.update(fill_color: color, stroke_color: color)
         end
 
+        # Colour spaces, patterns and shading are not rendered. Each is a
+        # declared loss; the current paint is left unchanged.
+        def visit_setcolorspace(_op, _ctx)
+          @stack.pop
+          record_color_loss("setcolorspace", "colour space ignored; current colour kept")
+        end
+
+        def visit_setcolor(_op, _ctx)
+          record_color_loss("setcolor", "colour components ignored; current colour kept")
+        end
+
+        def visit_setpattern(_op, _ctx)
+          record_color_loss("setpattern", "pattern paint ignored; current colour kept")
+        end
+
+        def visit_shfill(_op, _ctx)
+          @stack.pop
+          record_color_loss("shfill", "shading fill omitted")
+        end
+
         private
+
+        def record_color_loss(feature, detail)
+          @ledger.record(direction: :ps_to_svg, feature: feature,
+                         kind: :dropped, detail: detail)
+          @builder.comment("unhandled operator: #{feature}")
+        end
 
         # HSB to RGB. Standard algorithm.
         def hsb_to_color(h, s, v)

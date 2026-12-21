@@ -53,6 +53,9 @@ module Postsvg
       # Public entry: dispatch an operator node. Called from
       # Model::Operator#accept.
       def dispatch(method_name, operator, ctx)
+        # A newer postscript release may register operators this visitor has
+        # no handler for; those fall back to the unhandled-operator ledger entry.
+        method_name = :visit_unknown unless self.class.public_method_defined?(method_name)
         public_send(method_name, operator, ctx)
       end
 
