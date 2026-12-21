@@ -17,7 +17,7 @@ module LedgerCorpus
   REPORT = File.join(ROOT, "ledger/corpus.yml")
 
   def self.generate
-    require "postsvg"
+    require "eikogram/postsvg"
 
     paths = Dir.glob("{ps2svg/**/*.{ps,eps},round_trip/**/*.svg}", base: ROOT)
     YAML.dump(paths.sort.to_h { |path| [path, convert(path)] })
@@ -26,12 +26,12 @@ module LedgerCorpus
   def self.convert(path)
     source = File.read(File.join(ROOT, path))
     _, ledger = if path.end_with?(".svg")
-                  Postsvg.to_ps_with_ledger(source)
+                  Eikogram::Postsvg.to_ps_with_ledger(source)
                 else
-                  Postsvg.to_svg_with_ledger(source)
+                  Eikogram::Postsvg.to_svg_with_ledger(source)
                 end
     { "status" => "ok", "ledger" => ledger.to_h }
-  rescue Postsvg::Error => e
+  rescue Eikogram::Postsvg::Error => e
     { "status" => "error", "class" => e.class.name, "message" => e.message }
   end
   private_class_method :convert
@@ -49,7 +49,7 @@ end
 namespace :round_trip do
   desc "Regenerate pinned PostScript output for the round-trip corpus"
   task :regenerate_goldens do
-    require "postsvg"
+    require "eikogram/postsvg"
 
     root = File.expand_path("spec/fixtures/round_trip", __dir__)
     manifest = YAML.safe_load_file(File.join(root, "manifest.yml"))
@@ -57,7 +57,7 @@ namespace :round_trip do
     manifest.fetch("fixtures").each do |entry|
       svg_path = File.join(root, entry.fetch("file"))
       golden_path = svg_path.sub(/\.svg\z/, ".ps.golden")
-      File.binwrite(golden_path, Postsvg.to_ps(File.read(svg_path)))
+      File.binwrite(golden_path, Eikogram::Postsvg.to_ps(File.read(svg_path)))
     end
   end
 end
@@ -67,7 +67,7 @@ module CanonicalSvgCorpus # rubocop:disable Style/OneClassPerFile
   OUTPUT = File.join(ROOT, "canonical_svg")
 
   def self.generate
-    require "postsvg"
+    require "eikogram/postsvg"
 
     goldens = {}
     fixtures = Dir.glob("{ps2svg/new_tests/*.ps,round_trip/**/*.ps.golden}", base: ROOT)
@@ -80,11 +80,11 @@ module CanonicalSvgCorpus # rubocop:disable Style/OneClassPerFile
   end
 
   def self.convert(source)
-    svg = Postsvg.to_svg(File.read(File.join(ROOT, source))).b
+    svg = Eikogram::Postsvg.to_svg(File.read(File.join(ROOT, source))).b
     golden = source.sub(/\.ps(?:\.golden)?\z/, ".svg.golden")
     [{ "status" => "ok", "golden" => golden,
        "sha256" => Digest::SHA256.hexdigest(svg) }, svg]
-  rescue Postsvg::Error => e
+  rescue Eikogram::Postsvg::Error => e
     [{ "status" => "error", "class" => e.class.name, "message" => e.message }, nil]
   end
   private_class_method :convert

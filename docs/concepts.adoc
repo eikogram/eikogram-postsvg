@@ -3,7 +3,7 @@
 
 == Purpose
 
-This section explains the fundamental concepts behind Postsvg's architecture and operation. Understanding these concepts will help you use Postsvg effectively and troubleshoot issues when they arise.
+This section explains the fundamental concepts behind Eikogram::Postsvg's architecture and operation. Understanding these concepts will help you use Eikogram::Postsvg effectively and troubleshoot issues when they arise.
 
 == References
 
@@ -27,13 +27,13 @@ This section explains the fundamental concepts behind Postsvg's architecture and
 == Core Concepts Topics
 
 link:concepts/postscript-language.adoc[**PostScript Language**]::
-Overview of the PostScript language, its stack-based execution model, and how Postsvg interprets it.
+Overview of the PostScript language, its stack-based execution model, and how Eikogram::Postsvg interprets it.
 
 link:concepts/conversion-pipeline.adoc[**Conversion Pipeline**]::
 The three-stage architecture: tokenization/parsing, interpretation/execution, and SVG generation.
 
 link:concepts/graphics-state.adoc[**Graphics State Management**]::
-How Postsvg maintains and manipulates the graphics state throughout conversion.
+How Eikogram::Postsvg maintains and manipulates the graphics state throughout conversion.
 
 link:concepts/coordinate-systems.adoc[**Coordinate Systems**]::
 Understanding PostScript's bottom-left origin vs SVG's top-left origin, and how transformations work.
@@ -69,7 +69,7 @@ The process of generating clean, standards-compliant SVG from interpreted PostSc
 
 === Stage 1: Tokenization and Parsing
 
-The [`Tokenizer`](../lib/postsvg/tokenizer.rb:8) class reads the PostScript file and breaks it into tokens:
+The [`Tokenizer`](../lib/eikogram/postsvg/tokenizer.rb:8) class reads the PostScript file and breaks it into tokens:
 
 * Numbers (integers and floats)
 * Operators (commands like `moveto`, `lineto`)
@@ -80,7 +80,7 @@ The [`Tokenizer`](../lib/postsvg/tokenizer.rb:8) class reads the PostScript file
 
 === Stage 2: Interpretation and Execution
 
-The [`Interpreter`](../lib/postsvg/interpreter.rb:9) class executes PostScript commands using:
+The [`Interpreter`](../lib/eikogram/postsvg/interpreter.rb:9) class executes PostScript commands using:
 
 * **Operand Stack**: Stores values for operators
 * **Dictionary Stack**: Manages variable definitions
@@ -89,7 +89,7 @@ The [`Interpreter`](../lib/postsvg/interpreter.rb:9) class executes PostScript c
 
 === Stage 3: SVG Generation
 
-The [`SvgGenerator`](../lib/postsvg/svg_generator.rb:7) class creates SVG output:
+The [`SvgGenerator`](../lib/eikogram/postsvg/svg_generator.rb:7) class creates SVG output:
 
 * Transforms coordinates from PostScript to SVG space
 * Converts paths to SVG path data format
@@ -98,7 +98,7 @@ The [`SvgGenerator`](../lib/postsvg/svg_generator.rb:7) class creates SVG output
 
 == Graphics State Model
 
-The graphics state is a critical concept in both PostScript and Postsvg. It maintains all parameters that affect how graphics are rendered:
+The graphics state is a critical concept in both PostScript and Eikogram::Postsvg. It maintains all parameters that affect how graphics are rendered:
 
 **Transformation Matrix**:: Current coordinate transformation (CTM)
 **Current Path**:: Path being constructed
@@ -153,7 +153,7 @@ PostScript (0,0 at bottom-left)    SVG (0,0 at top-left)
         0      100                     0      100
 ----
 
-Postsvg handles this transformation automatically by:
+Eikogram::Postsvg handles this transformation automatically by:
 
 1. Flipping the Y-coordinate: `svg_y = height - ps_y`
 2. Adjusting the viewBox to match the BoundingBox

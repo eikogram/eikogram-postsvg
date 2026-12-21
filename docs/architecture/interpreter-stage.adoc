@@ -3,7 +3,7 @@
 
 == Purpose
 
-This document describes the Interpreter Stage of Postsvg's conversion pipeline, which executes PostScript commands and builds the SVG representation. Understanding the interpreter helps developers comprehend command execution, stack management, dictionary operations, and how PostScript semantics are implemented.
+This document describes the Interpreter Stage of Eikogram::Postsvg's conversion pipeline, which executes PostScript commands and builds the SVG representation. Understanding the interpreter helps developers comprehend command execution, stack management, dictionary operations, and how PostScript semantics are implemented.
 
 == References
 
@@ -31,7 +31,7 @@ This document describes the Interpreter Stage of Postsvg's conversion pipeline, 
 
 === Class Structure
 
-**Location:** [`lib/postsvg/interpreter.rb`](../../lib/postsvg/interpreter.rb:9)
+**Location:** [`lib/eikogram/postsvg/interpreter.rb`](../../lib/eikogram/postsvg/interpreter.rb:9)
 
 **Responsibilities:**
 
@@ -55,7 +55,7 @@ This document describes the Interpreter Stage of Postsvg's conversion pipeline, 
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:12
+# lib/eikogram/postsvg/interpreter.rb:12
 def initialize(strict_mode: false)
   @context = ExecutionContext.new
   @registry = Commands::Registry.default
@@ -67,7 +67,7 @@ end
 
 **Initialization Steps:**
 
-1. Create fresh [`ExecutionContext`](../../lib/postsvg/execution_context.rb:9)
+1. Create fresh [`ExecutionContext`](../../lib/eikogram/postsvg/execution_context.rb:9)
 2. Load default command registry
 3. Configure strict/lenient error handling
 4. Initialize state tracking variables
@@ -78,7 +78,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:20
+# lib/eikogram/postsvg/interpreter.rb:20
 def interpret(tokens, bounding_box = nil)
   @bbox = bounding_box
   @context.instance_variable_set(:@bbox, bounding_box)
@@ -174,7 +174,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:29
+# lib/eikogram/postsvg/interpreter.rb:29
 num_str = token.value
 num = if num_str.include?(".") || num_str.match?(/[eE]/)
         num_str.to_f  # Float
@@ -212,7 +212,7 @@ Token("100.")    → 100.0 (Float)
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:77
+# lib/eikogram/postsvg/interpreter.rb:77
 def parse_procedure(tokens, start_index)
   procedure = []
   depth = 1
@@ -277,7 +277,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:97
+# lib/eikogram/postsvg/interpreter.rb:97
 def parse_array(tokens, start_index)
   array = []
   index = start_index
@@ -330,7 +330,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:125
+# lib/eikogram/postsvg/interpreter.rb:125
 def parse_dict(tokens, start_index)
   dict = {}
   index = start_index
@@ -388,7 +388,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:177
+# lib/eikogram/postsvg/interpreter.rb:177
 def execute_operator(op, tokens, current_index)
   # Step 1: Check dictionary stack for user-defined operators
   dict_val = @context.lookup(op)
@@ -442,7 +442,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:215
+# lib/eikogram/postsvg/interpreter.rb:215
 def execute_procedure(tokens, proc_tokens, current_index)
   # Insert procedure tokens into token stream
   tokens.insert(current_index + 1, *proc_tokens)
@@ -483,7 +483,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:196
+# lib/eikogram/postsvg/interpreter.rb:196
 if @strict_mode
   raise ConversionError, "Error executing operator '#{op}': #{e.message}"
 end
@@ -493,7 +493,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:201
+# lib/eikogram/postsvg/interpreter.rb:201
 @context.svg_output[:paths] << "<!-- Error executing #{op}: #{e.message} -->"
 ----
 
@@ -503,7 +503,7 @@ end
 
 === Context Architecture
 
-**Location:** [`lib/postsvg/execution_context.rb`](../../lib/postsvg/execution_context.rb:9)
+**Location:** [`lib/eikogram/postsvg/execution_context.rb`](../../lib/eikogram/postsvg/execution_context.rb:9)
 
 **Components:**
 
@@ -519,7 +519,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:33
+# lib/eikogram/postsvg/execution_context.rb:33
 def push(value)
   @stack << value
 end
@@ -529,7 +529,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:37
+# lib/eikogram/postsvg/execution_context.rb:37
 def pop
   @stack.pop
 end
@@ -539,7 +539,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:41
+# lib/eikogram/postsvg/execution_context.rb:41
 def pop_number(default = 0)
   v = @stack.pop
   return v if v.is_a?(Numeric)
@@ -562,7 +562,7 @@ Stack State:  [10]      [10,20]   [10]     [10,30]
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:26
+# lib/eikogram/postsvg/execution_context.rb:26
 @global_dict = {}
 @dict_stack = [@global_dict]
 ----
@@ -581,7 +581,7 @@ Dictionary Stack:
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:93
+# lib/eikogram/postsvg/execution_context.rb:93
 def define(key, value)
   @dict_stack.last[key.to_s] = value if key
 end
@@ -591,7 +591,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:96
+# lib/eikogram/postsvg/execution_context.rb:96
 def lookup(name)
   @dict_stack.reverse_each do |dict|
     return dict[name] if dict.key?(name)
@@ -620,7 +620,7 @@ x                      % Looks up → 10 (global)
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:54
+# lib/eikogram/postsvg/execution_context.rb:54
 def save_graphics_state
   @saved_ctm_at_gsave = clone_matrix(@graphics_state[:ctm])
 
@@ -638,7 +638,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:68
+# lib/eikogram/postsvg/execution_context.rb:68
 def restore_graphics_state
   return if @g_stack.empty?
 
@@ -666,7 +666,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:24
+# lib/eikogram/postsvg/execution_context.rb:24
 @svg_output = { defs: [], paths: [], text: [] }
 ----
 
@@ -689,7 +689,7 @@ end
 
 === PathBuilder Architecture
 
-**Location:** [`lib/postsvg/path_builder.rb`](../../lib/postsvg/path_builder.rb:7)
+**Location:** [`lib/eikogram/postsvg/path_builder.rb`](../../lib/eikogram/postsvg/path_builder.rb:7)
 
 **Purpose:** Build SVG path data string incrementally.
 
@@ -710,7 +710,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:22
+# lib/eikogram/postsvg/path_builder.rb:22
 def move_to(x, y)
   @parts << "M #{num_fmt(x)} #{num_fmt(y)}"
   @last_command = :move
@@ -723,7 +723,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:34
+# lib/eikogram/postsvg/path_builder.rb:34
 def line_to(x, y)
   @parts << "L #{num_fmt(x)} #{num_fmt(y)}"
   @last_command = :line
@@ -736,7 +736,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:46
+# lib/eikogram/postsvg/path_builder.rb:46
 def curve_to(x1, y1, x2, y2, x, y)
   @parts << "C #{num_fmt(x1)} #{num_fmt(y1)} " \
             "#{num_fmt(x2)} #{num_fmt(y2)} " \
@@ -751,7 +751,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:70
+# lib/eikogram/postsvg/path_builder.rb:70
 def close
   @parts << "Z"
   @last_command = :close
@@ -792,7 +792,7 @@ Step 4: close            → parts = ["M 10 20", "L 30 40", "L 50 40", "Z"]
 
 === Matrix Operations
 
-**Location:** [`lib/postsvg/matrix.rb`](../../lib/postsvg/matrix.rb:6)
+**Location:** [`lib/eikogram/postsvg/matrix.rb`](../../lib/eikogram/postsvg/matrix.rb:6)
 
 **Representation:** Affine transformation matrix `[a b c d e f]`
 
@@ -800,7 +800,7 @@ Step 4: close            → parts = ["M 10 20", "L 30 40", "L 50 40", "Z"]
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:18
+# lib/eikogram/postsvg/matrix.rb:18
 def multiply(matrix)
   result = Matrix.new
   result.a = (@a * matrix.a) + (@c * matrix.b)
@@ -819,7 +819,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:29
+# lib/eikogram/postsvg/matrix.rb:29
 def translate(tx, ty)
   multiply(Matrix.new(e: tx, f: ty))
 end
@@ -829,7 +829,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:33
+# lib/eikogram/postsvg/matrix.rb:33
 def scale(sx, sy)
   multiply(Matrix.new(a: sx, d: sy))
 end
@@ -839,7 +839,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:37
+# lib/eikogram/postsvg/matrix.rb:37
 def rotate(degrees)
   radians = degrees * Math::PI / 180.0
   m = Matrix.new
@@ -857,7 +857,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:61
+# lib/eikogram/postsvg/matrix.rb:61
 def apply_point(x, y)
   {
     x: (x * @a) + (y * @c) + @e,
@@ -884,7 +884,7 @@ Result: (20, 30)
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:219
+# lib/eikogram/postsvg/interpreter.rb:219
 def generate_svg_document(svg_out, bbox)
   width = num_fmt(bbox[:width])
   height = num_fmt(bbox[:height])
@@ -918,7 +918,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:246
+# lib/eikogram/postsvg/interpreter.rb:246
 def num_fmt(n)
   return "0" if n.nil?
   return "0" if n.respond_to?(:nan?) && n.nan?
@@ -1100,7 +1100,7 @@ describe "complete interpretation" do
       fill
     PS
 
-    svg = Postsvg.convert(ps)
+    svg = Eikogram::Postsvg.convert(ps)
     expect(svg).to include('M 0 0 L 100 0 L 100 100 L 0 100 Z')
     expect(svg).to include('fill=')
   end

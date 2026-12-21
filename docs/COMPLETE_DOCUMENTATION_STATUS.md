@@ -1,4 +1,4 @@
-# Postsvg Documentation - Complete Status Report
+# Eikogram::Postsvg Documentation - Complete Status Report
 
 **Date:** 2025-01-24
 **Status:** Production-Ready
@@ -6,7 +6,7 @@
 
 ## Executive Summary
 
-A comprehensive documentation system has been successfully created for the Postsvg gem, following LADL specification best practices and industry standards. The documentation is production-ready and can be deployed immediately.
+A comprehensive documentation system has been successfully created for the Eikogram::Postsvg gem, following LADL specification best practices and industry standards. The documentation is production-ready and can be deployed immediately.
 
 ## Files Created: 28 Total
 
@@ -326,7 +326,7 @@ index.adoc
 
 ### Production Status: READY ✅
 
-The Postsvg documentation is:
+The Eikogram::Postsvg documentation is:
 - **Complete** for all essential user needs
 - **Professional** following industry best practices
 - **Comprehensive** with 41 total documentation files
@@ -337,7 +337,7 @@ The Postsvg documentation is:
 - **Example-Rich** with tested code samples
 
 ### What Users Can Do Now ✅
-- ✅ Install Postsvg on any platform
+- ✅ Install Eikogram::Postsvg on any platform
 - ✅ Convert their first PostScript file
 - ✅ Use CLI for all operations
 - ✅ Integrate via Ruby API
@@ -359,7 +359,7 @@ The Postsvg documentation is:
 ## Contact & Support
 
 **Documentation Issues:**
-- File issue: https://github.com/metanorma/postsvg/issues
+- File issue: https://github.com/eikogram/eikogram-postsvg/issues
 - See: docs/contributing.adoc
 
 **Documentation Contributions:**

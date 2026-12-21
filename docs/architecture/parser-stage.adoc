@@ -4,7 +4,7 @@
 
 == Purpose
 
-This document describes the Parser Stage of Postsvg's conversion pipeline, which transforms raw PostScript source code into structured tokens through lexical analysis. Understanding the parser helps developers comprehend token classification, string handling, number parsing, and how PostScript syntax is decomposed for interpretation.
+This document describes the Parser Stage of Eikogram::Postsvg's conversion pipeline, which transforms raw PostScript source code into structured tokens through lexical analysis. Understanding the parser helps developers comprehend token classification, string handling, number parsing, and how PostScript syntax is decomposed for interpretation.
 
 == References
 
@@ -29,7 +29,7 @@ This document describes the Parser Stage of Postsvg's conversion pipeline, which
 
 === Class Structure
 
-**Location:** [`lib/postsvg/tokenizer.rb`](../../lib/postsvg/tokenizer.rb:8)
+**Location:** [`lib/eikogram/postsvg/tokenizer.rb`](../../lib/eikogram/postsvg/tokenizer.rb:8)
 
 **Responsibilities:**
 
@@ -45,7 +45,7 @@ This document describes the Parser Stage of Postsvg's conversion pipeline, which
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:5
+# lib/eikogram/postsvg/tokenizer.rb:5
 Token = Struct.new(:type, :value, keyword_init: true)
 
 # Usage:
@@ -120,7 +120,7 @@ Token.new(type: "string", value: "Hello World")
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:9
+# lib/eikogram/postsvg/tokenizer.rb:9
 def self.tokenize(ps_code)
   # Step 1: Remove comments (% to end of line)
   ps = ps_code.gsub(/%[^\n\r]*/, " ")
@@ -163,7 +163,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:11
+# lib/eikogram/postsvg/tokenizer.rb:11
 ps = ps_code.gsub(/%[^\n\r]*/, " ")
 ----
 
@@ -221,7 +221,7 @@ The tokenizer tries patterns in priority order:
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:40
+# lib/eikogram/postsvg/tokenizer.rb:40
 -?(?:\d+\.\d+|\d+\.|\.\d+|\d+)(?:[eE][+-]?\d+)?
 ----
 
@@ -305,7 +305,7 @@ num = if num_str.include?(".") || num_str.match?(/[eE]/)
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:79
+# lib/eikogram/postsvg/tokenizer.rb:79
 def self.match_string(ps, index)
   result = +""
   i = index + 1  # Skip opening (
@@ -406,7 +406,7 @@ Depth:      1  1  1  1  1  1  1  1  1  1  1  2  2  2  2  2  2  2  2  3  3  3  3 
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:103
+# lib/eikogram/postsvg/tokenizer.rb:103
 # \ddd where d = 0-7 (octal digit)
 if ps[i].between?("0", "7")
   octal = ps[i]
@@ -475,7 +475,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:142
+# lib/eikogram/postsvg/tokenizer.rb:142
 def self.match_hex_string(ps, index)
   i = index + 1
   hex_content = +""
@@ -558,7 +558,7 @@ PostScript specification allows odd-length hex strings (implicit trailing 0):
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:65
+# lib/eikogram/postsvg/tokenizer.rb:65
 %r{\A/?[A-Za-z_\-.?*][A-Za-z0-9_\-.?*]*}
 ----
 
@@ -582,7 +582,7 @@ PostScript specification allows odd-length hex strings (implicit trailing 0):
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:66
+# lib/eikogram/postsvg/tokenizer.rb:66
 value = match[0]
 if value.start_with?("/")
   # Name: remove leading slash
@@ -654,7 +654,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:46
+# lib/eikogram/postsvg/tokenizer.rb:46
 return [Token.new(type: "brace", value: ps[index]), index + 1]
   if ["{", "}"].include?(ps[index])
 ----
@@ -685,7 +685,7 @@ Token(type: "operator", value: "def")
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:50
+# lib/eikogram/postsvg/tokenizer.rb:50
 return [Token.new(type: "bracket", value: ps[index]), index + 1]
   if ["[", "]"].include?(ps[index])
 ----
@@ -717,7 +717,7 @@ Token(type: "operator", value: "def")
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:54
+# lib/eikogram/postsvg/tokenizer.rb:54
 return [Token.new(type: "dict", value: ps[index, 2]), index + 2]
   if ["<<", ">>"].include?(ps[index, 2])
 ----
@@ -757,7 +757,7 @@ Token(type: "dict", value: ">>")
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:18
+# lib/eikogram/postsvg/tokenizer.rb:18
 index += 1 while index < ps.length && ps[index].match?(/\s/)
 ----
 
@@ -850,7 +850,7 @@ fill
 
 [source,ruby]
 ----
-# lib/postsvg/tokenizer.rb:27
+# lib/eikogram/postsvg/tokenizer.rb:27
 if token
   tokens << token
   index = new_index

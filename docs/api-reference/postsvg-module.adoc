@@ -1,10 +1,10 @@
-= Postsvg Module
+= Eikogram::Postsvg Module
 :page-nav_order: 1
 :page-parent: API Reference
 
 == Purpose
 
-This document details the main [`Postsvg`](../../lib/postsvg.rb:10) module which provides the primary Ruby API for converting PostScript and EPS files to SVG format. The module offers simple, high-level methods for quick conversions.
+This document details the main [`Eikogram::Postsvg`](../../lib/eikogram/postsvg.rb:10) module which provides the primary Ruby API for converting PostScript and EPS files to SVG format. The module offers simple, high-level methods for quick conversions.
 
 == References
 
@@ -23,10 +23,10 @@ This document details the main [`Postsvg`](../../lib/postsvg.rb:10) module which
 
 == Module Overview
 
-The [`Postsvg`](../../lib/postsvg.rb:10) module provides two main convenience methods:
+The [`Eikogram::Postsvg`](../../lib/eikogram/postsvg.rb:10) module provides two main convenience methods:
 
-* [`convert(ps_content)`](../../lib/postsvg.rb:13) - Convert PostScript string to SVG string
-* [`convert_file(input_path, output_path)`](../../lib/postsvg.rb:24) - Convert PostScript file to SVG file
+* [`convert(ps_content)`](../../lib/eikogram/postsvg.rb:13) - Convert PostScript string to SVG string
+* [`convert_file(input_path, output_path)`](../../lib/eikogram/postsvg.rb:24) - Convert PostScript file to SVG file
 
 These methods are designed for simplicity and cover most common use cases.
 
@@ -40,7 +40,7 @@ Convert PostScript content (as a string) to SVG format.
 
 [source,ruby]
 ----
-svg_string = Postsvg.convert(ps_content) <1>
+svg_string = Eikogram::Postsvg.convert(ps_content) <1>
 ----
 <1> Returns SVG markup as a string
 
@@ -52,14 +52,14 @@ svg_string = Postsvg.convert(ps_content) <1>
 String containing SVG markup (XML format)
 
 **Source:**
-[`lib/postsvg.rb:13-21`](../../lib/postsvg.rb:13)
+[`lib/eikogram/postsvg.rb:13-21`](../../lib/eikogram/postsvg.rb:13)
 
 .Convert PostScript string to SVG
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_content = <<~PS
   %!PS-Adobe-3.0 EPSF-3.0
@@ -70,7 +70,7 @@ ps_content = <<~PS
   stroke
 PS
 
-svg = Postsvg.convert(ps_content)
+svg = Eikogram::Postsvg.convert(ps_content)
 puts svg
 # Output: <?xml version="1.0"...><svg...><path.../></svg>
 ----
@@ -83,15 +83,15 @@ This converts the PostScript content directly to SVG without saving to disk.
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_content = File.read('input.ps')
 
 begin
-  svg = Postsvg.convert(ps_content)
+  svg = Eikogram::Postsvg.convert(ps_content)
   File.write('output.svg', svg)
   puts "Conversion successful"
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   puts "Conversion failed: #{e.message}"
 end
 ----
@@ -101,8 +101,8 @@ end
 
 The `convert` method:
 1. Extracts BoundingBox from PostScript content
-2. Tokenizes the PostScript using [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8)
-3. Creates an [`Interpreter`](../../lib/postsvg/interpreter.rb:9) instance
+2. Tokenizes the PostScript using [`Tokenizer`](../../lib/eikogram/postsvg/tokenizer.rb:8)
+3. Creates an [`Interpreter`](../../lib/eikogram/postsvg/interpreter.rb:9) instance
 4. Interprets tokens with the BoundingBox
 5. Returns generated SVG from the result
 
@@ -114,8 +114,8 @@ Convert a PostScript file to an SVG file.
 
 [source,ruby]
 ----
-Postsvg.convert_file(input_path, output_path) <1>
-svg_content = Postsvg.convert_file(input_path) <2>
+Eikogram::Postsvg.convert_file(input_path, output_path) <1>
+svg_content = Eikogram::Postsvg.convert_file(input_path) <2>
 ----
 <1> Read input file, convert, and save to output file
 <2> Read input file, convert, and return SVG content (don't save)
@@ -131,17 +131,17 @@ svg_content = Postsvg.convert_file(input_path) <2>
 * When `output_path` omitted: SVG content string
 
 **Source:**
-[`lib/postsvg.rb:24-31`](../../lib/postsvg.rb:24)
+[`lib/eikogram/postsvg.rb:24-31`](../../lib/eikogram/postsvg.rb:24)
 
 .Convert file and save
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Convert and save in one step
-Postsvg.convert_file('diagram.eps', 'diagram.svg')
+Eikogram::Postsvg.convert_file('diagram.eps', 'diagram.svg')
 puts "Conversion complete"
 ----
 ====
@@ -151,10 +151,10 @@ puts "Conversion complete"
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Get SVG content for further processing
-svg_content = Postsvg.convert_file('input.ps')
+svg_content = Eikogram::Postsvg.convert_file('input.ps')
 
 # Modify or analyze content
 if svg_content.include?('<path')
@@ -171,15 +171,15 @@ File.write('output.svg', svg_content)
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 Dir.glob('*.ps').each do |ps_file|
   svg_file = ps_file.sub('.ps', '.svg')
 
   begin
-    Postsvg.convert_file(ps_file, svg_file)
+    Eikogram::Postsvg.convert_file(ps_file, svg_file)
     puts "✓ Converted #{ps_file}"
-  rescue Postsvg::Error => e
+  rescue Eikogram::Postsvg::Error => e
     puts "✗ Failed #{ps_file}: #{e.message}"
   end
 end
@@ -196,33 +196,33 @@ The `convert_file` method:
 
 == Error Handling
 
-Both methods can raise [`Postsvg::Error`](../../lib/postsvg/errors.rb:1) or its subclasses:
+Both methods can raise [`Eikogram::Postsvg::Error`](../../lib/eikogram/postsvg/errors.rb:1) or its subclasses:
 
 **Error Types:**
 
-* `Postsvg::ParseError` - PostScript syntax errors
-* `Postsvg::ConversionError` - Conversion failures
-* `Postsvg::ValidationError` - Validation failures
+* `Eikogram::Postsvg::ParseError` - PostScript syntax errors
+* `Eikogram::Postsvg::ConversionError` - Conversion failures
+* `Eikogram::Postsvg::ValidationError` - Validation failures
 
 .Comprehensive error handling
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def safe_convert(input_file, output_file)
   ps_content = File.read(input_file)
-  svg = Postsvg.convert(ps_content)
+  svg = Eikogram::Postsvg.convert(ps_content)
   File.write(output_file, svg)
 
   { success: true, file: output_file }
-rescue Postsvg::ParseError => e
+rescue Eikogram::Postsvg::ParseError => e
   { success: false, error: "Parse error: #{e.message}" }
-rescue Postsvg::ConversionError => e
+rescue Eikogram::Postsvg::ConversionError => e
   { success: false, error: "Conversion error: #{e.message}" }
-rescue Postsvg::Error => e
-  { success: false, error: "Postsvg error: #{e.message}" }
+rescue Eikogram::Postsvg::Error => e
+  { success: false, error: "Eikogram::Postsvg error: #{e.message}" }
 rescue StandardError => e
   { success: false, error: "Unexpected error: #{e.message}" }
 end
@@ -252,7 +252,7 @@ Both methods extract the BoundingBox from PostScript content:
 
 **Default Behavior:**
 
-If no BoundingBox is found, Postsvg uses default dimensions:
+If no BoundingBox is found, Eikogram::Postsvg uses default dimensions:
 
 [source,ruby]
 ----
@@ -290,10 +290,10 @@ Both methods load entire file into memory:
 [source,ruby]
 ----
 # Good for small files
-svg = Postsvg.convert(small_ps_content)
+svg = Eikogram::Postsvg.convert(small_ps_content)
 
 # May use significant memory for large files
-svg = Postsvg.convert(large_ps_content)  # 10MB+ content
+svg = Eikogram::Postsvg.convert(large_ps_content)  # 10MB+ content
 ----
 
 **Optimization Tips:**
@@ -303,7 +303,7 @@ svg = Postsvg.convert(large_ps_content)  # 10MB+ content
    [source,ruby]
    ----
    files.each do |file|
-     Postsvg.convert_file(file, file.sub('.ps', '.svg'))
+     Eikogram::Postsvg.convert_file(file, file.sub('.ps', '.svg'))
      GC.start  # Force garbage collection
    end
    ----
@@ -325,7 +325,7 @@ The module methods are not thread-safe. Create separate instances for concurrent
 ----
 # Bad: parallel conversion with shared module methods
 threads = files.map do |file|
-  Thread.new { Postsvg.convert_file(file) }  # May conflict
+  Thread.new { Eikogram::Postsvg.convert_file(file) }  # May conflict
 end
 ----
 
@@ -337,7 +337,7 @@ threads = files.map do |file|
   Thread.new do
     # Each thread reads and converts independently
     ps_content = File.read(file)
-    Postsvg.convert(ps_content)
+    Eikogram::Postsvg.convert(ps_content)
   end
 end
 ----
@@ -362,10 +362,10 @@ end
 [source,ruby]
 ----
 # Using module method (simple)
-svg = Postsvg.convert(ps_content)
+svg = Eikogram::Postsvg.convert(ps_content)
 
 # Using Converter class (more control)
-converter = Postsvg::Converter.new(
+converter = Eikogram::Postsvg::Converter.new(
   ps_content,
   strict_mode: true
 )
@@ -385,4 +385,4 @@ svg = converter.convert
 * link:converter.adoc[Converter Class Documentation]
 * link:interpreter.adoc[Interpreter Class Documentation]
 * link:../getting-started/basic-usage.adoc[Basic Usage Guide]
-* link:https://rubygems.org/gems/postsvg[Postsvg on RubyGems]
+* link:https://rubygems.org/gems/eikogram-postsvg[Eikogram::Postsvg on RubyGems]

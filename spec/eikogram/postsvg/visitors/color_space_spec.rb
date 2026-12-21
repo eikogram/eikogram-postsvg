@@ -1,0 +1,287 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+
+RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disable RSpec/SpecFilePathFormat
+  let(:fill) { "newpath 0 0 moveto 20 0 lineto 20 20 lineto closepath fill" }
+
+  # A stated bounding box keeps the default-page-size entry out of the
+  # ledger, so each example sees only its color-space entries.
+  def render(source)
+    header = source.include?("%%BoundingBox") ? "" : "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 200 200\n"
+    Eikogram::Postsvg::Renderer.call_with_ledger(Postscript::Source.parse(header + source))
+  end
+
+  it "renders the device colors in the color shading fixture" do
+    fixture = File.expand_path("../../../fixtures/ps2svg/new_tests/06_color_shading.ps", __dir__)
+    svg, ledger = render(File.read(fixture))
+
+    expect(svg).to include('fill="#00ff00"')
+    expect(ledger.entries).to include(have_attributes(feature: "setcmykcolor", kind: :approximated))
+  end
+
+  it "clamps Indexed lookup indices and records no loss for an RGB palette" do
+    svg, ledger = render("[/Indexed /DeviceRGB 1 <000000ff0000>] setcolorspace 5 setcolor #{fill}")
+
+    expect(svg).to include('fill="#ff0000"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "evaluates an Indexed lookup procedure in the base space" do
+    svg, ledger = render("[/Indexed /DeviceRGB 1 { pop 0 1 0 }] setcolorspace 0 setcolor #{fill}")
+
+    expect(svg).to include('fill="#00ff00"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "restores the CMYK space after grestore" do
+    svg, ledger = render(<<~PS)
+      /DeviceCMYK setcolorspace
+      gsave /DeviceGray setcolorspace 0.5 setcolor #{fill} grestore
+      1 0 0 0 setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#808080"', 'fill="#00ffff"')
+    expect(ledger.entries).to contain_exactly(have_attributes(feature: "setcolor", kind: :approximated))
+  end
+
+  it "evaluates a Separation tint and records the named colorant" do
+    svg, ledger = render("[/Separation /Spot /DeviceRGB { 0 0 }] setcolorspace 1 setcolor #{fill}")
+
+    expect(svg).to include('fill="#ff0000"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(kind: :approximated, detail: a_string_including("Separation Spot")),
+    )
+  end
+
+  it "uses both DeviceN tint operands in the alternate space" do
+    svg, ledger = render(<<~PS)
+      [/DeviceN [/InkA /InkB] /DeviceRGB { 0 }] setcolorspace
+      0.5 1 setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#80ff00"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(kind: :approximated, detail: a_string_including("DeviceN InkA, InkB")),
+    )
+  end
+
+  {
+    "Separation Spot" => "/Separation /Spot",
+    "DeviceN Spot" => "/DeviceN [/Spot]",
+  }.each do |label, space|
+    it "records a #{label} tint failure after the initial tint succeeds" do
+      svg, ledger = render(<<~PS)
+        [#{space} /DeviceRGB {dup 0.5 lt {pop 0 0} {dup dup} ifelse}] setcolorspace
+        0.25 setcolor #{fill}
+      PS
+
+      expect(svg).to include('fill="#000000"')
+      expect(ledger.entries).to contain_exactly(
+        have_attributes(feature: "setcolorspace", kind: :approximated,
+                        detail: "#{label}: using alternate color space"),
+        have_attributes(feature: "setcolor", kind: :approximated,
+                        detail: "unsupported tint transform for #{label}: using black"),
+      )
+    end
+  end
+
+  it "deduplicates axial shadings and records no loss for RGB gradient stops" do
+    shading = <<~PS
+      << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 100 0] /Extend [true true]
+         /Function << /FunctionType 2 /C0 [1 0 0] /C1 [0 0 1] /N 1 >> >> shfill
+    PS
+    svg, ledger = render(shading * 2)
+
+    expect(svg.scan("<linearGradient").length).to eq(1)
+    expect(svg.scan('fill="url(#grad1)"').length).to eq(2)
+    expect(svg).to include('gradientUnits="userSpaceOnUse"', 'x2="100"',
+                           'offset="0" stop-color="#ff0000"', 'offset="1" stop-color="#0000ff"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "preserves the two circle centers and radii of radial shadings" do
+    svg, ledger = render(<<~PS)
+      << /ShadingType 3 /ColorSpace /DeviceGray /Coords [12 15 4 20 25 40] /Extend [true true]
+         /Function << /FunctionType 2 /C0 [0] /C1 [1] /N 1 >> >> shfill
+    PS
+
+    expect(svg).to include('<radialGradient id="grad1"', 'fr="4"',
+                           'cx="20" cy="25" r="40"', 'fx="12" fy="15"', 'fill="url(#grad1)"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "uses a shading pattern's gradient for the next fill" do
+    svg, ledger = render(<<~PS)
+      /Pattern setcolorspace
+      << /PatternType 2 /Shading
+         << /ShadingType 2 /ColorSpace /DeviceGray /Coords [0 0 20 0] /Extend [true true]
+            /Function << /FunctionType 2 /C0 [0] /C1 [1] /N 1 >> >> >> setpattern
+      #{fill}
+    PS
+
+    expect(svg).to include('<linearGradient id="grad1"', 'fill="url(#grad1)"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "uses the first available stop as flat paint for an unsupported shading" do
+    svg, ledger = render(<<~PS)
+      << /ShadingType 4 /ColorSpace /DeviceRGB
+         /Function << /C0 [0 1 0] >> >> shfill
+    PS
+
+    expect(svg).to include('fill="#00ff00"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(kind: :approximated,
+                      detail: "unsupported shading type 4: using first stop color"),
+    )
+  end
+
+  it "uses the underlying color of an uncolored tiling pattern" do
+    svg, ledger = render(<<~PS)
+      [/Pattern /DeviceRGB] setcolorspace
+      1 0 0 << /PatternType 1 /PaintType 2 >> setpattern
+      #{fill}
+    PS
+
+    expect(svg).to include('fill="#ff0000"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(kind: :approximated,
+                      detail: "unsupported uncolored tiling pattern: using its underlying color"),
+    )
+  end
+
+  it "retains the previous color for a colored tiling pattern" do
+    svg, ledger = render("0 0 1 setrgbcolor /Pattern setcolorspace << /PatternType 1 /PaintType 1 >> setpattern #{fill}")
+
+    expect(svg).to include('fill="#0000ff"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(kind: :approximated,
+                      detail: "unsupported colored tiling pattern: using current color"),
+    )
+  end
+
+  it "uses initial black for a colored tiling pattern with no previous color" do
+    svg, ledger = render("/Pattern setcolorspace << /PatternType 1 /PaintType 1 >> setpattern #{fill}")
+
+    expect(svg).to include('fill="#000000"')
+    expect(ledger.entries).to contain_exactly(have_attributes(kind: :approximated))
+  end
+
+  {
+    "ICCBased" => "[/ICCBased << /N 3 >>] setcolorspace 30 30 0.2 0.4 0.6 setcolor",
+    "CalGray" => "[/CalGray << /WhitePoint [1 1 1] >>] setcolorspace 30 30 0.5 setcolor",
+  }.each do |family, prefix|
+    it "consumes every #{family} component in setcolor" do
+      visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
+      visitor.visit_program(Postscript::Source.parse(prefix))
+
+      expect(visitor.stack).to eq([30, 30])
+      expect(visitor.ledger.entries).to contain_exactly(
+        have_attributes(kind: :approximated, detail: "unsupported color space #{family}: using black"),
+      )
+    end
+  end
+
+  it "clips a shading whose Extend is the default false without recording padding loss" do
+    svg, ledger = render(<<~PS)
+      << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 100 0]
+         /Function << /FunctionType 2 /C0 [1 0 0] /C1 [0 0 1] /N 1 >> >> shfill
+    PS
+
+    expect(svg).to include('fill="url(#grad1)"')
+    expect(svg).to include('clip-path="url(#clip1)"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "evaluates the shading function at the Domain ends for the stops" do
+    svg, ledger = render(<<~PS)
+      << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 100 0] /Extend [true true]
+         /Domain [0.5 1] /Function << /FunctionType 2 /C0 [1 0 0] /C1 [0 0 1] /N 1 >> >> shfill
+    PS
+
+    expect(svg).to include('offset="0" stop-color="#800080"', 'offset="1" stop-color="#0000ff"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "installs [/Pattern currentcolorspace] when setpattern runs outside a Pattern space" do
+    svg, ledger = render(<<~PS)
+      /DeviceRGB setcolorspace
+      1 0 0 << /PatternType 1 /PaintType 2 >> setpattern
+      #{fill}
+    PS
+
+    expect(svg).to include('fill="#ff0000"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(kind: :approximated,
+                      detail: "unsupported uncolored tiling pattern: using its underlying color"),
+    )
+  end
+
+  it "names a string Separation colorant in the ledger" do
+    _svg, ledger = render("[/Separation (Spot) /DeviceRGB { pop 0 1 0 }] setcolorspace 1 setcolor #{fill}")
+
+    expect(ledger.entries.map(&:detail)).to eq(["Separation Spot: using alternate color space"])
+  end
+
+  it "resolves program definitions inside a Separation tint transform" do
+    svg, ledger = render("/red 1 def [/Separation /Spot /DeviceRGB {pop red 0 0}] setcolorspace 1 setcolor #{fill}")
+
+    expect(svg).to include('fill="#ff0000"')
+    expect(ledger.entries.map(&:detail)).to eq(["Separation Spot: using alternate color space"])
+  end
+
+  it "records an unevaluable tint transform once per space" do
+    svg, ledger = render("[/Separation /Spot /DeviceRGB {pop undefinedname 0 0}] setcolorspace 1 setcolor #{fill}")
+
+    expect(svg).to include('fill="#000000"')
+    expect(ledger.entries.map(&:detail)).to eq(["unsupported tint transform for Separation Spot: using black"])
+  end
+
+  it "records black fallback when a tint transform calls a recursive procedure" do
+    svg, ledger = render("/f {f} def [/Separation /Spot /DeviceRGB {f}] setcolorspace #{fill}")
+
+    expect(svg).to include('fill="#000000"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(feature: "setcolorspace", kind: :approximated,
+                      detail: "unsupported tint transform for Separation Spot: using black"),
+    )
+  end
+
+  it "records another tint fallback after a successful color clears the failure" do
+    _svg, ledger = render(<<~PS)
+      [/Separation /Spot /DeviceRGB {dup 0.5 lt {pop 0 0} {dup dup} ifelse}] setcolorspace
+      0.25 setcolor 1 setcolor 0.25 setcolor #{fill}
+    PS
+
+    expect(ledger.entries.map(&:detail)).to eq([
+                                                 "Separation Spot: using alternate color space",
+                                                 "unsupported tint transform for Separation Spot: using black",
+                                                 "unsupported tint transform for Separation Spot: using black",
+                                               ])
+  end
+
+  it "sets an Indexed space's initial color to entry 0" do
+    svg, ledger = render("1 0 0 setrgbcolor [/Indexed /DeviceRGB 1 <00ff00 0000ff>] setcolorspace #{fill}")
+
+    expect(svg).to include('fill="#00ff00"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "sets a Separation space's initial color to tint 1" do
+    svg, ledger = render("1 0 0 setrgbcolor [/Separation /Spot /DeviceGray { 1 exch sub }] setcolorspace #{fill}")
+
+    expect(svg).to include('fill="#000000"')
+    expect(ledger.entries).to contain_exactly(have_attributes(kind: :approximated))
+  end
+
+  it "paints nothing for a shading in a Separation None space" do
+    svg, ledger = render(<<~PS)
+      << /ShadingType 2 /ColorSpace [/Separation /None /DeviceRGB { dup dup }] /Coords [0 0 100 0]
+         /Function << /FunctionType 2 /C0 [0] /C1 [1] /N 1 >> >> shfill
+    PS
+
+    expect(svg).not_to include("<path", "stop-color=\"none\"")
+    expect(ledger.entries).to contain_exactly(have_attributes(kind: :dropped))
+  end
+end

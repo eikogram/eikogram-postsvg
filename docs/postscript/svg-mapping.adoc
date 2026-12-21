@@ -2,7 +2,7 @@
 
 == General
 
-This document describes how Postsvg converts PostScript graphics concepts to
+This document describes how Eikogram::Postsvg converts PostScript graphics concepts to
 Scalable Vector Graphics (SVG) format. Understanding these mappings helps you
 predict the SVG output and work effectively with both formats.
 
@@ -25,7 +25,7 @@ PostScript:              SVG:
    (0,0) └───┘ (w,0)      (0,h) └───┘ (w,h)
 ----
 
-Postsvg handles this conversion automatically by transforming coordinates
+Eikogram::Postsvg handles this conversion automatically by transforming coordinates
 during the conversion process.
 
 === BoundingBox to viewBox
@@ -340,17 +340,17 @@ stroke
 
 === Coordinate precision
 
-Postsvg uses floating-point numbers with standard precision. Coordinates in
+Eikogram::Postsvg uses floating-point numbers with standard precision. Coordinates in
 SVG output are typically formatted to one decimal place.
 
 === Path optimization
 
-Postsvg may optimize consecutive `lineto` operations and remove redundant
+Eikogram::Postsvg may optimize consecutive `lineto` operations and remove redundant
 `moveto` commands.
 
 === Unsupported features
 
-Features not yet supported by Postsvg:
+Features not yet supported by Eikogram::Postsvg:
 
 * Text rendering (`show`, font operators)
 * Image embedding

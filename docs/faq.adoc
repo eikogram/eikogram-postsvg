@@ -3,24 +3,24 @@
 
 == Purpose
 
-This page answers common questions about Postsvg, its capabilities, limitations, and usage. If you don't find your answer here, check link:troubleshooting.adoc[Troubleshooting] or link:https://github.com/metanorma/postsvg/issues[ask on GitHub].
+This page answers common questions about Eikogram::Postsvg, its capabilities, limitations, and usage. If you don't find your answer here, check link:troubleshooting.adoc[Troubleshooting] or link:https://github.com/eikogram/eikogram-postsvg/issues[ask on GitHub].
 
 == References
 
 * link:index.adoc[Documentation Home]
 * link:troubleshooting.adoc[Troubleshooting Guide]
 * link:getting-started.adoc[Getting Started]
-* link:https://github.com/metanorma/postsvg/issues[GitHub Issues]
+* link:https://github.com/eikogram/eikogram-postsvg/issues[GitHub Issues]
 
 == General Questions
 
-=== What is Postsvg?
+=== What is Eikogram::Postsvg?
 
-Postsvg is a pure Ruby library for converting PostScript (PS) and Encapsulated PostScript (EPS) files to Scalable Vector Graphics (SVG) format. Unlike traditional converters that rely on Ghostscript or Inkscape, Postsvg is implemented entirely in Ruby with no external dependencies.
+Eikogram::Postsvg is a pure Ruby library for converting PostScript (PS) and Encapsulated PostScript (EPS) files to Scalable Vector Graphics (SVG) format. Unlike traditional converters that rely on Ghostscript or Inkscape, Eikogram::Postsvg is implemented entirely in Ruby with no external dependencies.
 
-=== Why use Postsvg instead of Ghostscript?
+=== Why use Eikogram::Postsvg instead of Ghostscript?
 
-**Advantages of Postsvg:**
+**Advantages of Eikogram::Postsvg:**
 * Pure Ruby - no external dependencies
 * Easy integration in Ruby applications
 * Lightweight and portable
@@ -56,9 +56,9 @@ Postsvg is a pure Ruby library for converting PostScript (PS) and Encapsulated P
 
 See link:index.adoc#current-limitations[Current Limitations] for details.
 
-=== Is Postsvg production-ready?
+=== Is Eikogram::Postsvg production-ready?
 
-Postsvg is suitable for:
+Eikogram::Postsvg is suitable for:
 * ✅ Simple vector graphics conversion
 * ✅ Automated workflows and scripting
 * ✅ Development and testing
@@ -79,12 +79,12 @@ Always validate output for your specific use case.
 * **Operating System:** Any (macOS, Linux, Windows)
 * **Dependencies:** None (pure Ruby)
 
-=== How do I install Postsvg?
+=== How do I install Eikogram::Postsvg?
 
 [source,sh]
 ----
 # Via RubyGems
-gem install postsvg
+gem install eikogram-postsvg
 
 # Via Bundler
 # Add to Gemfile:
@@ -96,12 +96,12 @@ bundle install
 
 See link:getting-started/installation.adoc[Installation Guide] for details.
 
-=== Can I use Postsvg without Ruby?
+=== Can I use Eikogram::Postsvg without Ruby?
 
-No, Postsvg is a Ruby library and requires Ruby to run. However, you can:
+No, Eikogram::Postsvg is a Ruby library and requires Ruby to run. However, you can:
 
 * Use the CLI without writing Ruby code
-* Call Postsvg from other languages via shell commands
+* Call Eikogram::Postsvg from other languages via shell commands
 * Package with Ruby in containers/executables
 
 == Usage Questions
@@ -117,15 +117,15 @@ postsvg convert input.ps output.svg
 **Ruby API:**
 [source,ruby]
 ----
-require 'postsvg'
-Postsvg.convert_file('input.ps', 'output.svg')
+require 'eikogram/postsvg'
+Eikogram::Postsvg.convert_file('input.ps', 'output.svg')
 ----
 
 See link:getting-started/basic-usage.adoc[Basic Usage] for more examples.
 
 === Can I convert EPS files?
 
-Yes! Postsvg supports both PostScript (.ps) and Encapsulated PostScript (.eps) files.
+Yes! Eikogram::Postsvg supports both PostScript (.ps) and Encapsulated PostScript (.eps) files.
 
 [source,sh]
 ----
@@ -146,7 +146,7 @@ postsvg batch input_dir/ output_dir/
 ----
 Dir.glob('*.ps').each do |file|
   output = file.sub('.ps', '.svg')
-  Postsvg.convert_file(file, output)
+  Eikogram::Postsvg.convert_file(file, output)
 end
 ----
 
@@ -154,7 +154,7 @@ See link:cli-reference/batch-command.adoc[Batch Command] for details.
 
 === What if my file has no BoundingBox?
 
-Postsvg falls back to default dimensions (1920x1080). For better results:
+Eikogram::Postsvg falls back to default dimensions (1920x1080). For better results:
 
 1. **Add BoundingBox comment:**
    [source,postscript]
@@ -231,25 +231,25 @@ See link:index.adoc#current-limitations[Current Limitations].
 
 === What does "Unknown operator" mean?
 
-The PostScript file uses an operator not yet implemented in Postsvg.
+The PostScript file uses an operator not yet implemented in Eikogram::Postsvg.
 
 **Solutions:**
 
 1. **Disable strict mode** (if operator is non-critical):
    [source,ruby]
    ----
-   Postsvg::Converter.new(content, strict_mode: false)
+   Eikogram::Postsvg::Converter.new(content, strict_mode: false)
    ----
 
 2. **Check operator support:**
    link:postscript/operators/index.adoc[Operator Reference]
 
 3. **Request feature:**
-   link:https://github.com/metanorma/postsvg/issues/new[Create issue]
+   link:https://github.com/eikogram/eikogram-postsvg/issues/new[Create issue]
 
 == Performance Questions
 
-=== How fast is Postsvg?
+=== How fast is Eikogram::Postsvg?
 
 Performance depends on:
 * File size and complexity
@@ -286,7 +286,7 @@ Performance depends on:
 
 === Why is memory usage high?
 
-Postsvg loads entire files into memory. For large files:
+Eikogram::Postsvg loads entire files into memory. For large files:
 
 1. **Process sequentially:**
    [source,ruby]
@@ -330,7 +330,7 @@ See link:development/adding-operators.adoc[Adding Operators] guide. Basic steps:
 * Ask in GitHub Discussions
 * Comment on relevant issues
 
-=== What's the roadmap for Postsvg?
+=== What's the roadmap for Eikogram::Postsvg?
 
 Current priorities:
 
@@ -340,11 +340,11 @@ Current priorities:
 4. **Additional PostScript operators**
 5. **Performance optimizations**
 
-Follow link:https://github.com/metanorma/postsvg/issues[GitHub Issues] for updates.
+Follow link:https://github.com/eikogram/eikogram-postsvg/issues[GitHub Issues] for updates.
 
 == Integration Questions
 
-=== Can I use Postsvg in Rails?
+=== Can I use Eikogram::Postsvg in Rails?
 
 Yes! Example integration:
 
@@ -354,7 +354,7 @@ Yes! Example integration:
 class PostscriptConverter
   def self.convert(uploaded_file)
     ps_content = uploaded_file.read
-    Postsvg.convert(ps_content)
+    Eikogram::Postsvg.convert(ps_content)
   end
 end
 
@@ -363,7 +363,7 @@ svg_content = PostscriptConverter.convert(params[:file])
 send_data svg_content, type: 'image/svg+xml'
 ----
 
-=== Can I use Postsvg in CI/CD?
+=== Can I use Eikogram::Postsvg in CI/CD?
 
 Yes! Use the check command for validation:
 
@@ -372,24 +372,24 @@ Yes! Use the check command for validation:
 # .github/workflows/validate.yml
 - name: Validate PostScript files
   run: |
-    gem install postsvg
+    gem install eikogram-postsvg
     postsvg check --format=json --fail-fast *.ps
 ----
 
 See link:validation.adoc[Validation System] for CI/CD integration.
 
-=== Does Postsvg work on Windows?
+=== Does Eikogram::Postsvg work on Windows?
 
-Yes! Postsvg is pure Ruby and works on Windows. Install via:
+Yes! Eikogram::Postsvg is pure Ruby and works on Windows. Install via:
 
 [source,cmd]
 ----
-gem install postsvg
+gem install eikogram-postsvg
 ----
 
 Some shell commands in documentation may need Windows equivalents.
 
-=== Can I use Postsvg from Python/Node.js?
+=== Can I use Eikogram::Postsvg from Python/Node.js?
 
 Indirectly, via shell commands:
 
@@ -411,11 +411,11 @@ execSync('postsvg convert input.ps output.svg');
 
 == Comparison Questions
 
-=== Postsvg vs Ghostscript?
+=== Eikogram::Postsvg vs Ghostscript?
 
 [cols="1,1,1"]
 |===
-| Feature | Postsvg | Ghostscript
+| Feature | Eikogram::Postsvg | Ghostscript
 
 | Dependencies
 | None (pure Ruby)
@@ -442,11 +442,11 @@ execSync('postsvg convert input.ps output.svg');
 | Complete
 |===
 
-=== Postsvg vs Inkscape?
+=== Eikogram::Postsvg vs Inkscape?
 
 [cols="1,1,1"]
 |===
-| Feature | Postsvg | Inkscape
+| Feature | Eikogram::Postsvg | Inkscape
 
 | Programmatic use
 | Excellent
@@ -469,11 +469,11 @@ execSync('postsvg convert input.ps output.svg');
 | Multiple libraries
 |===
 
-=== Postsvg vs ps2svg?
+=== Eikogram::Postsvg vs ps2svg?
 
-Postsvg uses test fixtures from ps2svg for compatibility testing. Key differences:
+Eikogram::Postsvg uses test fixtures from ps2svg for compatibility testing. Key differences:
 
-* **Postsvg:** Pure Ruby, easier to integrate
+* **Eikogram::Postsvg:** Pure Ruby, easier to integrate
 * **ps2svg:** C++ based, faster performance
 
 See link:advanced-topics/compatibility.adoc[Compatibility Guide].
@@ -482,8 +482,8 @@ See link:advanced-topics/compatibility.adoc[Compatibility Guide].
 
 * Check link:troubleshooting.adoc[Troubleshooting Guide]
 * Review link:getting-started.adoc[Getting Started Guide]
-* Browse link:https://github.com/metanorma/postsvg/issues[GitHub Issues]
-* link:https://github.com/metanorma/postsvg/issues/new[Ask a question]
+* Browse link:https://github.com/eikogram/eikogram-postsvg/issues[GitHub Issues]
+* link:https://github.com/eikogram/eikogram-postsvg/issues/new[Ask a question]
 
 == Bibliography
 

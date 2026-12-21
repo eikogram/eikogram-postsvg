@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "postsvg"
+require "eikogram/postsvg"
 require "canon/rspec_matchers"
 
 Dir[File.join(__dir__, "support", "**", "*.rb")].each do |file|
