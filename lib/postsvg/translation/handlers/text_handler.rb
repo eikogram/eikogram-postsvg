@@ -47,8 +47,8 @@ module Postsvg
           context.emitter.emit(Model::Operators::Font::Show.new(text: element.content.to_s))
 
           context.emitter.emit(Model::Operators::GraphicsState::Grestore.new)
-          context.ledger.record(direction: :svg_to_ps, feature: :text,
-                                kind: :approximated, detail: "text bounds estimated without font metrics")
+          context.record_loss(feature: :text, kind: :approximated,
+                              detail: "text bounds estimated without font metrics")
           expand_bbox(context,
                       element.x, element.y,
                       element.x + (element.content.to_s.length * element.font_size / 2.0),
@@ -57,13 +57,13 @@ module Postsvg
 
         def self.record_text_losses(element, context)
           if element.stroke_paint&.color? || element.stroke_paint&.reference?
-            context.ledger.record(direction: :svg_to_ps, feature: :text,
-                                  kind: :dropped, detail: "text stroke omitted")
+            context.record_loss(feature: :text, kind: :dropped,
+                                detail: "text stroke omitted")
           end
 
           if element.font_family.to_s.include?(",")
-            context.ledger.record(direction: :svg_to_ps, feature: :text,
-                                  kind: :approximated, detail: "using only the first font family")
+            context.record_loss(feature: :text, kind: :approximated,
+                                detail: "using only the first font family")
           end
         end
         private_class_method :record_text_losses

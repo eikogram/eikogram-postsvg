@@ -27,38 +27,46 @@ module Postsvg
   Color        = Postscript::Color
   FormatNumber = Postscript::FormatNumber
 
-  ParseError              = Postscript::ParseError
-  LexError                = Postscript::LexError
-  SyntaxError             = Postscript::SyntaxError
-  StackUnderflowError     = Postscript::StackUnderflowError
-  UndefinedOperatorError  = Postscript::UndefinedOperatorError
-  RecursionLimitError     = Postscript::RecursionLimitError
-  RenderError             = Postscript::RenderError
-  SerializeError          = Postscript::SerializeError
-  ExitSignal              = Postscript::ExitSignal
-  QuitSignal              = Postscript::QuitSignal
-
   # ============================================================
-  # Errors that originate in the SVG side (kept here, not in postscript).
+  # Errors.
   # ============================================================
+  #
+  # `postsvg/errors` owns the whole hierarchy and is the ONLY file that
+  # declares a Postsvg error: the PS-side names alias their +postscript+
+  # owners (whose superclass is fixed there), and the SVG-side classes are
+  # defined in that file. Declaring any of them in a second place is what
+  # made `Postsvg::Error` unloadable (`TypeError: superclass mismatch`).
   autoload :Error, "postsvg/errors"
+  autoload :ParseError, "postsvg/errors"
+  autoload :LexError, "postsvg/errors"
+  autoload :SyntaxError, "postsvg/errors"
+  autoload :RenderError, "postsvg/errors"
+  autoload :StackUnderflowError, "postsvg/errors"
+  autoload :UndefinedOperatorError, "postsvg/errors"
+  autoload :RecursionLimitError, "postsvg/errors"
+  autoload :SizeLimitError, "postsvg/errors"
+  autoload :SerializeError, "postsvg/errors"
   autoload :TranslationError, "postsvg/errors"
   autoload :UnsupportedElementError, "postsvg/errors"
   autoload :UnresolvedReferenceError, "postsvg/errors"
-
-  # Legacy alias for RenderError (postsvg 0.1 API).
-  ConversionError = RenderError
-  # Legacy alias for UndefinedOperatorError (postsvg 0.1 API).
-  UnsupportedOperatorError = UndefinedOperatorError
+  autoload :LossError, "postsvg/errors"
+  autoload :ConversionError, "postsvg/errors"
+  autoload :UnsupportedOperatorError, "postsvg/errors"
+  autoload :ExitSignal, "postsvg/errors"
+  autoload :QuitSignal, "postsvg/errors"
 
   # ============================================================
   # Rendering / SVG-side types owned by postsvg.
   # ============================================================
+  autoload :Encodings, "postsvg/encodings"
+  private_constant :Encodings
+
   autoload :GraphicsContext, "postsvg/graphics_context"
   autoload :GraphicsStack, "postsvg/graphics_stack"
   autoload :PathBuilder, "postsvg/path_builder"
   autoload :SvgBuilder, "postsvg/svg_builder"
   autoload :Options, "postsvg/options"
+  autoload :FontMetrics, "postsvg/font_metrics"
   autoload :Ledger, "postsvg/ledger"
   autoload :Renderer, "postsvg/renderer"
   autoload :Visitors, "postsvg/visitors"
@@ -77,10 +85,20 @@ module Postsvg
   #   require "postsvg/colors"
 
   class << self
-    # PS/EPS source -> SVG string.
+    # PS/EPS source -> SVG string. With +strict: true+ the conversion
+    # raises Postsvg::LossError instead of returning lossy output.
     def to_svg(source, **options)
+      svg, ledger = to_svg_with_ledger(source, **options)
+      enforce_strict(ledger, options)
+      svg
+    end
+
+    # PS/EPS source -> SVG string and the ledger of every loss the
+    # conversion recorded. +strict:+ is accepted and ignored here: the
+    # ledger is returned for the caller to inspect.
+    def to_svg_with_ledger(source, **options)
       program = Postscript::Source.parse(source)
-      Renderer.call(program, Options.new(**options))
+      Renderer.call_with_ledger(program, Options.new(**conversion_options(options)))
     end
 
     # PS/EPS file -> SVG string. Writes to +output_path+ if given;
@@ -91,16 +109,31 @@ module Postsvg
       svg
     end
 
-    # SVG string -> PS source. Pass +eps: true+ for EPS output.
+    # SVG string -> PS source. Pass +eps: true+ for EPS output and
+    # +strict: true+ to raise Postsvg::LossError on any loss.
     def to_ps(svg_string, eps: false, **options)
+      ps, ledger = to_ps_with_ledger(svg_string, eps: eps, **options)
+      enforce_strict(ledger, options)
+      ps
+    end
+
+    # SVG string -> PS source and the ledger of every loss the
+    # translation recorded. +strict:+ is accepted and ignored here: the
+    # ledger is returned for the caller to inspect.
+    def to_ps_with_ledger(svg_string, eps: false, **options)
       document = Svg::Parser.call(svg_string)
-      program = Translation::PsRenderer.call(document, eps: eps)
-      Serializer.call(program, eps: eps, **options)
+      program, ledger = Translation::PsRenderer.call_with_ledger(document, eps: eps)
+      [Serializer.call(program, eps: eps, **conversion_options(options)), ledger]
     end
 
     # SVG string -> EPS source.
     def to_eps(svg_string, **options)
       to_ps(svg_string, eps: true, **options)
+    end
+
+    # SVG string -> EPS source and the ledger of recorded losses.
+    def to_eps_with_ledger(svg_string, **options)
+      to_ps_with_ledger(svg_string, eps: true, **options)
     end
 
     # SVG file -> PS source. Writes to +output_path+ if given.
@@ -114,5 +147,21 @@ module Postsvg
     # PS -> SVG; existing callers used +convert+ / +convert_file+.
     alias convert to_svg
     alias convert_file to_svg_file
+    alias convert_with_ledger to_svg_with_ledger
+
+    private
+
+    # +strict+ is a policy about the result, not a conversion parameter,
+    # so it never reaches Options or the Serializer.
+    def conversion_options(options)
+      options.except(:strict)
+    end
+
+    def enforce_strict(ledger, options)
+      return unless options[:strict]
+      return if ledger.empty?
+
+      raise LossError, ledger
+    end
   end
 end

@@ -80,6 +80,11 @@ module Postsvg
           stroke = element.stroke
           return unless stroke
 
+          if stroke.dasharray
+            context.record_loss(feature: "stroke-dasharray", kind: :dropped,
+                                detail: "dashed strokes are not emitted; the " \
+                                        "stroke is solid")
+          end
           context.emitter.emit(Model::Operators::GraphicsState::Setlinewidth.new(width: stroke.width)) if stroke.width
           if stroke.linecap
             code = { butt: 0, round: 1, square: 2 }[stroke.linecap.to_sym]
@@ -96,8 +101,8 @@ module Postsvg
 
           reference = paint.value ? "url(##{paint.value})" : "url()"
           fallback = kind == :dropped ? "omitted" : "using current color"
-          context.ledger.record(direction: :svg_to_ps, feature: :paint, kind: kind,
-                                detail: "#{channel} #{reference}: #{fallback}")
+          context.record_loss(feature: :paint, kind: kind,
+                              detail: "#{channel} #{reference}: #{fallback}")
         end
 
         def emit_transform(element, context)

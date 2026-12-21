@@ -4,6 +4,20 @@ require "postsvg"
 
 # rubocop:disable-next RSpec/SpecFilePathFormat
 RSpec.describe Postsvg::Visitors::PsVisitor do
+  %i[move_to move_to_rel].each do |move|
+    it "returns to the latest subpath start after #{move} and close" do
+      path = described_class::PathState.new
+      path.move_to(1, 2)
+      path.line_to(10, 20)
+      path.public_send(move, 3, 4)
+      path.line_to(50, 50)
+      path.close
+
+      expected = move == :move_to ? [3, 4] : [13, 24]
+      expect([path.current_x, path.current_y]).to eq(expected)
+    end
+  end
+
   it "copies path commands and the current point independently" do
     path = described_class::PathState.new
     path.move_to(3, 4)

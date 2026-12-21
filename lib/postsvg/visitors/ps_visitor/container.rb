@@ -7,7 +7,11 @@ module Postsvg
       # dictionary). The visitor dispatches by +is_a?+ on the
       # operand at runtime.
       module Container
+        class RuntimeArray < Array; end
+
         def visit_length(op, _ctx)
+          return @stack << @stack.pop.dictionary.size if @stack.last.is_a?(Font::FontRef)
+
           operand = op.operand
           value =
             case operand
@@ -23,81 +27,122 @@ module Postsvg
           @stack << value
         end
 
-        def visit_get(op, _ctx)
-          operand = op.operand
-          key = op.key
+        def visit_get(_op, _ctx)
+          key = @stack.pop
+          operand = @stack.pop
           value =
             case operand
-            when Hash
+            when Hash, Model::Literals::Dictionary
               operand[normalize_key(key)]
-            when Array
-              operand[key.to_i]
-            when String
-              operand.getbyte(key.to_i)
-            when Model::Literals::Dictionary
-              operand.entries[normalize_key(key)]
-            when Model::Literals::ArrayLiteral
-              operand.elements[key.to_i]
-            when Model::Literals::StringLiteral
-              operand.value.getbyte(key.to_i)
+            when Array, Model::Literals::ArrayLiteral
+              array = operand.is_a?(Array) ? operand : operand.elements
+              array[get_index(key, array.length)]
+            when String, Model::Literals::StringLiteral
+              string = string_value(operand)
+              string.getbyte(get_index(key, string.bytesize))
             end
           @stack << value
         end
 
+        def get_index(key, length)
+          index = key.is_a?(Model::Literals::Number) ? key.value : key
+          unless index.is_a?(Numeric) && index.real? && index.finite? && index >= 0 && index < length
+            raise RenderError, "invalid get index"
+          end
+
+          index.to_i
+        end
+        private :get_index
+
         def visit_put(_op, _ctx)
           # PS put mutates in place. Our value objects are immutable.
           # Marked as a comment in the output so the gap is visible.
+          @ledger.record(direction: :ps_to_svg, feature: "put",
+                         kind: :dropped,
+                         detail: "in-place mutation is not supported; the value is not stored")
           @builder.comment("put: in-place mutation not supported")
         end
 
         def visit_getinterval(op, _ctx)
-          @stack << case op.operand
-                    when String
-                      op.operand[op.start, op.count]
-                    when Array
-                      op.operand[op.start, op.count]
-                    when Model::Literals::StringLiteral
-                      op.operand.value[op.start, op.count]
-                    when Model::Literals::ArrayLiteral
-                      op.operand.elements[op.start, op.count]
-                    else
-                      ""
+          operand = case op.operand
+                    when String, Array then op.operand
+                    when Model::Literals::StringLiteral then op.operand.value
+                    when Model::Literals::ArrayLiteral then op.operand.elements
                     end
+          return @stack << "" unless operand
+
+          unless op.start.between?(0, operand.length) && op.count.between?(0, operand.length - op.start)
+            raise RenderError, "invalid getinterval bounds"
+          end
+
+          @stack << operand[op.start, op.count]
         end
 
         def visit_putinterval(_op, _ctx)
+          @ledger.record(direction: :ps_to_svg, feature: "putinterval",
+                         kind: :dropped,
+                         detail: "in-place mutation is not supported; the substring is not stored")
           @builder.comment("putinterval: in-place mutation not supported")
         end
 
-        def visit_forall(op, _ctx)
-          return unless op.body.is_a?(Model::Literals::Procedure)
+        def visit_forall(_op, _ctx)
+          body = @stack.pop
+          collection = @stack.pop
+          return unless body.is_a?(Model::Literals::Procedure)
 
-          case op.collection
+          if collection.is_a?(Font::FontRef) && font_copy_procedure?(body)
+            # Expose the new name in /NewF /Base findfont ... definefont.
+            @stack.pop if font_literal_on_stack?(collection.literal)
+            # The modeled font dictionary has only these two entries, no FID.
+            @dict_stack.last.update(collection.dictionary)
+            return
+          end
+
+          case collection
           when Array
-            op.collection.each do |item|
+            collection.each do |item|
               @stack << item
-              op.body.body.each { |node| node.accept(self, nil) }
+              descend_into_procedure(body)
             end
-          when Hash
-            op.collection.each do |key, value|
+          when Hash, Model::Literals::Dictionary
+            collection.each do |key, value|
               @stack << value
               @stack << key
-              op.body.body.each { |node| node.accept(self, nil) }
+              descend_into_procedure(body)
             end
           when String
-            op.collection.each_byte do |byte|
+            collection.each_byte do |byte|
               @stack << byte
-              op.body.body.each { |node| node.accept(self, nil) }
+              descend_into_procedure(body)
             end
           end
+        rescue Postscript::ExitSignal
+          nil
+        end
+
+        def visit_new_array
+          count = pop_number
+          unless count.finite? && count.between?(0, (2**31) - 1)
+            raise RenderError, "array: invalid size"
+          end
+          raise SizeLimitError, "array allocation limit exceeded" if count > @remaining_array_slots
+
+          size = count.to_i
+          @remaining_array_slots -= size
+          @stack << RuntimeArray.new(size)
         end
 
         def visit_astore(op, _ctx)
-          # astore pops N items and builds an array. The parser
-          # already gave us the array via from_operands; just push
-          # it back. The original semantics (`arr astore` arr is on
-          # bottom, n items on top) are preserved.
-          @stack << (op.array.is_a?(Array) ? op.array : [])
+          array = @stack.last
+          if array.is_a?(Array)
+            raise StackUnderflowError, "astore: not enough values" if @stack.size <= array.size
+
+            @stack.pop
+            values = @stack.pop(array.size)
+            @stack << (array.frozen? ? values : array.replace(values))
+          else
+            @stack << (op.array.is_a?(Array) ? op.array : [])
+          end
         end
 
         def visit_search(op, _ctx)
@@ -142,8 +187,15 @@ module Postsvg
           end
         end
 
-        def visit_string(op, _ctx)
-          @stack << ("\0" * op.count.to_i)
+        def visit_string(_op, _ctx)
+          count = pop_runtime_number
+          raise RenderError, "invalid string length" unless count.finite? && count >= 0
+          raise SizeLimitError, "string allocation limit exceeded" if count > @remaining_string_bytes
+
+          # Popped strings can still be referenced by dictionaries.
+          length = count.to_i
+          @remaining_string_bytes -= length
+          @stack << ("\0" * length)
         end
 
         def visit_cvs(op, _ctx)

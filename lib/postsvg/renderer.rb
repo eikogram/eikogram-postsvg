@@ -10,14 +10,14 @@ module Postsvg
       new(program, options).call
     end
 
-    # Internal entry point for callers that need loss diagnostics.
-    # @api private
+    # Returns the rendered SVG and the ledger of losses recorded while
+    # rendering. @api private
     def self.call_with_ledger(program, options = Options.new)
       renderer = new(program, options)
-      [renderer.call, renderer.visitor.ledger]
+      [renderer.call, renderer.ledger]
     end
 
-    attr_reader :program, :options, :builder, :visitor
+    attr_reader :program, :options, :builder, :visitor, :ledger
 
     def initialize(program, options)
       unless program.is_a?(Model::Program)
@@ -28,7 +28,8 @@ module Postsvg
       @program = program
       @options = options
       @builder = SvgBuilder.new
-      @visitor = Visitors::PsVisitor.new(builder: @builder)
+      @ledger = Ledger.new
+      @visitor = Visitors::PsVisitor.new(builder: @builder, ledger: @ledger, options: @options)
     end
 
     def call
@@ -63,18 +64,30 @@ module Postsvg
       return options_viewbox if options_viewbox
 
       bbox = program.header.hires_bounding_box || program.header.bounding_box
-      if bbox
-        llx, lly, urx, ury = bbox
-        width = urx - llx
-        height = ury - lly
-        viewbox = "#{FormatNumber.call(llx)} #{FormatNumber.call(lly)} " \
-                  "#{FormatNumber.call(width)} #{FormatNumber.call(height)}"
-        [viewbox, width, height]
-      else
-        width, height = options.page_size
-        ["0 0 #{FormatNumber.call(width)} #{FormatNumber.call(height)}", width,
-         height]
-      end
+      return bounding_box_viewbox(*bbox) if bbox
+
+      width, height = options.page_size
+      record_default_page_size if options.page_size == Options::DEFAULT_PAGE_SIZE
+      ["0 0 #{FormatNumber.call(width)} #{FormatNumber.call(height)}", width, height]
+    end
+
+    def bounding_box_viewbox(llx, lly, urx, ury)
+      width = urx - llx
+      height = ury - lly
+      values = [llx, lly, width, height]
+      raise RenderError, "non-finite bounding box" unless values.all?(&:finite?)
+
+      [values.map { |value| FormatNumber.call(value) }.join(" "), width, height]
+    end
+
+    # The canvas is invented when the program states no bounding box and
+    # the caller configured no page size: the content is intact, but the
+    # output dimensions are an assumption.
+    def record_default_page_size
+      @ledger.record(direction: :ps_to_svg, feature: "bounding box",
+                     kind: :approximated,
+                     detail: "no %%BoundingBox in the DSC header; " \
+                             "using the default A4 page size")
     end
 
     def options_viewbox

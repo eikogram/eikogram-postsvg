@@ -21,7 +21,7 @@ module Postsvg
         end
 
         def visit_setlinewidth(op, _ctx)
-          @graphics.update(stroke_width: op.width.to_f)
+          @graphics.update(stroke_width: drawing_operands(op.width).first.to_f)
         end
 
         def visit_setlinecap(op, _ctx)

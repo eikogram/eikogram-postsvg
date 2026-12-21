@@ -1,0 +1,31 @@
+name: PostScript conversion properties
+
+permissions:
+  contents: read
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  pull_request:
+    paths:
+      - "lib/postsvg.rb"
+      - "lib/postsvg/**"
+      - "postsvg.gemspec"
+      - "Gemfile"
+      - "spec/postsvg/fuzz/**"
+      - "spec/support/postsvg_fuzz.rb"
+      - ".github/workflows/fuzz.yml"
+
+jobs:
+  conversion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+      - run: bundle exec rspec spec/postsvg/fuzz/converter_fuzz_spec.rb
+        env:
+          POSTSVG_ITERATIONS: ${{ github.event_name == 'schedule' && '2000' || '100' }}

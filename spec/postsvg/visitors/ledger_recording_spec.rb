@@ -12,6 +12,7 @@ RSpec.describe "PS to SVG loss recording" do # rubocop:disable RSpec/DescribeCla
     PS
   end
   let(:program) { Postscript::Source.parse(source) }
+  let(:file_scope) { { "location" => "file" } }
   let(:expected_entries) do
     [
       { "direction" => "ps_to_svg", "feature" => "mystery",
@@ -23,14 +24,22 @@ RSpec.describe "PS to SVG loss recording" do # rubocop:disable RSpec/DescribeCla
       { "direction" => "ps_to_svg", "feature" => "stringwidth",
         "kind" => "approximated",
         "detail" => "font metrics unavailable; using zero advance" },
-    ]
+    ].map { |entry| entry.merge(file_scope) }
+  end
+  let(:expected_report) do
+    { "entries" => expected_entries,
+      "summary" => { "dropped" => 3, "approximated" => 1 } }
+  end
+
+  def features_of(ledger)
+    ledger.entries.map { |entry| [entry.feature, entry.kind] }
   end
 
   it "returns ordered losses alongside the rendered SVG" do
     _svg, ledger = Postsvg::Renderer.call_with_ledger(program)
 
     expect(ledger).to be_a(Postsvg::Ledger)
-    expect(ledger.to_h).to eq("entries" => expected_entries)
+    expect(ledger.to_h).to eq(expected_report)
   end
 
   it "preserves the exact SVG produced before loss recording was added" do
@@ -59,7 +68,7 @@ RSpec.describe "PS to SVG loss recording" do # rubocop:disable RSpec/DescribeCla
     visitor.visit_program(program)
 
     expect(visitor.ledger).to equal(ledger)
-    expect(ledger.to_h).to eq("entries" => expected_entries)
+    expect(ledger.to_h).to eq(expected_report)
     expect(visitor.stack.last(2)).to eq([0, 0])
   end
 
@@ -83,6 +92,7 @@ RSpec.describe "PS to SVG loss recording" do # rubocop:disable RSpec/DescribeCla
 
   it "records only executed losses and retains repeated occurrences" do
     conditional = Postscript::Source.parse(
+      "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\n" \
       "false { ignored } if 2 { mystery } repeat",
     )
     _svg, ledger = Postsvg::Renderer.call_with_ledger(conditional)
@@ -98,5 +108,52 @@ RSpec.describe "PS to SVG loss recording" do # rubocop:disable RSpec/DescribeCla
     expect(ledger.entries).to be_empty
     expect(svg).to eq(Postsvg::Renderer.call(drawing, options))
     expect(svg).to include('viewBox="0 0 50 60"')
+  end
+
+  it "approximates the page size when the program states no bounding box" do
+    drawing = Postscript::Source.parse("newpath 0 0 moveto 10 10 lineto stroke")
+
+    expect(features_of(Postsvg::Renderer.call_with_ledger(drawing)[1]))
+      .to eq([["bounding box", :approximated]])
+  end
+
+  it "records no loss for a caller-configured page size" do
+    drawing = Postscript::Source.parse("newpath 0 0 moveto 10 10 lineto stroke")
+
+    expect(Postsvg::Renderer.call_with_ledger(drawing, Postsvg::Options.new(page_size: [50, 60]))[1])
+      .to be_empty
+  end
+
+  it "records in-place mutation as dropped" do
+    mutation = Postscript::Source.parse(
+      "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\n" \
+      "<< /a 1 >> /a 2 put (abc) 1 (x) putinterval",
+    )
+
+    expect(features_of(Postsvg::Renderer.call_with_ledger(mutation)[1]))
+      .to eq([["put", :dropped], ["putinterval", :dropped]])
+  end
+
+  it "records every page after the first as dropped" do
+    paged = Postscript::Source.parse(
+      "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\n" \
+      "showpage showpage showpage",
+    )
+
+    expect(features_of(Postsvg::Renderer.call_with_ledger(paged)[1]))
+      .to eq([["showpage", :dropped], ["showpage", :dropped]])
+  end
+
+  it "records an operand that stays unknown at translation time" do
+    underflow = Postscript::Source.parse(
+      "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 10 10\n" \
+      "5 add 0 0 moveto 10 10 lineto stroke",
+    )
+    _svg, ledger = Postsvg::Renderer.call_with_ledger(underflow)
+
+    expect(ledger.entries.map { |entry| [entry.feature, entry.kind] })
+      .to eq([["operand", :approximated]])
+    expect(ledger.entries.first.detail)
+      .to eq("operand not statically known; using 0")
   end
 end

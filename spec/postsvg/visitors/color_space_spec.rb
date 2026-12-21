@@ -5,8 +5,11 @@ require "spec_helper"
 RSpec.describe Postsvg::Visitors::PsVisitor::Color do # rubocop:disable RSpec/SpecFilePathFormat
   let(:fill) { "newpath 0 0 moveto 20 0 lineto 20 20 lineto closepath fill" }
 
+  # A stated bounding box keeps the default-page-size entry out of the
+  # ledger, so each example sees only its color-space entries.
   def render(source)
-    Postsvg::Renderer.call_with_ledger(Postscript::Source.parse(source))
+    header = source.include?("%%BoundingBox") ? "" : "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 200 200\n"
+    Postsvg::Renderer.call_with_ledger(Postscript::Source.parse(header + source))
   end
 
   it "renders the device colors in the color shading fixture" do
@@ -69,7 +72,7 @@ RSpec.describe Postsvg::Visitors::PsVisitor::Color do # rubocop:disable RSpec/Sp
   }.each do |label, space|
     it "records a #{label} tint failure after the initial tint succeeds" do
       svg, ledger = render(<<~PS)
-        [#{space} /DeviceRGB {dup 0.5 lt {0 0 3 -1 roll} {dup dup} ifelse}] setcolorspace
+        [#{space} /DeviceRGB {dup 0.5 lt {pop 0 0} {dup dup} ifelse}] setcolorspace
         0.25 setcolor #{fill}
       PS
 
@@ -247,7 +250,7 @@ RSpec.describe Postsvg::Visitors::PsVisitor::Color do # rubocop:disable RSpec/Sp
 
   it "records another tint fallback after a successful color clears the failure" do
     _svg, ledger = render(<<~PS)
-      [/Separation /Spot /DeviceRGB {dup 0.5 lt {0 0 3 -1 roll} {dup dup} ifelse}] setcolorspace
+      [/Separation /Spot /DeviceRGB {dup 0.5 lt {pop 0 0} {dup dup} ifelse}] setcolorspace
       0.25 setcolor 1 setcolor 0.25 setcolor #{fill}
     PS
 

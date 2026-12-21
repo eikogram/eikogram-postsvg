@@ -223,6 +223,88 @@ command set), `<rect>`, `<circle>`, `<ellipse>`, `<line>`, `<polyline>`,
 endpoint-to-center conversion algorithm (SVG 1.1 §F.6.5) to emit the
 equivalent PS `arc` operator.
 
+=== Conversion losses
+
+Every conversion records what it could not represent. The record is a
+`Postsvg::Ledger`: an append-only list of losses in the order the
+conversion met them, so a construct that occurs three times produces
+three entries.
+
+[cols="1,4", options="header"]
+|===
+| Method | Description
+| `Postsvg.to_svg_with_ledger(source, **opts)` | Returns the SVG string and its ledger.
+| `Postsvg.to_ps_with_ledger(svg_string, eps: false, **opts)` | Returns the PS source and its ledger.
+| `Postsvg.to_eps_with_ledger(svg_string, **opts)` | Returns the EPS source and its ledger.
+| `Postsvg.convert_with_ledger(...)` | Backwards-compatible alias for `to_svg_with_ledger`.
+|===
+
+Each entry carries five fields. `direction` names the leg (`ps_to_svg` or
+`svg_to_ps`), `feature` names the construct that was lost, `kind` states
+what happened to it, `location` states where the loss applies, and
+`detail` carries one sentence about the substitution that was made.
+
+`kind` is one of two values. `dropped` means the construct has no
+representation in the target format or no implementation in this
+converter, and nothing is emitted for it. `approximated` means the target
+output contains a substitute whose geometry, extent or appearance differs
+from the source.
+
+`location` is `file` for a loss that applies to the whole input document.
+The PostScript and SVG document models carry no source positions, so the
+SVG→PS direction reports the element it is translating as
+`element <1-based position in the order the translation visits elements>`,
+starting at the root element. The PS→SVG direction reports `file` for
+every loss.
+
+The ledger serializes to the same shape as JSON, YAML and a hash: an
+`entries` array and a `summary` hash that counts each kind, including the
+kinds that never occurred.
+
+.Reporting the losses of a conversion
+[source,ruby]
+----
+require "postsvg"
+
+svg, ledger = Postsvg.to_svg_with_ledger("mystery")
+
+puts ledger.to_text   # ps_to_svg dropped mystery: unhandled operator
+puts ledger.to_json   # {"entries":[...],"summary":{"dropped":1,"approximated":0}}
+----
+
+With `strict: true` the conversion raises `Postsvg::LossError` instead of
+returning degraded output. The error carries the ledger in `ledger`, and
+its message states the counts, for example `strict mode: conversion
+recorded 2 losses (2 dropped, 0 approximated)`. A conversion that records
+no loss returns its output unchanged.
+
+.Converting in strict mode
+[source,ruby]
+----
+require "postsvg"
+
+begin
+  Postsvg.to_svg(ps_content, strict: true)
+rescue Postsvg::LossError => e
+  warn e.message
+  warn e.ledger.to_text
+end
+----
+
+The losses recorded in the 0.3.x line are these. The PS→SVG direction
+records operators outside the modelled vocabulary and operators with no
+implementation (`xyshow`, `charpath`), in-place mutation (`put`,
+`putinterval`), every `showpage` after the first, an operand that stays
+unknown at translation time and is read as 0, `stringwidth` without font
+metrics, and a page size taken from the default A4 size because the
+program states no `%%BoundingBox`. The SVG→PS direction records elements
+with no handler, the attributes it cannot represent (`clip-path`,
+`opacity`, `fill-opacity`, `stroke-opacity`, `filter`, `mask`,
+`stroke-dasharray` and the corner radii of `<rect>`), paint references to
+a paint server, `<image>` raster data, `<text>` strokes, bounds and font
+family fallbacks, and a page size taken from the default A4 size because
+the document states no viewport and paints nothing.
+
 === Round-trip
 
 The round-trip contract covers a pinned SVG corpus, with per-fixture
@@ -298,6 +380,16 @@ native engine is unavailable, examples skip with an explicit reason. These
 skips do not establish native parity; see
 `spec/fixtures/round_trip/README.adoc` for prerequisites and marker behavior.
 
+=== Corpus loss report
+
+Run `bundle exec rake ledger:corpus` to regenerate
+link:spec/fixtures/ledger/corpus.yml[the pinned corpus report]. It covers
+every PS/EPS fixture under `spec/fixtures/ps2svg` and every SVG fixture under
+`spec/fixtures/round_trip`. Each fixture has either a ledger or a typed
+conversion error. The corpus spec regenerates the report in memory and
+compares it with the pinned file. Review and include the regenerated YAML
+when losses or conversion errors change intentionally.
+
 == Command-line interface
 
 [[cli]]
@@ -358,6 +450,57 @@ postsvg to-ps input.svg output.ps
 # Pipe through stdout
 postsvg to-eps input.svg > output.eps
 ----
+
+=== Loss report and strict mode
+
+Every conversion command accepts two options that act on the losses the
+conversion records. `--report` prints the loss report and `--strict`
+refuses to write the output of a lossy conversion.
+
+Syntax:
+
+[source,sh]
+----
+postsvg convert INPUT [OUTPUT] --report json
+postsvg to-ps INPUT [OUTPUT] --report text
+postsvg batch INPUT_DIR [OUTPUT_DIR] --strict
+----
+
+`--report` takes `json` or `text`. The `json` form is the ledger's own
+shape, an object holding an `entries` array and a `summary` hash, so a
+pipeline can read it with any JSON parser. The `text` form prints one
+line per loss, in the order the conversion recorded them, in the form
+`<direction> <kind> <feature>: <detail>`; a loss that is narrower than
+the whole file adds its location in brackets after the feature name.
+
+The report goes to stdout when `OUTPUT` is given and to stderr
+otherwise. The rule keeps piped conversion output free of report lines,
+so `postsvg convert input.eps | svgpng` and
+`postsvg convert input.eps output.svg --report json | jq` both work.
+
+.Printing the losses of one conversion
+[source,sh]
+----
+$ postsvg convert input.eps output.svg --report text
+ps_to_svg dropped charpath: requires font metrics
+ps_to_svg approximated stringwidth: font metrics unavailable; using zero advance
+----
+
+In a batch run, `--report json` prints one JSON array holding one object
+per converted file, each with a `file` key in front of the `entries` and
+`summary` keys, and `--report text` prints each file name followed by its
+loss lines.
+
+`--strict` makes a loss a failure. The command writes no output when the
+conversion recorded at least one loss, prints the loss lines to stderr,
+and exits with status 3. A conversion that records no loss is written as
+usual. In a batch run, no output is written for a lossy file and the run
+exits with status 3 when at least one file recorded a loss.
+
+A conversion exits with status 0 when it succeeds, 1 when the input file
+is not found, 2 when the conversion fails, and 3 when `--strict` rejects
+a conversion that recorded at least one loss. `--help` states the same
+statuses for every command.
 
 === Batch conversion
 
@@ -794,6 +937,22 @@ bundle exec rubocop
 ----
 bundle exec rake
 ----
+
+=== Canonical SVG goldens
+
+The `canonical` spec tag checks the raw SVG bytes and SHA-256 for successful
+PostScript conversions in the forward corpus. This includes
+`spec/fixtures/ps2svg/new_tests/*.ps` and the round-trip PostScript goldens.
+The manifest also pins the error class and message for fixtures that fail
+conversion.
+
+The SVG emitter uses `FormatNumber` for numeric formatting and writes
+attributes in a fixed order for each element. Clip, gradient, and pattern IDs
+are allocated in registration order, with each counter starting at 1 in a
+fresh builder.
+
+For an intentional change, run `bundle exec rake canonical:regenerate_svg_goldens`
+and review the manifest and SVG diffs together.
 
 == Contributing
 

@@ -27,15 +27,16 @@ module Postsvg
       @next_pattern_id = 1
       @svg_open = false
       @group_depth = 0
-      @header_height = nil
+      @flip_y = nil
     end
 
     def open_svg(viewbox:, width:, height:)
       raise RenderError, "svg already open" if @svg_open
 
       @svg_open = true
-      @header_height = height
-      @viewbox = viewbox.split.map(&:to_f)
+      @viewbox = viewbox.to_s.split(/[\s,]+/).map(&:to_f)
+      _, min_y, _, viewport_height = viewbox.to_s.split(/[\s,]+/)
+      @flip_y = (2 * min_y.to_f) + (viewport_height || height).to_f
       @buffer << %(<?xml version="1.0" encoding="UTF-8"?>\n)
       @buffer << %(<svg xmlns="http://www.w3.org/2000/svg" )
       @buffer << %(viewBox="#{viewbox}" )
@@ -44,7 +45,7 @@ module Postsvg
     end
 
     def open_y_flip_group
-      open_group(transform: "translate(0 #{num(@header_height)}) scale(1 -1)")
+      open_group(transform: "translate(0 #{num(@flip_y)}) scale(1 -1)")
     end
 
     def open_group(transform: nil, clip_path_id: nil)
@@ -158,6 +159,10 @@ module Postsvg
     def path(d:, mode:, color: nil, stroke_color: nil,
              stroke_width: nil, line_cap: nil, line_join: nil,
              dash: nil, clip_path_id: nil, fill_id: nil)
+      if stroke_width && !stroke_width.finite?
+        raise RenderError, "non-finite line width"
+      end
+
       attrs = "d=\"#{d}\""
 
       attrs << case mode
@@ -184,6 +189,8 @@ module Postsvg
 
     def text(content:, x:, y:, font_family:, font_size:, color:,
              transform: nil)
+      raise RenderError, "non-finite text coordinate" unless x.finite? && y.finite?
+
       attrs = +""
       attrs << %( transform="#{transform}") if transform
       attrs << %( x="#{num(x)}" y="#{num(y)}")
@@ -248,8 +255,9 @@ module Postsvg
 
     def shading_points(ctm, bbox = nil)
       x, y, width, height = @viewbox
-      coordinates = bbox || [x, @header_height.to_f - y - height,
-                             x + width, @header_height.to_f - y]
+      # Map the viewBox through the same Y-flip as open_y_flip_group.
+      coordinates = bbox || [x, @flip_y - y - height,
+                             x + width, @flip_y - y]
       x1, y1, x2, y2 = coordinates
       points = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]]
       unless bbox

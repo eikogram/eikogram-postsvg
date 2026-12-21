@@ -11,8 +11,8 @@ module Postsvg
           # For now, emit a comment so the serialized PS file has a
           # visible marker of the elided content.
           element.href || "(none)"
-          context.ledger.record(direction: :svg_to_ps, feature: :image,
-                                kind: :approximated, detail: "raster data replaced by an image marker")
+          context.record_loss(feature: :image, kind: :approximated,
+                              detail: "raster data replaced by an image marker")
           context.emitter.emit(Model::UnknownOperator.new(keyword: "image"))
           expand_bbox(context, element.x, element.y, element.x + element.width,
                       element.y + element.height)

@@ -8,19 +8,22 @@ module Postsvg
       # identity, the renderer wraps painted paths in a <g transform=>.
       # Arcs retain their construction CTM and are mapped into the paint CTM
       # at emission, whether or not the temporary transform was restored.
-      # Other mid-path CTM changes retain the existing paint-time behavior.
+      # CTM changes re-express the current point without moving constructed
+      # segments in device space.
       module Path
         def visit_newpath(_op, _ctx)
-          @path.reset
+          clear_current_path
         end
 
         def visit_moveto(op, _ctx)
           @path.matrix ||= @graphics.current.ctm
-          @path.move_to(op.x, op.y)
-          @graphics.update(last_text_position: { x: op.x, y: op.y })
+          x, y = drawing_operands(op.x, op.y)
+          @path.move_to(x, y)
+          @graphics.update(last_text_position: { x: x, y: y })
         end
 
         def visit_rmoveto(op, _ctx)
+          consume_numeric_operands(op.dx, op.dy)
           @path.matrix ||= @graphics.current.ctm
           @path.move_to_rel(op.dx, op.dy)
           pos = @graphics.current.last_text_position
@@ -31,18 +34,20 @@ module Postsvg
         end
 
         def visit_lineto(op, _ctx)
-          @path.line_to(op.x, op.y)
+          @path.line_to(*drawing_operands(op.x, op.y))
         end
 
         def visit_rlineto(op, _ctx)
+          consume_numeric_operands(op.dx, op.dy)
           @path.line_to_rel(op.dx, op.dy)
         end
 
         def visit_curveto(op, _ctx)
-          @path.curve_to(op.x1, op.y1, op.x2, op.y2, op.x3, op.y3)
+          @path.curve_to(*drawing_operands(op.x1, op.y1, op.x2, op.y2, op.x3, op.y3))
         end
 
         def visit_rcurveto(op, _ctx)
+          consume_numeric_operands(op.dx1, op.dy1, op.dx2, op.dy2, op.dx3, op.dy3)
           @path.curve_to_rel(op.dx1, op.dy1, op.dx2, op.dy2, op.dx3, op.dy3)
         end
 
@@ -64,6 +69,11 @@ module Postsvg
         end
 
         private
+
+        def clear_current_path
+          @path.reset
+          @graphics.update(last_text_position: nil)
+        end
 
         # Convert a PS arc into one or two SVG arc commands. PS arcs
         # are parametrised by center, radius, angle range. SVG arcs

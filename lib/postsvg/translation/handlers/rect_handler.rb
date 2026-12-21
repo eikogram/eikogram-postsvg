@@ -9,6 +9,7 @@ module Postsvg
         def self.call(element, context)
           context.emitter.emit(Model::Operators::GraphicsState::Gsave.new)
           emit_transform(element, context)
+          record_corner_loss(element, context)
           context.emitter.emit(Model::Operators::Path::Newpath.new)
           x = element.x
           y = element.y
@@ -26,6 +27,17 @@ module Postsvg
           context.emitter.emit(Model::Operators::GraphicsState::Grestore.new)
           expand_bbox(context, x, y, x + w, y + h)
         end
+
+        # The rectangle is emitted with square corners, so authored corner
+        # radii are a loss.
+        def self.record_corner_loss(element, context)
+          return unless element.rx || element.ry
+
+          context.record_loss(feature: "rect rx/ry", kind: :dropped,
+                              detail: "rounded corners are not emitted; the " \
+                                      "rectangle is square-cornered")
+        end
+        private_class_method :record_corner_loss
       end
     end
   end

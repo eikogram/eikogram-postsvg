@@ -51,6 +51,12 @@ identifies a bug requiring follow-up; `non_goal` records intentional loss
 checks apply even to marked fixtures. See the README Round-trip section for
 the supported subset, comparison precision and parser-callable parity hook.
 
+Run `bundle exec rake ledger:corpus` to regenerate
+`spec/fixtures/ledger/corpus.yml`. It records ledgers or typed conversion
+errors for the PS/EPS fixtures in `spec/fixtures/ps2svg` and the SVG fixtures
+in `spec/fixtures/round_trip`. The corpus spec compares the entire report
+in memory. Regenerate and review the YAML for intentional changes.
+
 ## Architecture
 
 ```
@@ -181,7 +187,7 @@ Postsvg.to_eps(svg_string, **opts)
 Postsvg.to_ps_file(input_path, output_path=nil, eps: false, **opts)
 ```
 
-Shared `Postsvg::Options` (frozen struct): `eps`, `width`, `height`, `viewbox_override`, `verbose`, `page_size`.
+Shared `Postsvg::Options` (frozen struct): `eps`, `width`, `height`, `viewbox_override`, `verbose`, `page_size`, `text`, `fonts`, `font_provider`.
 
 Errors: `Postsvg::ParseError`, `LexError`, `SyntaxError`, `RenderError`, `StackUnderflowError`, `UndefinedOperatorError`, `RecursionLimitError`, `SizeLimitError`, `TranslationError`, `UnsupportedElementError`, `UnresolvedReferenceError`, `SerializeError`. All inherit from `Postsvg::Error`.
 

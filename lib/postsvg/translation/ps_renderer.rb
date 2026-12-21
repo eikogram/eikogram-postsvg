@@ -109,6 +109,7 @@ module Postsvg
         bbox = context.bounding_box
         header_bbox =
           if bbox.empty?
+            record_default_page_size(context)
             [0, 0, 595, 842] # A4 fallback
           else
             bbox.to_a
@@ -120,6 +121,16 @@ module Postsvg
         )
         Model::Program.new(header: header,
                            body: coordinate_conversion(header_bbox) + emitter.records)
+      end
+
+      # No viewport and no painted geometry leave nothing to put in the
+      # header, so the page size is an assumption rather than a
+      # measurement.
+      def record_default_page_size(context)
+        context.record_loss(feature: "bounding box", kind: :approximated,
+                            detail: "no viewBox, width or height and no " \
+                                    "painted geometry; using the default A4 " \
+                                    "page size")
       end
     end
   end

@@ -312,7 +312,10 @@ module Postsvg
         end
 
         def shading_gradient?(type, coords, function)
-          return false unless numeric_value(shading_value(function, "FunctionType")) == 2
+          # A missing FunctionType is not a gradient; numeric_value(nil)
+          # would record a spurious operand loss.
+          function_type = shading_value(function, "FunctionType")
+          return false if function_type.nil? || numeric_value(function_type) != 2
 
           case type
           when 2 then coords&.size == 4
@@ -408,6 +411,8 @@ module Postsvg
 
         # HSB to RGB. Standard algorithm.
         def hsb_to_color(h, s, v)
+          raise RenderError, "non-finite HSB component" unless [h, s, v].all?(&:finite?)
+
           h = h % 1.0
           i = (h * 6).floor
           f = (h * 6) - i
