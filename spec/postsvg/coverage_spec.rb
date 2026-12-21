@@ -29,6 +29,14 @@ RSpec.describe Postsvg::Coverage do
                                 "StandardEncoding")
   end
 
+  it "documents that the encoding names are counted as keywords, not PLRM operators" do
+    readme = File.read(File.expand_path("../../README.adoc", __dir__))
+    section = readme[/^=== Conversion surface report\n(.*?)(?=^==)/m, 1].to_s
+
+    expect(section).to include(*Postsvg::Encodings::TABLES.keys.map { |name| "`#{name}`" })
+    expect(section).to include("not PLRM operators")
+  end
+
   it "lists the DSC comments the renderer reads" do
     expect(described_class.new.to_h["dsc_comments"])
       .to eq("read" => ["%%BoundingBox", "%%HiResBoundingBox"], "total" => 2)

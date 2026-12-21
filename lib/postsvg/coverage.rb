@@ -12,7 +12,9 @@ module Postsvg
   class Coverage
     # Keywords with no registered operator class that
     # PsVisitor#visit_unknown interprets instead of dropping, mapped to
-    # the public visitor method that handles them.
+    # the public visitor method that handles them. The encoding names
+    # (see #encoding_routes) are added beside these; they are keywords
+    # in the report, not PLRM operators.
     UNKNOWN_ROUTES = {
       "where" => :visit_where,
       "languagelevel" => :visit_languagelevel,
@@ -62,7 +64,9 @@ module Postsvg
 
     private
 
-    # Encoding names visit_unknown pushes while a font dictionary is built.
+    # Encoding names visit_unknown pushes while a font dictionary is built
+    # (ISOLatin1Encoding, StandardEncoding, WinAnsiEncoding). They are not
+    # PLRM operators; they count toward the ps_operators totals as keywords.
     def encoding_routes
       Encodings::TABLES.keys.to_h { |name| [name, :visit_unknown] }
     end

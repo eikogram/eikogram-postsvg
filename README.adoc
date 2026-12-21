@@ -390,6 +390,23 @@ conversion error. The corpus spec regenerates the report in memory and
 compares it with the pinned file. Review and include the regenerated YAML
 when losses or conversion errors change intentionally.
 
+=== Conversion surface report
+
+Run `bundle exec rake coverage:surface` to regenerate
+link:spec/fixtures/coverage/surface.yml[the pinned surface report]. It is
+built from the live registries and lists:
+
+* `dsc_comments`: the DSC comments the renderer reads.
+* `ps_operators`: every keyword the PS -> SVG visitor knows, mapped to the
+  visitor method that handles it (`null` when unhandled).
+* `svg_elements`: every registered SVG tag, mapped to its SVG -> PS handler
+  class (`null` when none).
+
+The `ps_operators` counts are keywords, not PLRM operators only. They include
+the encoding names `ISOLatin1Encoding`, `StandardEncoding` and
+`WinAnsiEncoding`. These are not PLRM operators. `visit_unknown` pushes them
+while a font dictionary is built, so they are counted as handled keywords.
+
 == Command-line interface
 
 [[cli]]
