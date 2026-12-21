@@ -33,31 +33,25 @@ RSpec.describe Coverage::PsOperatorCensus do
     )
   end
 
-  it "retains partial counts on failure and disables tracing afterward" do
-    allow(Postsvg).to receive(:to_svg).and_wrap_original do |original, source|
-      original.call(source)
-      raise ArgumentError, "conversion failed"
-    end
-    sample = census.measure("newpath")
-    expect(sample[:error]).to eq("ArgumentError")
-    expect { Postsvg.to_svg("newpath") }.to raise_error(ArgumentError)
-    expect(sample[:operators]).to eq("newpath" => 1)
+  it "retains partial counts on failure and starts fresh on the next measurement" do
+    sample = census.measure("newpath 1 0 div")
+    expect(sample[:error]).to eq(Postsvg::RenderError.name)
+    expect(sample[:operators]).to eq("newpath" => 1, "div" => 1)
+
+    expect(census.measure("showpage")[:operators]).to eq("showpage" => 1)
   end
 
   it "includes nested PS and EPS fixtures in sorted order and continues after failures" do
     Dir.mktmpdir do |root|
-      stub_const("#{described_class}::ROOT", root)
       directory = File.join(root, "spec/fixtures/ps2svg")
       FileUtils.mkdir_p(File.join(directory, "nested"))
-      File.write(File.join(directory, "a.eps"), "newpath")
+      File.write(File.join(directory, "a.eps"), "newpath 1 0 div")
       File.write(File.join(directory, "nested/b.ps"), "showpage")
       File.write(File.join(directory, "ignored.svg"), "not PS")
-      allow(Postsvg).to receive(:to_svg).with("newpath").and_raise(ArgumentError)
-      allow(Postsvg).to receive(:to_svg).with("showpage").and_call_original
 
-      samples = census.fixtures
+      samples = described_class.new(root: root).fixtures
       expect(samples.keys).to eq(%w[spec/fixtures/ps2svg/a.eps spec/fixtures/ps2svg/nested/b.ps])
-      expect(samples.values.map { |sample| sample[:error] }).to eq(["ArgumentError", nil])
+      expect(samples.values.map { |sample| sample[:error] }).to eq([Postsvg::RenderError.name, nil])
       expect(samples.values.last[:operators]).to eq("showpage" => 1)
     end
   end

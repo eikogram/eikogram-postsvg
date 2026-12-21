@@ -8,6 +8,10 @@ module Coverage
     ROOT = File.expand_path("../../..", __dir__)
     COUNT_KINDS = %i[operators unknown dsc].freeze
 
+    def initialize(root: ROOT)
+      @root = root
+    end
+
     def handlers
       Postscript::Model::Operators.load_all!
       Postscript::Model::Operators.keywords.sort.to_h do |name|
@@ -16,8 +20,8 @@ module Coverage
     end
 
     def fixtures
-      Dir.glob(File.join(ROOT, "spec/fixtures/ps2svg/**/*.{ps,eps}"), sort: false).sort.to_h do |path|
-        [path.delete_prefix("#{ROOT}/"), measure(File.read(path))]
+      Dir.glob(File.join(@root, "spec/fixtures/ps2svg/**/*.{ps,eps}"), sort: false).sort.to_h do |path|
+        [path.delete_prefix("#{@root}/"), measure(File.read(path))]
       end
     end
 
