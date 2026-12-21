@@ -53,9 +53,6 @@ RSpec.describe "seeded SVG to PS properties" do # rubocop:disable RSpec/Describe
       end
 
       it "returns PostScript or a typed error for malformed input" do
-        if (seed % 6) == 4
-          pending("seed=#{seed}: odd polygon/polyline coordinates pass nil to a PostScript number (TypeError)")
-        end
         expect(convert(malformed, "seed=#{seed} malformed")).to all(be_a(String).or(be_a(Postsvg::Error)))
       end
     end
