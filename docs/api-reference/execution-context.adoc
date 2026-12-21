@@ -4,7 +4,7 @@
 
 == Purpose
 
-The [`ExecutionContext`](../../lib/postsvg/execution_context.rb:9) class encapsulates all mutable state during PostScript execution, including the operand stack, dictionary stack, graphics state, and SVG output. It serves as the runtime environment for the interpreter.
+The [`ExecutionContext`](../../lib/eikogram/postsvg/execution_context.rb:9) class encapsulates all mutable state during PostScript execution, including the operand stack, dictionary stack, graphics state, and SVG output. It serves as the runtime environment for the interpreter.
 
 == References
 
@@ -30,7 +30,7 @@ The [`ExecutionContext`](../../lib/postsvg/execution_context.rb:9) class encapsu
 
 == Class Overview
 
-The [`ExecutionContext`](../../lib/postsvg/execution_context.rb:9) class is defined in [`lib/postsvg/execution_context.rb`](../../lib/postsvg/execution_context.rb:1).
+The [`ExecutionContext`](../../lib/eikogram/postsvg/execution_context.rb:9) class is defined in [`lib/eikogram/postsvg/execution_context.rb`](../../lib/eikogram/postsvg/execution_context.rb:1).
 
 **Responsibilities:**
 
@@ -65,7 +65,7 @@ Create a new ExecutionContext with initialized state.
 
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new <1>
+context = Eikogram::Postsvg::ExecutionContext.new <1>
 ----
 <1> Initialize context with default state
 
@@ -81,7 +81,7 @@ New `ExecutionContext` instance with:
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:14-30`](../../lib/postsvg/execution_context.rb:14)
+[`lib/eikogram/postsvg/execution_context.rb:14-30`](../../lib/eikogram/postsvg/execution_context.rb:14)
 
 **Initialization:**
 
@@ -116,9 +116,9 @@ New `ExecutionContext` instance with:
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Context is ready for use
 puts "Stack size: #{context.stack.length}"          # 0
@@ -139,7 +139,7 @@ Array containing stack values (bottom to top)
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:10`](../../lib/postsvg/execution_context.rb:10)
+[`lib/eikogram/postsvg/execution_context.rb:10`](../../lib/eikogram/postsvg/execution_context.rb:10)
 
 .Inspect stack
 [example]
@@ -166,7 +166,7 @@ Hash containing graphics state properties
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:10`](../../lib/postsvg/execution_context.rb:10)
+[`lib/eikogram/postsvg/execution_context.rb:10`](../../lib/eikogram/postsvg/execution_context.rb:10)
 
 **Graphics State Properties:**
 
@@ -232,7 +232,7 @@ Hash containing graphics state properties
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Read properties
 puts context.graphics_state[:fill]         # "black"
@@ -262,14 +262,14 @@ Hash with three arrays:
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:10`](../../lib/postsvg/execution_context.rb:10)
+[`lib/eikogram/postsvg/execution_context.rb:10`](../../lib/eikogram/postsvg/execution_context.rb:10)
 
 .Access SVG output
 [example]
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Add elements during interpretation...
 # (normally done by command implementations)
@@ -297,14 +297,14 @@ Numeric values representing current position
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:12`](../../lib/postsvg/execution_context.rb:12)
+[`lib/eikogram/postsvg/execution_context.rb:12`](../../lib/eikogram/postsvg/execution_context.rb:12)
 
 .Track current point
 [example]
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Set current point
 context.current_x = 100
@@ -338,14 +338,14 @@ context.push(value) <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:33-35`](../../lib/postsvg/execution_context.rb:33)
+[`lib/eikogram/postsvg/execution_context.rb:33-35`](../../lib/eikogram/postsvg/execution_context.rb:33)
 
 .Stack push examples
 [example]
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Push numbers
 context.push(42)
@@ -382,7 +382,7 @@ The top value from stack, or `nil` if stack is empty
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:37-39`](../../lib/postsvg/execution_context.rb:37)
+[`lib/eikogram/postsvg/execution_context.rb:37-39`](../../lib/eikogram/postsvg/execution_context.rb:37)
 
 .Stack pop examples
 [example]
@@ -424,7 +424,7 @@ Numeric value or default
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:41-47`](../../lib/postsvg/execution_context.rb:41)
+[`lib/eikogram/postsvg/execution_context.rb:41-47`](../../lib/eikogram/postsvg/execution_context.rb:41)
 
 .Safe number popping
 [example]
@@ -462,7 +462,7 @@ The top value from stack, or `nil` if stack is empty
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:49-51`](../../lib/postsvg/execution_context.rb:49)
+[`lib/eikogram/postsvg/execution_context.rb:49-51`](../../lib/eikogram/postsvg/execution_context.rb:49)
 
 .Peek at stack
 [example]
@@ -496,7 +496,7 @@ context.save_graphics_state <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:54-66`](../../lib/postsvg/execution_context.rb:54)
+[`lib/eikogram/postsvg/execution_context.rb:54-66`](../../lib/eikogram/postsvg/execution_context.rb:54)
 
 **Saved State:**
 
@@ -510,7 +510,7 @@ context.save_graphics_state <1>
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Set initial state
 context.graphics_state[:fill] = "red"
@@ -547,7 +547,7 @@ context.restore_graphics_state <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:68-77`](../../lib/postsvg/execution_context.rb:68)
+[`lib/eikogram/postsvg/execution_context.rb:68-77`](../../lib/eikogram/postsvg/execution_context.rb:68)
 
 **Restored State:**
 
@@ -561,7 +561,7 @@ context.restore_graphics_state <1>
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 context.graphics_state[:fill] = "red"
 context.save_graphics_state  # Save "red"
@@ -603,14 +603,14 @@ context.define(key, value) <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:92-94`](../../lib/postsvg/execution_context.rb:92)
+[`lib/eikogram/postsvg/execution_context.rb:92-94`](../../lib/eikogram/postsvg/execution_context.rb:92)
 
 .Define variables
 [example]
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Define variables
 context.define("x", 100)
@@ -651,7 +651,7 @@ Value if found, `nil` otherwise
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:96-101`](../../lib/postsvg/execution_context.rb:96)
+[`lib/eikogram/postsvg/execution_context.rb:96-101`](../../lib/eikogram/postsvg/execution_context.rb:96)
 
 **Lookup Order:**
 
@@ -662,7 +662,7 @@ Searches from top to bottom of dictionary stack (most recent first).
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Define in global scope
 context.define("global_var", 100)
@@ -702,7 +702,7 @@ context.push_dict(dict) <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:84-86`](../../lib/postsvg/execution_context.rb:84)
+[`lib/eikogram/postsvg/execution_context.rb:84-86`](../../lib/eikogram/postsvg/execution_context.rb:84)
 
 === pop_dict
 
@@ -718,7 +718,7 @@ context.pop_dict <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:88-90`](../../lib/postsvg/execution_context.rb:88)
+[`lib/eikogram/postsvg/execution_context.rb:88-90`](../../lib/eikogram/postsvg/execution_context.rb:88)
 
 == Path Operations
 
@@ -741,7 +741,7 @@ context.update_current_point(x, y) <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:104-108`](../../lib/postsvg/execution_context.rb:104)
+[`lib/eikogram/postsvg/execution_context.rb:104-108`](../../lib/eikogram/postsvg/execution_context.rb:104)
 
 === reset_path
 
@@ -757,7 +757,7 @@ context.reset_path <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:110-112`](../../lib/postsvg/execution_context.rb:110)
+[`lib/eikogram/postsvg/execution_context.rb:110-112`](../../lib/eikogram/postsvg/execution_context.rb:110)
 
 === new_path
 
@@ -773,7 +773,7 @@ context.new_path <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:114-116`](../../lib/postsvg/execution_context.rb:114)
+[`lib/eikogram/postsvg/execution_context.rb:114-116`](../../lib/eikogram/postsvg/execution_context.rb:114)
 
 === path_to_svg
 
@@ -793,14 +793,14 @@ String containing SVG path data (e.g., `"M 10,20 L 30,40"`)
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:122-124`](../../lib/postsvg/execution_context.rb:122)
+[`lib/eikogram/postsvg/execution_context.rb:122-124`](../../lib/eikogram/postsvg/execution_context.rb:122)
 
 .Path generation
 [example]
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Build path using path_builder
 context.path_builder.move_to(10, 20)
@@ -840,7 +840,7 @@ context.flush_path(mode, fill_id = nil, bbox = nil) <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:305-320`](../../lib/postsvg/execution_context.rb:305)
+[`lib/eikogram/postsvg/execution_context.rb:305-320`](../../lib/eikogram/postsvg/execution_context.rb:305)
 
 .Flush path examples
 [example]
@@ -887,7 +887,7 @@ String containing complete SVG path element
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:246-303`](../../lib/postsvg/execution_context.rb:246)
+[`lib/eikogram/postsvg/execution_context.rb:246-303`](../../lib/eikogram/postsvg/execution_context.rb:246)
 
 === add_def
 
@@ -907,14 +907,14 @@ context.add_def(def_element) <1>
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:215-217`](../../lib/postsvg/execution_context.rb:215)
+[`lib/eikogram/postsvg/execution_context.rb:215-217`](../../lib/eikogram/postsvg/execution_context.rb:215)
 
 .Add definitions
 [example]
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Add gradient definition
 gradient = <<~SVG
@@ -963,14 +963,14 @@ String representation with:
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:220-235`](../../lib/postsvg/execution_context.rb:220)
+[`lib/eikogram/postsvg/execution_context.rb:220-235`](../../lib/eikogram/postsvg/execution_context.rb:220)
 
 .Number formatting
 [example]
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 puts context.num_fmt(10)        # "10"
 puts context.num_fmt(10.0)      # "10"
@@ -1011,14 +1011,14 @@ String with XML entities:
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:237-244`](../../lib/postsvg/execution_context.rb:237)
+[`lib/eikogram/postsvg/execution_context.rb:237-244`](../../lib/eikogram/postsvg/execution_context.rb:237)
 
 .XML escaping
 [example]
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 text = "Text with <tags> & \"quotes\""
 escaped = context.escape_xml(text)
@@ -1051,7 +1051,7 @@ Integer ID value
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:197-201`](../../lib/postsvg/execution_context.rb:197)
+[`lib/eikogram/postsvg/execution_context.rb:197-201`](../../lib/eikogram/postsvg/execution_context.rb:197)
 
 === next_path_id
 
@@ -1071,7 +1071,7 @@ Integer ID value
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:203-207`](../../lib/postsvg/execution_context.rb:203)
+[`lib/eikogram/postsvg/execution_context.rb:203-207`](../../lib/eikogram/postsvg/execution_context.rb:203)
 
 === next_id
 
@@ -1091,14 +1091,14 @@ Integer ID value
 
 **Source:**
 
-[`lib/postsvg/execution_context.rb:209-213`](../../lib/postsvg/execution_context.rb:209)
+[`lib/eikogram/postsvg/execution_context.rb:209-213`](../../lib/eikogram/postsvg/execution_context.rb:209)
 
 .ID generation
 [example]
 ====
 [source,ruby]
 ----
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 clip_id1 = context.next_clippath_id  # 2
 clip_id2 = context.next_clippath_id  # 4
@@ -1123,7 +1123,7 @@ The `ExecutionContext` class is **not thread-safe**. Each execution thread must 
 [source,ruby]
 ----
 # Bad: Sharing context
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 threads = 5.times.map do
   Thread.new { execute_with(context) }  # NOT SAFE
 end
@@ -1131,7 +1131,7 @@ end
 # Good: Each thread has own context
 threads = 5.times.map do
   Thread.new do
-    context = Postsvg::ExecutionContext.new
+    context = Eikogram::Postsvg::ExecutionContext.new
     execute_with(context)
   end
 end

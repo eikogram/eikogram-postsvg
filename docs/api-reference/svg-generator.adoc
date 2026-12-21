@@ -4,7 +4,7 @@
 
 == Purpose
 
-The [`SvgGenerator`](../../lib/postsvg/svg_generator.rb:7) class is responsible for generating SVG output from PostScript graphics operations. It uses the Moxml library to construct valid SVG documents with proper XML structure, namespaces, and formatting.
+The [`SvgGenerator`](../../lib/eikogram/postsvg/svg_generator.rb:7) class is responsible for generating SVG output from PostScript graphics operations. It uses the Moxml library to construct valid SVG documents with proper XML structure, namespaces, and formatting.
 
 == References
 
@@ -19,7 +19,7 @@ The [`SvgGenerator`](../../lib/postsvg/svg_generator.rb:7) class is responsible 
 
 **SVG (Scalable Vector Graphics)**:: An XML-based vector image format for 2D graphics that can be scaled to any size without loss of quality.
 
-**Moxml**:: An XML manipulation library used by Postsvg to construct well-formed SVG documents programmatically.
+**Moxml**:: An XML manipulation library used by Eikogram::Postsvg to construct well-formed SVG documents programmatically.
 
 **Path Data**:: A string representation of geometric shapes using SVG path commands (M, L, C, Z, etc.).
 
@@ -29,7 +29,7 @@ The [`SvgGenerator`](../../lib/postsvg/svg_generator.rb:7) class is responsible 
 
 == Class Overview
 
-The [`SvgGenerator`](../../lib/postsvg/svg_generator.rb:7) class is defined in [`lib/postsvg/svg_generator.rb`](../../lib/postsvg/svg_generator.rb:1).
+The [`SvgGenerator`](../../lib/eikogram/postsvg/svg_generator.rb:7) class is defined in [`lib/eikogram/postsvg/svg_generator.rb`](../../lib/eikogram/postsvg/svg_generator.rb:1).
 
 **Responsibilities:**
 
@@ -42,7 +42,7 @@ The [`SvgGenerator`](../../lib/postsvg/svg_generator.rb:7) class is defined in [
 **Dependencies:**
 
 * `moxml` gem - XML document construction and manipulation
-* [`GraphicsState`](../../lib/postsvg/graphics_state.rb:5) - For stroke/fill colors and line properties
+* [`GraphicsState`](../../lib/eikogram/postsvg/graphics_state.rb:5) - For stroke/fill colors and line properties
 
 **Design Characteristics:**
 
@@ -60,7 +60,7 @@ Create a new SvgGenerator instance.
 
 [source,ruby]
 ----
-generator = Postsvg::SvgGenerator.new <1>
+generator = Eikogram::Postsvg::SvgGenerator.new <1>
 ----
 <1> Initialize an empty SVG generator
 
@@ -70,17 +70,17 @@ New `SvgGenerator` instance ready to accumulate paths
 
 **Source:**
 
-[`lib/postsvg/svg_generator.rb:8-10`](../../lib/postsvg/svg_generator.rb:8)
+[`lib/eikogram/postsvg/svg_generator.rb:8-10`](../../lib/eikogram/postsvg/svg_generator.rb:8)
 
 .Create SVG generator
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Create generator
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 
 # Generator starts with empty path collection
 # Ready to receive add_path calls
@@ -123,16 +123,16 @@ generator.add_path(path, graphics_state, operation) <1>
 
 **Source:**
 
-[`lib/postsvg/svg_generator.rb:12-24`](../../lib/postsvg/svg_generator.rb:12)
+[`lib/eikogram/postsvg/svg_generator.rb:12-24`](../../lib/eikogram/postsvg/svg_generator.rb:12)
 
 .Add stroke path
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 
 # Create path data
 path = [
@@ -142,7 +142,7 @@ path = [
 ]
 
 # Create graphics state
-state = Postsvg::GraphicsState.new
+state = Eikogram::Postsvg::GraphicsState.new
 state.stroke_color = [0, 0, 0]  # Black
 state.line_width = 2.0
 
@@ -167,7 +167,7 @@ path = [
   { type: :closepath }
 ]
 
-state = Postsvg::GraphicsState.new
+state = Eikogram::Postsvg::GraphicsState.new
 state.fill_color = [1.0, 0, 0]  # Red
 
 generator.add_path(path, state, :fill)
@@ -190,7 +190,7 @@ path = [
   }
 ]
 
-state = Postsvg::GraphicsState.new
+state = Eikogram::Postsvg::GraphicsState.new
 state.stroke_color = [0, 0, 1.0]  # Blue
 state.line_width = 3.0
 
@@ -243,16 +243,16 @@ String containing complete, well-formed SVG document with:
 
 **Source:**
 
-[`lib/postsvg/svg_generator.rb:26-84`](../../lib/postsvg/svg_generator.rb:26)
+[`lib/eikogram/postsvg/svg_generator.rb:26-84`](../../lib/eikogram/postsvg/svg_generator.rb:26)
 
 .Generate basic SVG
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 
 # Add simple line
 path = [
@@ -260,7 +260,7 @@ path = [
   { type: :lineto, x: 100, y: 100 }
 ]
 
-state = Postsvg::GraphicsState.new
+state = Eikogram::Postsvg::GraphicsState.new
 state.stroke_color = [0, 0, 0]
 state.line_width = 1.0
 
@@ -287,14 +287,14 @@ puts svg
 ====
 [source,ruby]
 ----
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 
 # Add stroke path
 stroke_path = [
   { type: :moveto, x: 10, y: 10 },
   { type: :lineto, x: 90, y: 90 }
 ]
-stroke_state = Postsvg::GraphicsState.new
+stroke_state = Eikogram::Postsvg::GraphicsState.new
 stroke_state.stroke_color = [0, 0, 0]
 stroke_state.line_width = 2.0
 generator.add_path(stroke_path, stroke_state, :stroke)
@@ -306,7 +306,7 @@ fill_path = [
   { type: :lineto, x: 75, y: 100 },
   { type: :closepath }
 ]
-fill_state = Postsvg::GraphicsState.new
+fill_state = Eikogram::Postsvg::GraphicsState.new
 fill_state.fill_color = [1.0, 0, 0]
 generator.add_path(fill_path, fill_state, :fill)
 
@@ -327,14 +327,14 @@ File.write('output.svg', svg)
 [source,ruby]
 ----
 # Create content in 0-100 coordinate space
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 
 path = [
   { type: :moveto, x: 25, y: 25 },
   { type: :lineto, x: 75, y: 75 }
 ]
 
-state = Postsvg::GraphicsState.new
+state = Eikogram::Postsvg::GraphicsState.new
 state.stroke_color = [0, 0, 0]
 state.line_width = 3.0
 generator.add_path(path, state, :stroke)
@@ -376,7 +376,7 @@ String containing SVG path data (e.g., `"M 10 10 L 50 50 Z"`)
 
 **Source:**
 
-[`lib/postsvg/svg_generator.rb:88-107`](../../lib/postsvg/svg_generator.rb:88)
+[`lib/eikogram/postsvg/svg_generator.rb:88-107`](../../lib/eikogram/postsvg/svg_generator.rb:88)
 
 **Path Commands Generated:**
 
@@ -430,7 +430,7 @@ Moxml element representing SVG `<path>` element
 
 **Source:**
 
-[`lib/postsvg/svg_generator.rb:109-124`](../../lib/postsvg/svg_generator.rb:109)
+[`lib/eikogram/postsvg/svg_generator.rb:109-124`](../../lib/eikogram/postsvg/svg_generator.rb:109)
 
 **Attribute Mapping:**
 
@@ -472,7 +472,7 @@ String representation optimized for SVG:
 
 **Source:**
 
-[`lib/postsvg/svg_generator.rb:126-138`](../../lib/postsvg/svg_generator.rb:126)
+[`lib/eikogram/postsvg/svg_generator.rb:126-138`](../../lib/eikogram/postsvg/svg_generator.rb:126)
 
 .Number formatting examples
 [example]
@@ -508,10 +508,10 @@ The `SvgGenerator` class maintains internal state but does not expose public att
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Create generator
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 
 # Add paths during PostScript interpretation
 interpreter.execute(tokens) do |path, state, op|
@@ -532,9 +532,9 @@ File.write('output.svg', svg)
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 
 # Add multiple shapes
 shapes = [
@@ -559,10 +559,10 @@ svg = generator.generate(
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def generate_responsive_svg(paths, bbox)
-  generator = Postsvg::SvgGenerator.new
+  generator = Eikogram::Postsvg::SvgGenerator.new
 
   paths.each do |path_data|
     generator.add_path(
@@ -589,11 +589,11 @@ svg = generate_responsive_svg(collected_paths, bounding_box)
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class ProgressiveSvgBuilder
   def initialize
-    @generator = Postsvg::SvgGenerator.new
+    @generator = Eikogram::Postsvg::SvgGenerator.new
     @path_count = 0
   end
 
@@ -639,7 +639,7 @@ The `SvgGenerator` class is **not thread-safe**. It maintains mutable internal s
 [source,ruby]
 ----
 # Bad: Sharing generator across threads
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 threads = paths_by_thread.map do |paths|
   Thread.new do
     paths.each { |p| generator.add_path(p[:path], p[:state], p[:op]) }
@@ -650,7 +650,7 @@ end
 # Good: Each thread has own generator
 threads = paths_by_thread.map do |paths|
   Thread.new do
-    generator = Postsvg::SvgGenerator.new
+    generator = Eikogram::Postsvg::SvgGenerator.new
     paths.each { |p| generator.add_path(p[:path], p[:state], p[:op]) }
     generator.generate(width: 500, height: 500, viewbox: "0 0 500 500")
   end
@@ -686,10 +686,10 @@ results = threads.map(&:value)
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'benchmark'
 
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 path_count = 0
 
 # Measure path addition
@@ -742,10 +742,10 @@ The `SvgGenerator` class is designed to be robust but may encounter issues:
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def safe_generate_svg(paths, width, height, viewbox)
-  generator = Postsvg::SvgGenerator.new
+  generator = Eikogram::Postsvg::SvgGenerator.new
 
   # Validate inputs
   raise ArgumentError, "Width must be positive" unless width > 0
@@ -796,9 +796,9 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
-class CustomSvgGenerator < Postsvg::SvgGenerator
+class CustomSvgGenerator < Eikogram::Postsvg::SvgGenerator
   def add_path(path, graphics_state, operation)
     # Pre-process path data
     optimized_path = optimize_segments(path)
@@ -840,10 +840,10 @@ generator = CustomSvgGenerator.new
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def generate_optimized_svg(paths, width, height, viewbox)
-  generator = Postsvg::SvgGenerator.new
+  generator = Eikogram::Postsvg::SvgGenerator.new
 
   paths.each do |path_data|
     generator.add_path(path_data[:path], path_data[:state], path_data[:operation])

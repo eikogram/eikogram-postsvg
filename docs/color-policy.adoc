@@ -3,7 +3,7 @@
 
 == Purpose
 
-This page states how Postsvg maps PostScript color spaces to SVG paint. It
+This page states how Eikogram::Postsvg maps PostScript color spaces to SVG paint. It
 separates what the converter does today from what the policy requires. Where
 the two differ, the gap is marked _not yet implemented_.
 
@@ -188,7 +188,7 @@ An axial shading (type 2) maps to `<linearGradient>` and a radial shading
 (type 3) maps to `<radialGradient>`. Both are written in `<defs>` with a
 generated id. The painted shape then uses `fill="url(#id)"`.
 
-The color stops come from the shading function. Postsvg reads the type 2
+The color stops come from the shading function. Eikogram::Postsvg reads the type 2
 (exponential interpolation) function's `C0` and `C1` as the offset 0 and offset 1
 stops. Each stop color is converted through the shading's color space with the
 rules above. The ledger action is `converted`.

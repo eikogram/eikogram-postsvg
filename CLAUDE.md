@@ -13,18 +13,18 @@ Code architecture mirrors `emfsvg`: a typed `Model::Program` value object is the
 ```bash
 bundle install                          # set up deps
 bundle exec rspec                       # full suite (~74 examples, <0.2s)
-bundle exec rspec spec/postsvg/renderer_spec.rb            # one file
+bundle exec rspec spec/eikogram/postsvg/renderer_spec.rb            # one file
 bundle exec rspec -e "converts a square PS program to SVG"   # by description
 bundle exec rubocop                     # lint (must be clean)
 bundle exec rake                        # spec + rubocop (CI gate)
 
 # CLI
-bundle exec ruby exe/postsvg convert  INPUT.ps|INPUT.eps  [OUTPUT.svg]
-bundle exec ruby exe/postsvg to-svg    INPUT.eps          [OUTPUT.svg]
-bundle exec ruby exe/postsvg to-ps     INPUT.svg          [OUTPUT.ps]
-bundle exec ruby exe/postsvg to-eps    INPUT.svg          [OUTPUT.eps]
-bundle exec ruby exe/postsvg batch     INPUT_DIR         [OUTPUT_DIR]
-bundle exec ruby exe/postsvg version
+bundle exec ruby exe/eikogram-postsvg convert  INPUT.ps|INPUT.eps  [OUTPUT.svg]
+bundle exec ruby exe/eikogram-postsvg to-svg    INPUT.eps          [OUTPUT.svg]
+bundle exec ruby exe/eikogram-postsvg to-ps     INPUT.svg          [OUTPUT.ps]
+bundle exec ruby exe/eikogram-postsvg to-eps    INPUT.svg          [OUTPUT.eps]
+bundle exec ruby exe/eikogram-postsvg batch     INPUT_DIR         [OUTPUT_DIR]
+bundle exec ruby exe/eikogram-postsvg version
 ```
 
 ## Round-trip contract
@@ -61,22 +61,22 @@ in memory. Regenerate and review the YAML for intentional changes.
 
 ```
                 ┌─────────────────────┐
-PS/EPS bytes ──▶│ Postsvg::Lexer       │
+PS/EPS bytes ──▶│ Eikogram::Postsvg::Lexer       │
                 └──────────┬──────────┘
                            │ tokens
                            ▼
                 ┌─────────────────────┐
-                │ Postsvg::AstBuilder │
+                │ Eikogram::Postsvg::AstBuilder │
                 └──────────┬──────────┘
                            │ Model::Program
                            ▼
           ┌────────────────────────────────┐
-          │ Postsvg::Model::Program         │ ── single source of truth
+          │ Eikogram::Postsvg::Model::Program         │ ── single source of truth
           └────┬─────────────────┬─────────┘
                │ visit           │ emit
                ▼                 ▲
        ┌─────────────────┐       │
-       │ Postsvg::       │       │
+       │ Eikogram::Postsvg::       │       │
        │ Renderer +      │       │
        │ PsVisitor +     │       │
        │ SvgBuilder      │       │
@@ -87,13 +87,13 @@ PS/EPS bytes ──▶│ Postsvg::Lexer       │
                 │ leptris        │
                 ▼                 │
       ┌─────────────────┐         │
-      │ Postsvg::       │         │
+      │ Eikogram::Postsvg::       │         │
       │ Svg::Parser     │         │
       └────────┬────────┘         │
                │ Svg::Document   │
                ▼                 │
       ┌─────────────────┐         │
-      │ Postsvg::       │         │
+      │ Eikogram::Postsvg::       │         │
       │ Translation::*  │─────────┘
       │ + Serializer    │
       └────────┬────────┘
@@ -103,16 +103,16 @@ PS/EPS bytes ──▶│ Postsvg::Lexer       │
 
 MECE responsibilities:
 
-* `Postsvg::Source` (`Lexer`, `AstBuilder`, `OperandStack`) — PS source → typed AST.
-* `Postsvg::Model` (`Program`, `Literals::*`, `Operator`) — typed records, immutable value equality.
-* `Postsvg::GraphicsContext` / `GraphicsStack` — immutable graphics-state snapshots.
-* `Postsvg::Matrix` / `Color` / `FormatNumber` — foundational value types.
-* `Postsvg::SvgBuilder` — append-only SVG emitter (dedups clipPaths / gradients).
-* `Postsvg::Renderer` + `Postsvg::Visitors::*` — PS → SVG orchestration / dispatch.
-* `Postsvg::Svg` (`Parser`, `Element`, `Elements::*`) — SVG domain model.
-* `Postsvg::Translation` (`PsRenderer`, `HandlerRegistry`, `Handlers::*`) — SVG → PS dispatch.
-* `Postsvg::Serializer` — Model records → PS / EPS source text.
-* `Postsvg::CLI` — Thor command-line wrapper.
+* `Eikogram::Postsvg::Source` (`Lexer`, `AstBuilder`, `OperandStack`) — PS source → typed AST.
+* `Eikogram::Postsvg::Model` (`Program`, `Literals::*`, `Operator`) — typed records, immutable value equality.
+* `Eikogram::Postsvg::GraphicsContext` / `GraphicsStack` — immutable graphics-state snapshots.
+* `Eikogram::Postsvg::Matrix` / `Color` / `FormatNumber` — foundational value types.
+* `Eikogram::Postsvg::SvgBuilder` — append-only SVG emitter (dedups clipPaths / gradients).
+* `Eikogram::Postsvg::Renderer` + `Eikogram::Postsvg::Visitors::*` — PS → SVG orchestration / dispatch.
+* `Eikogram::Postsvg::Svg` (`Parser`, `Element`, `Elements::*`) — SVG domain model.
+* `Eikogram::Postsvg::Translation` (`PsRenderer`, `HandlerRegistry`, `Handlers::*`) — SVG → PS dispatch.
+* `Eikogram::Postsvg::Serializer` — Model records → PS / EPS source text.
+* `Eikogram::Postsvg::CLI` — Thor command-line wrapper.
 
 ## Dispatch model
 
@@ -121,7 +121,7 @@ Both directions use an OCP-friendly dispatch via `Model::Operator#accept(visitor
 * **Forward direction**: each `Model::Operator` subclass calls `Operator#register_as(keyword)`, which registers the class in `Model::Operators.@registry` and `define_method(:visit_name)` to route to a `visitor.visit_<name>` method. Adding a new PS operator means writing one class + one `visit_*` method; no switch edits.
 * **Reverse direction**: each `Svg::Elements::*` subclass calls `Element.register(tag_name, self)` on load. The `HandlerRegistry` looks up handlers by exact class, then walks the superclass chain so subclassing handlers inherits behaviour. Adding a new SVG element means writing one handler class + one `Element.register` call; no switch edits.
 
-The per-category visitor modules (`lib/postsvg/visitors/ps_visitor/*.rb`) are split by PLRM chapter (Stack, Arithmetic, Boolean, Path, Painting, Color, GraphicsState, Transformations, Dictionary, ControlFlow, Device, Font, Container, Common). Adding a category = new file + `include` line.
+The per-category visitor modules (`lib/eikogram/postsvg/visitors/ps_visitor/*.rb`) are split by PLRM chapter (Stack, Arithmetic, Boolean, Path, Painting, Color, GraphicsState, Transformations, Dictionary, ControlFlow, Device, Font, Container, Common). Adding a category = new file + `include` line.
 
 ## Runtime stack vs AST operands
 
@@ -137,11 +137,11 @@ end
 
 Operators whose AST operands are always literal-typed at parse time (moveto, setrgbcolor) can use AST operands directly.
 
-The shared helpers (`numeric_value`, `truthy?`, `lookup_dict`, `normalize_key`, `string_value`) live in `PsVisitor::Common` (`lib/postsvg/visitors/ps_visitor/common.rb`) — DRY: previously `normalize_key` was duplicated in Dictionary and Container.
+The shared helpers (`numeric_value`, `truthy?`, `lookup_dict`, `normalize_key`, `string_value`) live in `PsVisitor::Common` (`lib/eikogram/postsvg/visitors/ps_visitor/common.rb`) — DRY: previously `normalize_key` was duplicated in Dictionary and Container.
 
 ## Source order semantics
 
-`Postsvg::Source::AstBuilder` writes every consumed token — literals and operators — into `Program.body` in source order. This is what the visitor walks. It is NOT just the operators. So `program.body.first` may be a `Number`, not the first operator. This is by design: the visitor must see the literals to populate the operand stack correctly.
+`Eikogram::Postsvg::Source::AstBuilder` writes every consumed token — literals and operators — into `Program.body` in source order. This is what the visitor walks. It is NOT just the operators. So `program.body.first` may be a `Number`, not the first operator. This is by design: the visitor must see the literals to populate the operand stack correctly.
 
 ## Y-flip and viewbox
 
@@ -151,7 +151,7 @@ When no `%%BoundingBox` is present the renderer falls back to the A4 page size (
 
 ## Dispatch gotcha: `private_class_method` and explicit receivers
 
-`Postsvg::Color` has utility class methods (`clamp_byte`, `scale_unit_to_byte`) that look private but are called from inside `initialize` with explicit `Color.clamp_byte(...)`. Marking them private via `private_class_method` causes `NoMethodError: private method 'clamp_byte' called` at load time. **Keep these public.** The project rule forbids `send`, but it's silent on `private_class_method`; we follow the spirit (no privacy barriers) and keep them public.
+`Eikogram::Postsvg::Color` has utility class methods (`clamp_byte`, `scale_unit_to_byte`) that look private but are called from inside `initialize` with explicit `Color.clamp_byte(...)`. Marking them private via `private_class_method` causes `NoMethodError: private method 'clamp_byte' called` at load time. **Keep these public.** The project rule forbids `send`, but it's silent on `private_class_method`; we follow the spirit (no privacy barriers) and keep them public.
 
 ## Determinism invariants
 
@@ -164,7 +164,7 @@ When no `%%BoundingBox` is present the renderer falls back to the A4 page size (
 
 These come from the user's private global `~/.claude/CLAUDE.md` (Code Quality Standards) and are non-negotiable.
 
-- **No `require_relative` in `lib/`** (and no `require` of internal paths either). Use Ruby `autoload` declared in the immediate parent namespace's file (`lib/postsvg.rb` autoloads top-level constants; `lib/postsvg/visitors/ps_visitor.rb` autoloads `PsVisitor::Stack` etc.). The exe (`exe/postsvg`) is allowed to require internal paths.
+- **No `require_relative` in `lib/`** (and no `require` of internal paths either). Use Ruby `autoload` declared in the immediate parent namespace's file (`lib/eikogram/postsvg.rb` autoloads top-level constants; `lib/eikogram/postsvg/visitors/ps_visitor.rb` autoloads `PsVisitor::Stack` etc.). The exe (`exe/eikogram-postsvg`) is allowed to require internal paths.
 - **No doubles in specs.** Use real instances or `Struct.new`.
 - **No `send` to private methods, no `instance_variable_set/get`, no `respond_to?` for type checks.** For dispatcher "does class define this method?" checks use `self.class.public_method_defined?(method_name)`, not `respond_to?`.
 - **No AI attribution** anywhere (commits, PRs, code comments, changelog).
@@ -176,20 +176,20 @@ These come from the user's private global `~/.claude/CLAUDE.md` (Code Quality St
 
 ```ruby
 # Forward direction (PS / EPS → SVG)
-Postsvg.to_svg(ps_or_eps_string, **opts)
-Postsvg.to_svg_file(input_path, output_path=nil, **opts)
-Postsvg.convert(...)         # alias for to_svg (BC)
-Postsvg.convert_file(...)    # alias (BC)
+Eikogram::Postsvg.to_svg(ps_or_eps_string, **opts)
+Eikogram::Postsvg.to_svg_file(input_path, output_path=nil, **opts)
+Eikogram::Postsvg.convert(...)         # alias for to_svg (BC)
+Eikogram::Postsvg.convert_file(...)    # alias (BC)
 
 # Reverse direction (SVG → PS / EPS)
-Postsvg.to_ps(svg_string, eps: false, **opts)
-Postsvg.to_eps(svg_string, **opts)
-Postsvg.to_ps_file(input_path, output_path=nil, eps: false, **opts)
+Eikogram::Postsvg.to_ps(svg_string, eps: false, **opts)
+Eikogram::Postsvg.to_eps(svg_string, **opts)
+Eikogram::Postsvg.to_ps_file(input_path, output_path=nil, eps: false, **opts)
 ```
 
-Shared `Postsvg::Options` (frozen struct): `eps`, `width`, `height`, `viewbox_override`, `verbose`, `page_size`, `text`, `fonts`, `font_provider`.
+Shared `Eikogram::Postsvg::Options` (frozen struct): `eps`, `width`, `height`, `viewbox_override`, `verbose`, `page_size`, `text`, `fonts`, `font_provider`.
 
-Errors: `Postsvg::ParseError`, `LexError`, `SyntaxError`, `RenderError`, `StackUnderflowError`, `UndefinedOperatorError`, `RecursionLimitError`, `SizeLimitError`, `TranslationError`, `UnsupportedElementError`, `UnresolvedReferenceError`, `SerializeError`. All inherit from `Postsvg::Error`.
+Errors: `Eikogram::Postsvg::ParseError`, `LexError`, `SyntaxError`, `RenderError`, `StackUnderflowError`, `UndefinedOperatorError`, `RecursionLimitError`, `SizeLimitError`, `TranslationError`, `UnsupportedElementError`, `UnresolvedReferenceError`, `SerializeError`. All inherit from `Eikogram::Postsvg::Error`.
 
 ## Dependencies
 

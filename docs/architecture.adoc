@@ -3,7 +3,7 @@
 
 == Purpose
 
-This section describes Postsvg's internal architecture, design patterns, and implementation details. Understanding the architecture helps developers contribute to Postsvg, extend its functionality, and troubleshoot complex issues.
+This section describes Eikogram::Postsvg's internal architecture, design patterns, and implementation details. Understanding the architecture helps developers contribute to Eikogram::Postsvg, extend its functionality, and troubleshoot complex issues.
 
 == References
 
@@ -14,11 +14,11 @@ This section describes Postsvg's internal architecture, design patterns, and imp
 
 == Concepts
 
-**Three-Stage Pipeline**:: Postsvg uses a clean separation between parsing, interpretation, and generation.
+**Three-Stage Pipeline**:: Eikogram::Postsvg uses a clean separation between parsing, interpretation, and generation.
 
 **Command Pattern**:: PostScript operators are implemented as command objects following the Command design pattern.
 
-**Stack-Based Execution**:: Postsvg implements PostScript's stack-based execution model.
+**Stack-Based Execution**:: Eikogram::Postsvg implements PostScript's stack-based execution model.
 
 **State Management**:: Graphics state is managed through a stack of immutable state objects.
 
@@ -49,11 +49,11 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 
 == High-Level Architecture
 
-.Postsvg Architecture Overview
+.Eikogram::Postsvg Architecture Overview
 [source]
 ----
 ┌─────────────────────────────────────────────────────────────┐
-│                     Postsvg Module                          │
+│                     Eikogram::Postsvg Module                          │
 │  - convert(ps_content) → svg                                │
 │  - convert_file(input, output) → svg                        │
 └────────────────────────┬────────────────────────────────────┘
@@ -83,9 +83,9 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 
 == Component Responsibilities
 
-=== Postsvg Module
+=== Eikogram::Postsvg Module
 
-**Location:** [`lib/postsvg.rb`](../lib/postsvg.rb:10)
+**Location:** [`lib/eikogram/postsvg.rb`](../lib/eikogram/postsvg.rb:10)
 
 **Responsibilities:**
 * Provide simple API for quick conversions
@@ -93,12 +93,12 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 * Delegate to Converter for actual conversion
 
 **Methods:**
-* [`convert(ps_content)`](../lib/postsvg.rb:13) - Convert PostScript string to SVG
-* [`convert_file(input_path, output_path)`](../lib/postsvg.rb:24) - Convert file to SVG
+* [`convert(ps_content)`](../lib/eikogram/postsvg.rb:13) - Convert PostScript string to SVG
+* [`convert_file(input_path, output_path)`](../lib/eikogram/postsvg.rb:24) - Convert file to SVG
 
 === Converter Class
 
-**Location:** [`lib/postsvg/converter.rb`](../lib/postsvg/converter.rb:8)
+**Location:** [`lib/eikogram/postsvg/converter.rb`](../lib/eikogram/postsvg/converter.rb:8)
 
 **Responsibilities:**
 * Orchestrate the conversion pipeline
@@ -107,13 +107,13 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 * Coordinate Tokenizer, Interpreter, and Generator
 
 **Key Methods:**
-* [`initialize(ps_content, strict_mode:)`](../lib/postsvg/converter.rb:12) - Set up converter
-* [`convert`](../lib/postsvg/converter.rb:17) - Execute full conversion
+* [`initialize(ps_content, strict_mode:)`](../lib/eikogram/postsvg/converter.rb:12) - Set up converter
+* [`convert`](../lib/eikogram/postsvg/converter.rb:17) - Execute full conversion
 * `extract_bounding_box` - Parse BoundingBox comment
 
 === Tokenizer Class
 
-**Location:** [`lib/postsvg/tokenizer.rb`](../lib/postsvg/tokenizer.rb:8)
+**Location:** [`lib/eikogram/postsvg/tokenizer.rb`](../lib/eikogram/postsvg/tokenizer.rb:8)
 
 **Responsibilities:**
 * Lexical analysis of PostScript source
@@ -131,7 +131,7 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 
 === Interpreter Class
 
-**Location:** [`lib/postsvg/interpreter.rb`](../lib/postsvg/interpreter.rb:9)
+**Location:** [`lib/eikogram/postsvg/interpreter.rb`](../lib/eikogram/postsvg/interpreter.rb:9)
 
 **Responsibilities:**
 * Execute PostScript commands
@@ -141,7 +141,7 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 * Generate final SVG document
 
 **Key Methods:**
-* [`interpret(tokens, bounding_box)`](../lib/postsvg/interpreter.rb:20) - Main interpretation loop
+* [`interpret(tokens, bounding_box)`](../lib/eikogram/postsvg/interpreter.rb:20) - Main interpretation loop
 * `execute_operator` - Execute single operator
 * `parse_procedure` - Parse procedure tokens
 * `parse_array` - Parse array tokens
@@ -149,7 +149,7 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 
 === ExecutionContext Class
 
-**Location:** [`lib/postsvg/execution_context.rb`](../lib/postsvg/execution_context.rb:9)
+**Location:** [`lib/eikogram/postsvg/execution_context.rb`](../lib/eikogram/postsvg/execution_context.rb:9)
 
 **Responsibilities:**
 * Maintain operand stack
@@ -168,7 +168,7 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 
 === GraphicsState Class
 
-**Location:** [`lib/postsvg/graphics_state.rb`](../lib/postsvg/graphics_state.rb:5)
+**Location:** [`lib/eikogram/postsvg/graphics_state.rb`](../lib/eikogram/postsvg/graphics_state.rb:5)
 
 **Responsibilities:**
 * Track current path
@@ -186,7 +186,7 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 
 === SvgGenerator Class
 
-**Location:** [`lib/postsvg/svg_generator.rb`](../lib/postsvg/svg_generator.rb:7)
+**Location:** [`lib/eikogram/postsvg/svg_generator.rb`](../lib/eikogram/postsvg/svg_generator.rb:7)
 
 **Responsibilities:**
 * Build SVG document structure
@@ -203,7 +203,7 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 
 === Command Registry
 
-**Location:** [`lib/postsvg/commands/registry.rb`](../lib/postsvg/commands/registry.rb:1)
+**Location:** [`lib/eikogram/postsvg/commands/registry.rb`](../lib/eikogram/postsvg/commands/registry.rb:1)
 
 **Responsibilities:**
 * Register all PostScript operators
@@ -222,7 +222,7 @@ Architectural choices, trade-offs, and rationale behind implementation decisions
 
 === Matrix Class
 
-**Location:** [`lib/postsvg/matrix.rb`](../lib/postsvg/matrix.rb:6)
+**Location:** [`lib/eikogram/postsvg/matrix.rb`](../lib/eikogram/postsvg/matrix.rb:6)
 
 **Responsibilities:**
 * Represent 2D affine transformations
@@ -245,7 +245,7 @@ Each PostScript operator is implemented as a command class:
 
 [source,ruby]
 ----
-module Postsvg
+module Eikogram::Postsvg
   module Commands
     class Moveto < Base
       def execute(context)

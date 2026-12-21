@@ -7,14 +7,14 @@ without changing the identity of an individual fixture.
 
 == What each leg compares
 
-`model`:: The PostScript program `Postsvg::Translation::PsRenderer` builds from
+`model`:: The PostScript program `Eikogram::Postsvg::Translation::PsRenderer` builds from
 the SVG, against the program `Postscript::Source.parse` reads back from
 `Postscript::Serializer` output for it. Both sides go through
 `RoundTrip::Normalizer` (`spec/support/round_trip`): operators only, with their
 operand values, floats rounded to the serializer's 4 decimals.
 `RoundTrip::Harness` reports the records that differ.
 
-`svg`:: The input SVG, against `Postsvg.to_svg(Postsvg.to_ps(svg))`, compared on
+`svg`:: The input SVG, against `Eikogram::Postsvg.to_svg(Eikogram::Postsvg.to_ps(svg))`, compared on
 what is drawn: shape geometry, fill, stroke, stroke width, line cap and join,
 transforms and text, through `RoundTrip::SvgSummary`.
 
@@ -29,11 +29,11 @@ must have a follow-up fix card. A `non_goal` records intentional, permanent
 flattening that the round trip does not promise to preserve. The value of
 either marker is the reason for the exception.
 
-`spec/postsvg/round_trip_contract_spec.rb` (model leg) and
-`spec/postsvg/round_trip_svg_contract_spec.rb` (svg leg) run both markers as
+`spec/eikogram/postsvg/round_trip_contract_spec.rb` (model leg) and
+`spec/eikogram/postsvg/round_trip_svg_contract_spec.rb` (svg leg) run both markers as
 strict pending examples: the expected mismatch must remain visible, and an
 unexpected pass fails the suite so the marker can be removed.
-`spec/postsvg/round_trip_manifest_spec.rb` checks that every fixture has exactly
+`spec/eikogram/postsvg/round_trip_manifest_spec.rb` checks that every fixture has exactly
 one entry and parses. The contract and golden specs carry the `round_trip` tag
 (`bundle exec rspec --tag round_trip`); all of them run in the normal suite.
 
@@ -59,7 +59,7 @@ the emitted model. Model markers remain strict pending; SVG-only markers do
 not weaken the model comparison.
 
 Run only native examples with
-`bundle exec rspec spec/postsvg/round_trip_contract_spec.rb --tag native`.
+`bundle exec rspec spec/eikogram/postsvg/round_trip_contract_spec.rb --tag native`.
 They also carry `round_trip` and run in the normal CI suite. Each example
 skips with an explicit reason if native support is unavailable. A skip is
 not evidence of native parity.

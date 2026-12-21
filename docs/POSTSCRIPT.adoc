@@ -1,6 +1,6 @@
 = PostScript Language Reference
 
-For comprehensive PostScript documentation for the Postsvg library, see:
+For comprehensive PostScript documentation for the Eikogram::Postsvg library, see:
 
 * link:postscript/index.adoc[PostScript Quick Reference Guide]
 
@@ -10,4 +10,4 @@ For comprehensive PostScript documentation for the Postsvg library, see:
 * link:postscript/graphics-model.adoc[Graphics Model]
 * link:postscript/operators/index.adoc[Operator Reference]
 * link:postscript/svg-mapping.adoc[PostScript to SVG Mapping]
-* link:postscript/implementation-notes.adoc[Postsvg Implementation Notes]
+* link:postscript/implementation-notes.adoc[Eikogram::Postsvg Implementation Notes]

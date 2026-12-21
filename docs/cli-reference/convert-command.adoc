@@ -47,7 +47,7 @@ postsvg convert [OPTIONS] INPUT_FILE [OUTPUT_FILE] <1>
 * `1` - Failure (file not found, conversion error, etc.)
 
 **Source:**
-[`lib/postsvg/cli.rb:10-50`](../../lib/postsvg/cli.rb:10)
+[`lib/eikogram/postsvg/cli.rb:10-50`](../../lib/eikogram/postsvg/cli.rb:10)
 
 == Basic Usage
 

@@ -9,7 +9,7 @@ module RoundTrip
     ROUND_DIGITS = 2
 
     def self.call(svg)
-      new(Postsvg::Svg::Parser.call(svg)).call
+      new(Eikogram::Postsvg::Svg::Parser.call(svg)).call
     end
 
     def initialize(document)
@@ -34,10 +34,10 @@ module RoundTrip
     end
 
     def container?(element)
-      element.is_a?(Postsvg::Svg::Elements::Svg) ||
-        element.is_a?(Postsvg::Svg::Elements::Group) ||
-        element.is_a?(Postsvg::Svg::Elements::Defs) ||
-        element.is_a?(Postsvg::Svg::OpenElement)
+      element.is_a?(Eikogram::Postsvg::Svg::Elements::Svg) ||
+        element.is_a?(Eikogram::Postsvg::Svg::Elements::Group) ||
+        element.is_a?(Eikogram::Postsvg::Svg::Elements::Defs) ||
+        element.is_a?(Eikogram::Postsvg::Svg::OpenElement)
     end
 
     def append_item(element, matrix)
@@ -50,7 +50,7 @@ module RoundTrip
       return unless geometry
 
       item = { geometry: geometry }
-      if element.is_a?(Postsvg::Svg::Elements::Text)
+      if element.is_a?(Eikogram::Postsvg::Svg::Elements::Text)
         item.merge!(text: element.content, font_family: element.font_family,
                     font_size: number(element.font_size))
       end
@@ -59,21 +59,21 @@ module RoundTrip
 
     def geometry_for(element, matrix)
       case element
-      when Postsvg::Svg::Elements::Rect
+      when Eikogram::Postsvg::Svg::Elements::Rect
         rect_geometry(element, matrix)
-      when Postsvg::Svg::Elements::Circle
+      when Eikogram::Postsvg::Svg::Elements::Circle
         ellipse_geometry(element.cx, element.cy, element.r, element.r, matrix)
-      when Postsvg::Svg::Elements::Ellipse
+      when Eikogram::Postsvg::Svg::Elements::Ellipse
         ellipse_geometry(element.cx, element.cy, element.rx, element.ry, matrix)
-      when Postsvg::Svg::Elements::Line
+      when Eikogram::Postsvg::Svg::Elements::Line
         commands_geometry([command("M", element.x1, element.y1),
                            command("L", element.x2, element.y2)], matrix)
-      when Postsvg::Svg::Elements::Polyline
+      when Eikogram::Postsvg::Svg::Elements::Polyline
         points_geometry(element.points, matrix,
-                        close: element.is_a?(Postsvg::Svg::Elements::Polygon))
-      when Postsvg::Svg::Elements::Path
+                        close: element.is_a?(Eikogram::Postsvg::Svg::Elements::Polygon))
+      when Eikogram::Postsvg::Svg::Elements::Path
         commands_geometry(element.commands, matrix)
-      when Postsvg::Svg::Elements::Text
+      when Eikogram::Postsvg::Svg::Elements::Text
         { type: :text, at: point(matrix, element.x, element.y) }
       end
     end
@@ -102,7 +102,7 @@ module RoundTrip
     end
 
     def command(opcode, *args)
-      Postsvg::Svg::PathData::Command.new(opcode: opcode, args: args)
+      Eikogram::Postsvg::Svg::PathData::Command.new(opcode: opcode, args: args)
     end
 
     def commands_geometry(commands, matrix)
