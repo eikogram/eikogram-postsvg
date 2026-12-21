@@ -4,7 +4,7 @@
 
 == Purpose
 
-This document explains path construction and manipulation in Postsvg, covering how PostScript path operators build vector paths and how these paths are painted and converted to SVG. Understanding path operations is fundamental to working with vector graphics in PostScript and SVG.
+This document explains path construction and manipulation in Eikogram::Postsvg, covering how PostScript path operators build vector paths and how these paths are painted and converted to SVG. Understanding path operations is fundamental to working with vector graphics in PostScript and SVG.
 
 == References
 
@@ -180,7 +180,7 @@ stroke
 
 **Implementation:**
 
-The [`Moveto`](../../lib/postsvg/commands/path/moveto.rb:59) command:
+The [`Moveto`](../../lib/eikogram/postsvg/commands/path/moveto.rb:59) command:
 
 [source,ruby]
 ----
@@ -269,7 +269,7 @@ fill
 
 **Implementation:**
 
-The [`Lineto`](../../lib/postsvg/commands/path/lineto.rb:57) command:
+The [`Lineto`](../../lib/eikogram/postsvg/commands/path/lineto.rb:57) command:
 
 [source,ruby]
 ----
@@ -388,7 +388,7 @@ stroke
 
 **Implementation:**
 
-The [`Curveto`](../../lib/postsvg/commands/path/curveto.rb:61) command:
+The [`Curveto`](../../lib/eikogram/postsvg/commands/path/curveto.rb:61) command:
 
 [source,ruby]
 ----
@@ -490,7 +490,7 @@ fill
 
 **Implementation:**
 
-The [`ClosePath`](../../lib/postsvg/commands/path/close_path.rb:33) command:
+The [`ClosePath`](../../lib/eikogram/postsvg/commands/path/close_path.rb:33) command:
 
 [source,ruby]
 ----
@@ -830,7 +830,7 @@ fill
 
 === PathBuilder Implementation
 
-The [`PathBuilder`](../../lib/postsvg/path_builder.rb:7) class constructs SVG path data:
+The [`PathBuilder`](../../lib/eikogram/postsvg/path_builder.rb:7) class constructs SVG path data:
 
 [source,ruby]
 ----

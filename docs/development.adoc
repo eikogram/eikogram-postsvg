@@ -3,14 +3,14 @@
 
 == Purpose
 
-This guide helps developers contribute to Postsvg, set up the development environment, run tests, and understand the development workflow.
+This guide helps developers contribute to Eikogram::Postsvg, set up the development environment, run tests, and understand the development workflow.
 
 == References
 
 * link:index.adoc[Documentation Home]
 * link:architecture.adoc[Architecture Documentation]
 * link:contributing.adoc[Contributing Guide]
-* link:https://github.com/metanorma/postsvg[GitHub Repository]
+* link:https://github.com/eikogram/eikogram-postsvg[GitHub Repository]
 
 == Concepts
 
@@ -49,7 +49,7 @@ Version bumping, changelog updates, and publishing to RubyGems.
 [source,sh]
 ----
 # Clone repository
-git clone https://github.com/metanorma/postsvg.git
+git clone https://github.com/eikogram/eikogram-postsvg.git
 cd postsvg
 
 # Install dependencies
@@ -102,10 +102,10 @@ bundle exec rspec
 bundle exec rspec --format documentation
 
 # Run specific test file
-bundle exec rspec spec/postsvg/converter_spec.rb
+bundle exec rspec spec/eikogram/postsvg/converter_spec.rb
 
 # Run specific test
-bundle exec rspec spec/postsvg/converter_spec.rb:10
+bundle exec rspec spec/eikogram/postsvg/converter_spec.rb:10
 ----
 
 === Core Tests Only
@@ -113,8 +113,8 @@ bundle exec rspec spec/postsvg/converter_spec.rb:10
 [source,sh]
 ----
 # Run only core tests (fast)
-bundle exec rspec spec/postsvg/execution_context_spec.rb \
-                   spec/postsvg/integration_spec.rb
+bundle exec rspec spec/eikogram/postsvg/execution_context_spec.rb \
+                   spec/eikogram/postsvg/integration_spec.rb
 ----
 
 === Test Coverage
@@ -130,7 +130,7 @@ open coverage/index.html
 
 ## Code Style
 
-Postsvg follows the Ruby Style Guide with RuboCop enforcement:
+Eikogram::Postsvg follows the Ruby Style Guide with RuboCop enforcement:
 
 [source,sh]
 ----
@@ -160,8 +160,8 @@ bundle exec rubocop -A --auto-gen-config
 
 [source,ruby]
 ----
-# lib/postsvg/commands/path/arc.rb
-module Postsvg
+# lib/eikogram/postsvg/commands/path/arc.rb
+module Eikogram::Postsvg
   module Commands
     module Path
       class Arc < Base
@@ -189,8 +189,8 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/commands/registry.rb
-module Postsvg
+# lib/eikogram/postsvg/commands/registry.rb
+module Eikogram::Postsvg
   module Commands
     module Registry
       def self.register_path_commands
@@ -206,11 +206,11 @@ end
 
 [source,ruby]
 ----
-# spec/postsvg/commands/path/arc_spec.rb
+# spec/eikogram/postsvg/commands/path/arc_spec.rb
 require 'spec_helper'
 
-RSpec.describe Postsvg::Commands::Path::Arc do
-  let(:context) { Postsvg::ExecutionContext.new }
+RSpec.describe Eikogram::Postsvg::Commands::Path::Arc do
+  let(:context) { Eikogram::Postsvg::ExecutionContext.new }
   let(:command) { described_class.new }
 
   it 'draws an arc' do

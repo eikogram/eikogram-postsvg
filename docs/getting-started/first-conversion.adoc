@@ -4,7 +4,7 @@
 
 == Purpose
 
-This step-by-step tutorial guides you through your first PostScript to SVG conversion using Postsvg. You'll learn the complete workflow from creating a simple PostScript file to viewing the resulting SVG.
+This step-by-step tutorial guides you through your first PostScript to SVG conversion using Eikogram::Postsvg. You'll learn the complete workflow from creating a simple PostScript file to viewing the resulting SVG.
 
 == References
 
@@ -30,7 +30,7 @@ This step-by-step tutorial guides you through your first PostScript to SVG conve
 
 Before starting this tutorial:
 
-* ✅ Postsvg installed (see link:installation.adoc[Installation Guide])
+* ✅ Eikogram::Postsvg installed (see link:installation.adoc[Installation Guide])
 * ✅ Text editor (any editor will work)
 * ✅ Terminal/command prompt access
 * ✅ Web browser for viewing SVG
@@ -125,7 +125,7 @@ Successfully converted triangle.ps to triangle.svg
 
 **What happened:**
 
-1. Postsvg read `triangle.ps`
+1. Eikogram::Postsvg read `triangle.ps`
 2. Parsed the PostScript commands
 3. Interpreted the drawing operations
 4. Generated equivalent SVG markup
@@ -173,7 +173,7 @@ cat triangle.svg
 
 == Step 4: Experiment with Variations
 
-Now let's try some variations to understand how Postsvg works.
+Now let's try some variations to understand how Eikogram::Postsvg works.
 
 === Variation 1: Change the Color
 
@@ -337,7 +337,7 @@ Let's do the same conversion using Ruby code.
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # PostScript content
 ps_content = <<~PS
@@ -357,7 +357,7 @@ ps_content = <<~PS
 PS
 
 # Convert to SVG
-svg = Postsvg.convert(ps_content)
+svg = Eikogram::Postsvg.convert(ps_content)
 
 # Save to file
 File.write('triangle-ruby.svg', svg)
@@ -398,7 +398,7 @@ bash: postsvg: command not found
 gem list postsvg
 
 # If not installed
-gem install postsvg
+gem install eikogram-postsvg
 
 # If installed, add to PATH
 export PATH="$PATH:$(gem environment gemdir)/bin"

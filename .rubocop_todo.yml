@@ -19,10 +19,10 @@ Layout/ArgumentAlignment:
 # SupportedStyles: with_first_element, with_fixed_indentation
 Layout/ArrayAlignment:
   Exclude:
-    - 'lib/postsvg/renderer.rb'
-    - 'lib/postsvg/translation/bounding_box.rb'
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'spec/postsvg/integration_spec.rb'
+    - 'lib/eikogram/postsvg/renderer.rb'
+    - 'lib/eikogram/postsvg/translation/bounding_box.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'spec/eikogram/postsvg/integration_spec.rb'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
@@ -30,17 +30,17 @@ Layout/ArrayAlignment:
 # SupportedStylesAlignWith: either, start_of_block, start_of_line
 Layout/BlockAlignment:
   Exclude:
-    - 'lib/postsvg/svg/clip_path_registry.rb'
-    - 'lib/postsvg/svg/element.rb'
-    - 'spec/postsvg/format_number_spec.rb'
+    - 'lib/eikogram/postsvg/svg/clip_path_registry.rb'
+    - 'lib/eikogram/postsvg/svg/element.rb'
+    - 'spec/eikogram/postsvg/format_number_spec.rb'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
 Layout/BlockEndNewline:
   Exclude:
-    - 'lib/postsvg/svg/clip_path_registry.rb'
-    - 'lib/postsvg/svg/element.rb'
-    - 'spec/postsvg/format_number_spec.rb'
+    - 'lib/eikogram/postsvg/svg/clip_path_registry.rb'
+    - 'lib/eikogram/postsvg/svg/element.rb'
+    - 'spec/eikogram/postsvg/format_number_spec.rb'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
@@ -48,35 +48,35 @@ Layout/BlockEndNewline:
 # SupportedStyles: case, end
 Layout/CaseIndentation:
   Exclude:
-    - 'lib/postsvg/visitors/ps_visitor/container.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/container.rb'
 
 # Offense count: 19
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: IndentationWidth.
 Layout/ClosingParenthesisIndentation:
   Exclude:
-    - 'lib/postsvg/translation/handlers/circle_handler.rb'
-    - 'lib/postsvg/translation/handlers/ellipse_handler.rb'
-    - 'lib/postsvg/translation/handlers/line_handler.rb'
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'lib/postsvg/translation/handlers/shared.rb'
-    - 'lib/postsvg/translation/handlers/text_handler.rb'
-    - 'spec/postsvg/serializer_spec.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/circle_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/ellipse_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/line_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/shared.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/text_handler.rb'
+    - 'spec/eikogram/postsvg/serializer_spec.rb'
 
 # Offense count: 5
 # This cop supports safe autocorrection (--autocorrect).
 Layout/ElseAlignment:
   Exclude:
-    - 'lib/postsvg/svg/path_data/parser.rb'
-    - 'lib/postsvg/visitors/ps_visitor/container.rb'
-    - 'lib/postsvg/visitors/ps_visitor/font.rb'
-    - 'lib/postsvg/visitors/ps_visitor/path.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/container.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/font.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/path.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 Layout/EmptyLinesAfterModuleInclusion:
   Exclude:
-    - 'spec/postsvg/model/operators_spec.rb'
+    - 'spec/eikogram/postsvg/model/operators_spec.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
@@ -84,7 +84,7 @@ Layout/EmptyLinesAfterModuleInclusion:
 # AllowedMethods: alias_method, public, protected, private
 Layout/EmptyLinesAroundAttributeAccessor:
   Exclude:
-    - 'spec/postsvg/model/operators_spec.rb'
+    - 'spec/eikogram/postsvg/model/operators_spec.rb'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
@@ -92,16 +92,16 @@ Layout/EmptyLinesAroundAttributeAccessor:
 # SupportedStylesAlignWith: keyword, variable, start_of_line
 Layout/EndAlignment:
   Exclude:
-    - 'lib/postsvg/svg/path_data/parser.rb'
-    - 'lib/postsvg/visitors/ps_visitor/font.rb'
-    - 'lib/postsvg/visitors/ps_visitor/path.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/font.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/path.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: AllowForAlignment, AllowBeforeTrailingComments, ForceEqualSignAlignment.
 Layout/ExtraSpacing:
   Exclude:
-    - 'lib/postsvg/translation/arc_converter.rb'
+    - 'lib/eikogram/postsvg/translation/arc_converter.rb'
 
 # Offense count: 19
 # This cop supports safe autocorrection (--autocorrect).
@@ -109,13 +109,13 @@ Layout/ExtraSpacing:
 # SupportedStyles: consistent, consistent_relative_to_receiver, special_for_inner_method_call, special_for_inner_method_call_in_parentheses
 Layout/FirstArgumentIndentation:
   Exclude:
-    - 'lib/postsvg/translation/handlers/circle_handler.rb'
-    - 'lib/postsvg/translation/handlers/ellipse_handler.rb'
-    - 'lib/postsvg/translation/handlers/line_handler.rb'
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'lib/postsvg/translation/handlers/shared.rb'
-    - 'lib/postsvg/translation/handlers/text_handler.rb'
-    - 'spec/postsvg/serializer_spec.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/circle_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/ellipse_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/line_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/shared.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/text_handler.rb'
+    - 'spec/eikogram/postsvg/serializer_spec.rb'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
@@ -123,8 +123,8 @@ Layout/FirstArgumentIndentation:
 # SupportedStyles: special_inside_parentheses, consistent, align_brackets
 Layout/FirstArrayElementIndentation:
   Exclude:
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'lib/postsvg/translation/handlers/shared.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/shared.rb'
 
 # Offense count: 47
 # This cop supports safe autocorrection (--autocorrect).
@@ -134,17 +134,17 @@ Layout/FirstArrayElementIndentation:
 # SupportedLastArgumentHashStyles: always_inspect, always_ignore, ignore_implicit, ignore_explicit
 Layout/HashAlignment:
   Exclude:
-    - 'lib/postsvg/translation/bounding_box.rb'
-    - 'lib/postsvg/translation/handlers/ellipse_handler.rb'
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'lib/postsvg/translation/handlers/polygon_handler.rb'
-    - 'lib/postsvg/translation/handlers/polyline_handler.rb'
-    - 'lib/postsvg/translation/handlers/rect_handler.rb'
-    - 'lib/postsvg/translation/handlers/text_handler.rb'
-    - 'lib/postsvg/translation/ps_renderer.rb'
-    - 'lib/postsvg/visitors/ps_visitor/font.rb'
-    - 'lib/postsvg/visitors/ps_visitor/path.rb'
-    - 'spec/postsvg/serializer_spec.rb'
+    - 'lib/eikogram/postsvg/translation/bounding_box.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/ellipse_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/polygon_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/polyline_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/rect_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/text_handler.rb'
+    - 'lib/eikogram/postsvg/translation/ps_renderer.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/font.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/path.rb'
+    - 'spec/eikogram/postsvg/serializer_spec.rb'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
@@ -152,7 +152,7 @@ Layout/HashAlignment:
 # SupportedStyles: normal, indented_internal_methods
 Layout/IndentationConsistency:
   Exclude:
-    - 'spec/postsvg/model/operators_spec.rb'
+    - 'spec/eikogram/postsvg/model/operators_spec.rb'
 
 # Offense count: 23
 # This cop supports safe autocorrection (--autocorrect).
@@ -160,13 +160,13 @@ Layout/IndentationConsistency:
 # SupportedStylesAlignWith: start_of_line, relative_to_receiver
 Layout/IndentationWidth:
   Exclude:
-    - 'lib/postsvg/svg/clip_path_registry.rb'
-    - 'lib/postsvg/svg/element.rb'
-    - 'lib/postsvg/svg/path_data/parser.rb'
-    - 'lib/postsvg/visitors/ps_visitor/container.rb'
-    - 'lib/postsvg/visitors/ps_visitor/font.rb'
-    - 'lib/postsvg/visitors/ps_visitor/path.rb'
-    - 'spec/postsvg/format_number_spec.rb'
+    - 'lib/eikogram/postsvg/svg/clip_path_registry.rb'
+    - 'lib/eikogram/postsvg/svg/element.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/container.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/font.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/path.rb'
+    - 'spec/eikogram/postsvg/format_number_spec.rb'
 
 # Offense count: 173
 # This cop supports safe autocorrection (--autocorrect).
@@ -181,10 +181,10 @@ Layout/LineLength:
 # SupportedStyles: symmetrical, new_line, same_line
 Layout/MultilineMethodCallBraceLayout:
   Exclude:
-    - 'lib/postsvg/translation/handlers/ellipse_handler.rb'
-    - 'lib/postsvg/translation/handlers/line_handler.rb'
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'spec/postsvg/serializer_spec.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/ellipse_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/line_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'spec/eikogram/postsvg/serializer_spec.rb'
 
 # Offense count: 7
 # This cop supports safe autocorrection (--autocorrect).
@@ -192,8 +192,8 @@ Layout/MultilineMethodCallBraceLayout:
 # SupportedStyles: aligned, indented, indented_relative_to_receiver
 Layout/MultilineMethodCallIndentation:
   Exclude:
-    - 'lib/postsvg/svg/path_data/parser.rb'
-    - 'lib/postsvg/svg_builder.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/svg_builder.rb'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
@@ -201,7 +201,7 @@ Layout/MultilineMethodCallIndentation:
 # SupportedStyles: aligned, indented
 Layout/MultilineOperationIndentation:
   Exclude:
-    - 'lib/postsvg/parser/postscript_parser.rb'
+    - 'lib/eikogram/postsvg/parser/postscript_parser.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
@@ -210,7 +210,7 @@ Layout/MultilineOperationIndentation:
 # SupportedStylesForRationalLiterals: space, no_space
 Layout/SpaceAroundOperators:
   Exclude:
-    - 'lib/postsvg/translation/arc_converter.rb'
+    - 'lib/eikogram/postsvg/translation/arc_converter.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).
@@ -218,8 +218,8 @@ Layout/SpaceAroundOperators:
 # SupportedStyles: final_newline, final_blank_line
 Layout/TrailingEmptyLines:
   Exclude:
-    - 'lib/postsvg/translation/handlers/open_handler.rb'
-    - 'lib/postsvg/translation/handlers/svg_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/open_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/svg_handler.rb'
 
 # Offense count: 54
 # This cop supports safe autocorrection (--autocorrect).
@@ -231,42 +231,42 @@ Layout/TrailingWhitespace:
 # This cop supports safe autocorrection (--autocorrect).
 Lint/AmbiguousOperatorPrecedence:
   Exclude:
-    - 'lib/postsvg/translation/arc_converter.rb'
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'lib/postsvg/visitors/ps_visitor/arithmetic.rb'
+    - 'lib/eikogram/postsvg/translation/arc_converter.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/arithmetic.rb'
 
 # Offense count: 14
 # Configuration parameters: IgnoreLiteralBranches, IgnoreConstantBranches, IgnoreDuplicateElseBranch.
 Lint/DuplicateBranch:
   Exclude:
-    - 'lib/postsvg/converter.rb'
-    - 'lib/postsvg/interpreter.rb'
-    - 'lib/postsvg/svg/path_data/command.rb'
-    - 'lib/postsvg/svg/path_data/parser.rb'
-    - 'lib/postsvg/visitors/ps_visitor/common.rb'
-    - 'lib/postsvg/visitors/ps_visitor/container.rb'
-    - 'lib/postsvg/visitors/ps_visitor/font.rb'
+    - 'lib/eikogram/postsvg/converter.rb'
+    - 'lib/eikogram/postsvg/interpreter.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/command.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/common.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/container.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/font.rb'
 
 # Offense count: 1
 Lint/DuplicateCaseCondition:
   Exclude:
-    - 'lib/postsvg/converter.rb'
+    - 'lib/eikogram/postsvg/converter.rb'
 
 # Offense count: 2
 Lint/DuplicateMethods:
   Exclude:
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
 
 # Offense count: 3
 Lint/FloatComparison:
   Exclude:
-    - 'lib/postsvg/svg/stroke.rb'
-    - 'lib/postsvg/svg_builder.rb'
+    - 'lib/eikogram/postsvg/svg/stroke.rb'
+    - 'lib/eikogram/postsvg/svg_builder.rb'
 
 # Offense count: 1
 Lint/StructNewOverride:
   Exclude:
-    - 'lib/postsvg/visitors/ps_visitor/font.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/font.rb'
 
 # Offense count: 5
 # This cop supports safe autocorrection (--autocorrect).
@@ -274,20 +274,20 @@ Lint/StructNewOverride:
 # NotImplementedExceptions: NotImplementedError
 Lint/UnusedMethodArgument:
   Exclude:
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'lib/postsvg/visitors/ps_visitor/container.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/container.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 Lint/UselessAssignment:
   Exclude:
-    - 'lib/postsvg/translation/handlers/image_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/image_handler.rb'
 
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Lint/UselessOr:
   Exclude:
-    - 'lib/postsvg/visitors/ps_visitor/font.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/font.rb'
 
 # Offense count: 74
 # Configuration parameters: AllowedMethods, AllowedPatterns, CountRepeatedAttributes, Max.
@@ -324,19 +324,19 @@ Metrics/ParameterLists:
 # Configuration parameters: AllowedMethods, AllowedPatterns, Max.
 Metrics/PerceivedComplexity:
   Exclude:
-    - 'lib/postsvg/converter.rb'
-    - 'lib/postsvg/interpreter.rb'
-    - 'lib/postsvg/svg/paint.rb'
-    - 'lib/postsvg/svg/path_data/parser.rb'
-    - 'lib/postsvg/svg/transform_list.rb'
-    - 'lib/postsvg/svg_builder.rb'
-    - 'lib/postsvg/tokenizer.rb'
-    - 'lib/postsvg/translation/arc_converter.rb'
-    - 'lib/postsvg/translation/handlers/shared.rb'
-    - 'lib/postsvg/visitors/ps_visitor/container.rb'
-    - 'lib/postsvg/visitors/ps_visitor/control_flow.rb'
-    - 'lib/postsvg/visitors/ps_visitor/painting.rb'
-    - 'lib/postsvg/visitors/ps_visitor/path.rb'
+    - 'lib/eikogram/postsvg/converter.rb'
+    - 'lib/eikogram/postsvg/interpreter.rb'
+    - 'lib/eikogram/postsvg/svg/paint.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/svg/transform_list.rb'
+    - 'lib/eikogram/postsvg/svg_builder.rb'
+    - 'lib/eikogram/postsvg/tokenizer.rb'
+    - 'lib/eikogram/postsvg/translation/arc_converter.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/shared.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/container.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/control_flow.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/painting.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/path.rb'
 
 # Offense count: 254
 # Configuration parameters: MinNameLength, AllowNamesEndingInNumbers, AllowedNames, ForbiddenNames.
@@ -352,45 +352,45 @@ Naming/MethodParameterName:
 # MethodDefinitionMacros: define_method, define_singleton_method
 Naming/PredicatePrefix:
   Exclude:
-    - 'lib/postsvg/interpreter.rb'
+    - 'lib/eikogram/postsvg/interpreter.rb'
 
 # Offense count: 4
 # Configuration parameters: MinSize.
 Performance/CollectionLiteralInLoop:
   Exclude:
-    - 'lib/postsvg/interpreter.rb'
-    - 'lib/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/interpreter.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
 
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
 # Configuration parameters: SafeMultiline.
 Performance/DeletePrefix:
   Exclude:
-    - 'lib/postsvg/visitors/ps_visitor/common.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/common.rb'
 
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
 Performance/MapCompact:
   Exclude:
-    - 'lib/postsvg/svg/clip_path_registry.rb'
+    - 'lib/eikogram/postsvg/svg/clip_path_registry.rb'
 
 # Offense count: 5
 RSpec/BeforeAfterAll:
   Exclude:
-    - 'spec/postsvg/model/operator_spec.rb'
-    - 'spec/postsvg/model/operators_spec.rb'
-    - 'spec/postsvg/svg/elements_spec.rb'
-    - 'spec/postsvg/translation/handlers_spec.rb'
-    - 'spec/postsvg/translation/ps_renderer_spec.rb'
+    - 'spec/eikogram/postsvg/model/operator_spec.rb'
+    - 'spec/eikogram/postsvg/model/operators_spec.rb'
+    - 'spec/eikogram/postsvg/svg/elements_spec.rb'
+    - 'spec/eikogram/postsvg/translation/handlers_spec.rb'
+    - 'spec/eikogram/postsvg/translation/ps_renderer_spec.rb'
 
 # Offense count: 10
 # Configuration parameters: IgnoredMetadata.
 RSpec/DescribeClass:
   Exclude:
-    - 'spec/postsvg/integration_spec.rb'
-    - 'spec/postsvg/round_trip_spec.rb'
-    - 'spec/postsvg/svg/elements_spec.rb'
-    - 'spec/postsvg/visitors/ps_visitor_behavior_spec.rb'
+    - 'spec/eikogram/postsvg/integration_spec.rb'
+    - 'spec/eikogram/postsvg/round_trip_spec.rb'
+    - 'spec/eikogram/postsvg/svg/elements_spec.rb'
+    - 'spec/eikogram/postsvg/visitors/ps_visitor_behavior_spec.rb'
 
 # Offense count: 30
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -398,11 +398,11 @@ RSpec/DescribeClass:
 # SupportedStyles: described_class, explicit
 RSpec/DescribedClass:
   Exclude:
-    - 'spec/postsvg/color_spec.rb'
-    - 'spec/postsvg/format_number_spec.rb'
-    - 'spec/postsvg/matrix_spec.rb'
-    - 'spec/postsvg/model/operators_spec.rb'
-    - 'spec/postsvg/svg/parser_spec.rb'
+    - 'spec/eikogram/postsvg/color_spec.rb'
+    - 'spec/eikogram/postsvg/format_number_spec.rb'
+    - 'spec/eikogram/postsvg/matrix_spec.rb'
+    - 'spec/eikogram/postsvg/model/operators_spec.rb'
+    - 'spec/eikogram/postsvg/svg/parser_spec.rb'
 
 # Offense count: 22
 # Configuration parameters: CountAsOne.
@@ -412,21 +412,21 @@ RSpec/ExampleLength:
 # Offense count: 1
 RSpec/IdenticalEqualityAssertion:
   Exclude:
-    - 'spec/postsvg/color_spec.rb'
+    - 'spec/eikogram/postsvg/color_spec.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 RSpec/MatchWithSimpleRegex:
   Exclude:
-    - 'spec/postsvg/integration_spec.rb'
+    - 'spec/eikogram/postsvg/integration_spec.rb'
 
 # Offense count: 4
 RSpec/MultipleDescribes:
   Exclude:
-    - 'spec/postsvg/round_trip_spec.rb'
-    - 'spec/postsvg/svg/parser_spec.rb'
-    - 'spec/postsvg/translation/ps_renderer_spec.rb'
-    - 'spec/postsvg/visitors/ps_visitor_behavior_spec.rb'
+    - 'spec/eikogram/postsvg/round_trip_spec.rb'
+    - 'spec/eikogram/postsvg/svg/parser_spec.rb'
+    - 'spec/eikogram/postsvg/translation/ps_renderer_spec.rb'
+    - 'spec/eikogram/postsvg/visitors/ps_visitor_behavior_spec.rb'
 
 # Offense count: 59
 RSpec/MultipleExpectations:
@@ -441,15 +441,15 @@ RSpec/MultipleExpectations:
 # AllowedMethods: lambda, proc, it
 Style/BlockDelimiters:
   Exclude:
-    - 'lib/postsvg/svg/clip_path_registry.rb'
-    - 'lib/postsvg/svg/element.rb'
-    - 'spec/postsvg/format_number_spec.rb'
+    - 'lib/eikogram/postsvg/svg/clip_path_registry.rb'
+    - 'lib/eikogram/postsvg/svg/element.rb'
+    - 'spec/eikogram/postsvg/format_number_spec.rb'
 
 # Offense count: 7
 # This cop supports safe autocorrection (--autocorrect).
 Style/ComparableClamp:
   Exclude:
-    - 'lib/postsvg/colors.rb'
+    - 'lib/eikogram/postsvg/colors.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
@@ -457,7 +457,7 @@ Style/ComparableClamp:
 # SupportedStyles: assign_to_condition, assign_inside_condition
 Style/ConditionalAssignment:
   Exclude:
-    - 'lib/postsvg/visitors/ps_visitor/container.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/container.rb'
 
 # Offense count: 3
 # This cop supports safe autocorrection (--autocorrect).
@@ -465,9 +465,9 @@ Style/ConditionalAssignment:
 # SupportedStyles: empty, nil, both
 Style/EmptyElse:
   Exclude:
-    - 'lib/postsvg/converter.rb'
-    - 'lib/postsvg/visitors/ps_visitor/common.rb'
-    - 'lib/postsvg/visitors/ps_visitor/graphics_state.rb'
+    - 'lib/eikogram/postsvg/converter.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/common.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/graphics_state.rb'
 
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -475,7 +475,7 @@ Style/EmptyElse:
 # SupportedStyles: left_coerce, right_coerce, single_coerce, fdiv
 Style/FloatDivision:
   Exclude:
-    - 'lib/postsvg/visitors/ps_visitor/arithmetic.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/arithmetic.rb'
 
 # Offense count: 16
 # This cop supports safe autocorrection (--autocorrect).
@@ -490,20 +490,20 @@ Style/FormatStringToken:
 # AllowedReceivers: Thread.current
 Style/HashEachMethods:
   Exclude:
-    - 'spec/postsvg/integration_spec.rb'
+    - 'spec/eikogram/postsvg/integration_spec.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).
 Style/MultilineIfModifier:
   Exclude:
-    - 'lib/postsvg/renderer.rb'
-    - 'lib/postsvg/svg_builder.rb'
+    - 'lib/eikogram/postsvg/renderer.rb'
+    - 'lib/eikogram/postsvg/svg_builder.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).
 Style/MultilineTernaryOperator:
   Exclude:
-    - 'lib/postsvg/visitors/ps_visitor/font.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/font.rb'
 
 # Offense count: 1
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -511,47 +511,47 @@ Style/MultilineTernaryOperator:
 # SupportedStyles: literals, strict
 Style/MutableConstant:
   Exclude:
-    - 'lib/postsvg/svg/element.rb'
+    - 'lib/eikogram/postsvg/svg/element.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).
 Style/NestedTernaryOperator:
   Exclude:
-    - 'lib/postsvg/svg/path_data/parser.rb'
-    - 'lib/postsvg/visitors/ps_visitor/path.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/path.rb'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
 Style/ParallelAssignment:
   Exclude:
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'lib/postsvg/translation/handlers/rect_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/rect_handler.rb'
 
 # Offense count: 5
 # This cop supports safe autocorrection (--autocorrect).
 Style/RedundantFreeze:
   Exclude:
-    - 'lib/postsvg/svg/path_data/parser.rb'
-    - 'lib/postsvg/svg_builder.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/svg_builder.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 Style/RedundantInterpolationUnfreeze:
   Exclude:
-    - 'lib/postsvg/svg_builder.rb'
+    - 'lib/eikogram/postsvg/svg_builder.rb'
 
 # Offense count: 5
 # This cop supports safe autocorrection (--autocorrect).
 Style/RedundantParentheses:
   Exclude:
-    - 'lib/postsvg/parser/postscript_parser.rb'
-    - 'lib/postsvg/translation/handlers/shared.rb'
+    - 'lib/eikogram/postsvg/parser/postscript_parser.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/shared.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 Style/RedundantRegexpArgument:
   Exclude:
-    - 'lib/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
 
 # Offense count: 5
 # This cop supports unsafe autocorrection (--autocorrect-all).
@@ -559,22 +559,22 @@ Style/RedundantRegexpArgument:
 # AllowedMethods: present?, blank?, presence, try, try!
 Style/SafeNavigation:
   Exclude:
-    - 'lib/postsvg/translation/handlers/shared.rb'
-    - 'lib/postsvg/translation/handlers/text_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/shared.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/text_handler.rb'
 
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: AllowAsExpressionSeparator.
 Style/Semicolon:
   Exclude:
-    - 'spec/postsvg/model/operators_spec.rb'
+    - 'spec/eikogram/postsvg/model/operators_spec.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: AllowModifier.
 Style/SoleNestedConditional:
   Exclude:
-    - 'lib/postsvg/visitors/ps_visitor/path.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/path.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
@@ -582,7 +582,7 @@ Style/SoleNestedConditional:
 # SupportedStyles: single_quotes, double_quotes
 Style/StringLiterals:
   Exclude:
-    - 'lib/postsvg/visitors/ps_visitor/common.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/common.rb'
 
 # Offense count: 2
 # This cop supports safe autocorrection (--autocorrect).
@@ -590,8 +590,8 @@ Style/StringLiterals:
 # SupportedStyles: require_parentheses, require_no_parentheses, require_parentheses_when_complex
 Style/TernaryParentheses:
   Exclude:
-    - 'lib/postsvg/svg/path_data/parser.rb'
-    - 'lib/postsvg/translation/arc_converter.rb'
+    - 'lib/eikogram/postsvg/svg/path_data/parser.rb'
+    - 'lib/eikogram/postsvg/translation/arc_converter.rb'
 
 # Offense count: 11
 # This cop supports safe autocorrection (--autocorrect).
@@ -599,12 +599,12 @@ Style/TernaryParentheses:
 # SupportedStylesForMultiline: comma, consistent_comma, diff_comma, no_comma
 Style/TrailingCommaInArguments:
   Exclude:
-    - 'lib/postsvg/translation/handlers/ellipse_handler.rb'
-    - 'lib/postsvg/translation/handlers/line_handler.rb'
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'lib/postsvg/visitors/ps_visitor/painting.rb'
-    - 'spec/postsvg/serializer_spec.rb'
-    - 'spec/postsvg/translation/arc_converter_spec.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/ellipse_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/line_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/visitors/ps_visitor/painting.rb'
+    - 'spec/eikogram/postsvg/serializer_spec.rb'
+    - 'spec/eikogram/postsvg/translation/arc_converter_spec.rb'
 
 # Offense count: 3
 # This cop supports safe autocorrection (--autocorrect).
@@ -612,9 +612,9 @@ Style/TrailingCommaInArguments:
 # SupportedStylesForMultiline: comma, consistent_comma, diff_comma, no_comma
 Style/TrailingCommaInArrayLiteral:
   Exclude:
-    - 'lib/postsvg/translation/bounding_box.rb'
-    - 'lib/postsvg/translation/handlers/path_handler.rb'
-    - 'lib/postsvg/translation/handlers/shared.rb'
+    - 'lib/eikogram/postsvg/translation/bounding_box.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/path_handler.rb'
+    - 'lib/eikogram/postsvg/translation/handlers/shared.rb'
 
 # Offense count: 1
 # This cop supports safe autocorrection (--autocorrect).
@@ -622,4 +622,4 @@ Style/TrailingCommaInArrayLiteral:
 # SupportedStylesForMultiline: comma, consistent_comma, diff_comma, no_comma
 Style/TrailingCommaInHashLiteral:
   Exclude:
-    - 'lib/postsvg/options.rb'
+    - 'lib/eikogram/postsvg/options.rb'

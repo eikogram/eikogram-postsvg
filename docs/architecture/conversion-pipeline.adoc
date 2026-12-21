@@ -3,7 +3,7 @@
 
 == Purpose
 
-This document describes Postsvg's three-stage conversion pipeline architecture that transforms PostScript/EPS files into SVG format. Understanding the pipeline helps developers comprehend how data flows through the system, where each transformation occurs, and how components interact.
+This document describes Eikogram::Postsvg's three-stage conversion pipeline architecture that transforms PostScript/EPS files into SVG format. Understanding the pipeline helps developers comprehend how data flows through the system, where each transformation occurs, and how components interact.
 
 == References
 
@@ -17,9 +17,9 @@ This document describes Postsvg's three-stage conversion pipeline architecture t
 
 == Concepts
 
-**Three-Stage Architecture**:: Postsvg separates conversion into three distinct stages: parsing, interpretation, and generation.
+**Three-Stage Architecture**:: Eikogram::Postsvg separates conversion into three distinct stages: parsing, interpretation, and generation.
 
-**Pipeline Orchestration**:: The [`Converter`](../../lib/postsvg/converter.rb:8) class coordinates the entire pipeline.
+**Pipeline Orchestration**:: The [`Converter`](../../lib/eikogram/postsvg/converter.rb:8) class coordinates the entire pipeline.
 
 **Immutable Stages**:: Each stage produces output consumed by the next, with no circular dependencies.
 
@@ -109,7 +109,7 @@ The preprocessing stage prepares the input for conversion by extracting metadata
 
 [source,ruby]
 ----
-# lib/postsvg/converter.rb:33
+# lib/eikogram/postsvg/converter.rb:33
 def extract_bounding_box
   # Look for %%BoundingBox comment
   if ps_content =~ /%%BoundingBox:\s*(-?\d+)\s+(-?\d+)\s+(-?\d+)\s+(-?\d+)/
@@ -176,7 +176,7 @@ The tokenization stage transforms raw PostScript text into structured tokens.
 
 === Tokenizer Architecture
 
-**Location:** [`lib/postsvg/tokenizer.rb`](../../lib/postsvg/tokenizer.rb:8)
+**Location:** [`lib/eikogram/postsvg/tokenizer.rb`](../../lib/eikogram/postsvg/tokenizer.rb:8)
 
 **Responsibilities:**
 
@@ -301,7 +301,7 @@ The interpretation stage executes PostScript commands and builds the SVG represe
 
 === Interpreter Architecture
 
-**Location:** [`lib/postsvg/interpreter.rb`](../../lib/postsvg/interpreter.rb:9)
+**Location:** [`lib/eikogram/postsvg/interpreter.rb`](../../lib/eikogram/postsvg/interpreter.rb:9)
 
 **Key Components:**
 
@@ -314,7 +314,7 @@ The interpretation stage executes PostScript commands and builds the SVG represe
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:20
+# lib/eikogram/postsvg/interpreter.rb:20
 def interpret(tokens, bounding_box = nil)
   @bbox = bounding_box
   i = 0
@@ -368,7 +368,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:177
+# lib/eikogram/postsvg/interpreter.rb:177
 def execute_operator(op, tokens, current_index)
   # First check dictionary stack
   dict_val = @context.lookup(op)
@@ -454,7 +454,7 @@ The final stage assembles SVG elements into a complete, valid SVG document.
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:219
+# lib/eikogram/postsvg/interpreter.rb:219
 def generate_svg_document(svg_out, bbox)
   width = num_fmt(bbox[:width])
   height = num_fmt(bbox[:height])
@@ -505,7 +505,7 @@ The generator deduplicates clipPath definitions:
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:278
+# lib/eikogram/postsvg/execution_context.rb:278
 @clippath_cache = {}  # Maps path data → clipPath ID
 
 # When creating clipPath:
@@ -524,11 +524,11 @@ end
 
 === Converter Class
 
-The [`Converter`](../../lib/postsvg/converter.rb:8) class orchestrates the entire pipeline:
+The [`Converter`](../../lib/eikogram/postsvg/converter.rb:8) class orchestrates the entire pipeline:
 
 [source,ruby]
 ----
-# lib/postsvg/converter.rb:17
+# lib/eikogram/postsvg/converter.rb:17
 def convert
   # Stage 0: Extract metadata
   bounding_box = extract_bounding_box
@@ -723,7 +723,7 @@ ps_content = <<~PS
   stroke
 PS
 
-svg = Postsvg.convert(ps_content)
+svg = Eikogram::Postsvg.convert(ps_content)
 expect(svg).to include('M 50 50 L 75 75')
 expect(svg).to include('stroke=')
 ----

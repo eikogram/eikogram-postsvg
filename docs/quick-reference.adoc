@@ -3,14 +3,14 @@
 
 == Purpose
 
-This quick reference provides fast access to the most commonly used Postsvg commands, API methods, and workflows. Perfect for experienced users who need a quick reminder.
+This quick reference provides fast access to the most commonly used Eikogram::Postsvg commands, API methods, and workflows. Perfect for experienced users who need a quick reminder.
 
 == Installation
 
 [source,sh]
 ----
 # Via RubyGems
-gem install postsvg
+gem install eikogram-postsvg
 
 # Via Bundler - add to Gemfile
 gem 'postsvg'
@@ -93,30 +93,30 @@ postsvg check --format=json --no-color document.ps
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Convert content
-svg = Postsvg.convert(ps_content)
+svg = Eikogram::Postsvg.convert(ps_content)
 
 # Convert file
-Postsvg.convert_file('input.ps', 'output.svg')
+Eikogram::Postsvg.convert_file('input.ps', 'output.svg')
 
 # Get SVG without saving
-svg = Postsvg.convert_file('input.ps')
+svg = Eikogram::Postsvg.convert_file('input.ps')
 ----
 
 === Converter Class
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Basic conversion
-converter = Postsvg::Converter.new(ps_content)
+converter = Eikogram::Postsvg::Converter.new(ps_content)
 svg = converter.convert
 
 # With strict mode
-converter = Postsvg::Converter.new(
+converter = Eikogram::Postsvg::Converter.new(
   ps_content,
   strict_mode: true
 )
@@ -128,12 +128,12 @@ svg = converter.convert
 [source,ruby]
 ----
 begin
-  svg = Postsvg.convert(ps_content)
-rescue Postsvg::ParseError => e
+  svg = Eikogram::Postsvg.convert(ps_content)
+rescue Eikogram::Postsvg::ParseError => e
   puts "Parse error: #{e.message}"
-rescue Postsvg::ConversionError => e
+rescue Eikogram::Postsvg::ConversionError => e
   puts "Conversion error: #{e.message}"
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   puts "Error: #{e.message}"
 end
 ----
@@ -154,7 +154,7 @@ fi
 ----
 # Ruby script
 if system("postsvg check #{file}")
-  Postsvg.convert_file(file, output)
+  Eikogram::Postsvg.convert_file(file, output)
 end
 ----
 
@@ -164,7 +164,7 @@ end
 ----
 Dir.glob('*.ps').each do |file|
   begin
-    Postsvg.convert_file(file, file.sub('.ps', '.svg'))
+    Eikogram::Postsvg.convert_file(file, file.sub('.ps', '.svg'))
     puts "✓ #{file}"
   rescue => e
     puts "✗ #{file}: #{e.message}"
@@ -180,7 +180,7 @@ end
 - uses: ruby/setup-ruby@v1
   with:
     ruby-version: '3.2'
-- run: gem install postsvg
+- run: gem install eikogram-postsvg
 - run: postsvg check --format=json *.ps
 ----
 
@@ -190,7 +190,7 @@ end
 validate:
   image: ruby:3.2
   script:
-    - gem install postsvg
+    - gem install eikogram-postsvg
     - postsvg check --level=full *.ps
 ----
 
@@ -374,7 +374,7 @@ which postsvg        # Show postsvg location
 [source,ruby]
 ----
 def safe_convert(input, output)
-  Postsvg.convert_file(input, output)
+  Eikogram::Postsvg.convert_file(input, output)
   true
 rescue => e
   puts "Error: #{e.message}"
@@ -387,7 +387,7 @@ end
 ----
 def convert_if_valid(file)
   return unless system("postsvg check #{file}")
-  Postsvg.convert_file(file, file.sub('.ps', '.svg'))
+  Eikogram::Postsvg.convert_file(file, file.sub('.ps', '.svg'))
 end
 ----
 
@@ -396,7 +396,7 @@ end
 ----
 stats = { success: 0, failed: 0 }
 Dir.glob('*.ps').each do |f|
-  Postsvg.convert_file(f, f.sub('.ps', '.svg'))
+  Eikogram::Postsvg.convert_file(f, f.sub('.ps', '.svg'))
   stats[:success] += 1
 rescue
   stats[:failed] += 1
@@ -413,13 +413,13 @@ puts "Success: #{stats[:success]}, Failed: #{stats[:failed]}"
 - link:troubleshooting.adoc[Troubleshooting Guide]
 
 **External Resources:**
-- link:https://rubygems.org/gems/postsvg[Postsvg on RubyGems]
-- link:https://github.com/metanorma/postsvg[GitHub Repository]
+- link:https://rubygems.org/gems/eikogram-postsvg[Eikogram::Postsvg on RubyGems]
+- link:https://github.com/eikogram/eikogram-postsvg[GitHub Repository]
 - link:https://www.adobe.com/products/postscript/pdfs/PLRM.pdf[PostScript Language Reference]
 
 == Version Information
 
-Check your Postsvg version:
+Check your Eikogram::Postsvg version:
 [source,sh]
 ----
 postsvg version
@@ -437,13 +437,13 @@ gem info postsvg
 
 1. Check link:troubleshooting.adoc[Troubleshooting Guide]
 2. Review link:faq.adoc[FAQ]
-3. Search link:https://github.com/metanorma/postsvg/issues[GitHub Issues]
+3. Search link:https://github.com/eikogram/eikogram-postsvg/issues[GitHub Issues]
 4. Create new issue if needed
 
 == Next Steps
 
 **New Users:**
-- link:getting-started/installation.adoc[Install Postsvg]
+- link:getting-started/installation.adoc[Install Eikogram::Postsvg]
 - link:getting-started/first-conversion.adoc[First Conversion Tutorial]
 - link:getting-started/basic-usage.adoc[Learn Basic Usage]
 
