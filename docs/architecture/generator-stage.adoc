@@ -3,7 +3,7 @@
 
 == Purpose
 
-This document describes the Generator Stage of Postsvg's conversion pipeline, which transforms the interpreted PostScript operations into optimized SVG output. Understanding the generator helps developers comprehend SVG document assembly, path transformation, coordinate system conversion, and output optimization.
+This document describes the Generator Stage of Eikogram::Postsvg's conversion pipeline, which transforms the interpreted PostScript operations into optimized SVG output. Understanding the generator helps developers comprehend SVG document assembly, path transformation, coordinate system conversion, and output optimization.
 
 == References
 
@@ -29,11 +29,11 @@ This document describes the Generator Stage of Postsvg's conversion pipeline, wh
 
 === Integrated Generation
 
-Unlike a separate SvgGenerator class, Postsvg integrates SVG generation into the Interpreter:
+Unlike a separate SvgGenerator class, Eikogram::Postsvg integrates SVG generation into the Interpreter:
 
-**Primary Location:** [`lib/postsvg/interpreter.rb`](../../lib/postsvg/interpreter.rb:219)
+**Primary Location:** [`lib/eikogram/postsvg/interpreter.rb`](../../lib/eikogram/postsvg/interpreter.rb:219)
 
-**Secondary Location:** [`lib/postsvg/execution_context.rb`](../../lib/postsvg/execution_context.rb:246)
+**Secondary Location:** [`lib/eikogram/postsvg/execution_context.rb`](../../lib/eikogram/postsvg/execution_context.rb:246)
 
 **Design Rationale:** SVG elements are generated incrementally during interpretation rather than as a post-processing step.
 
@@ -73,7 +73,7 @@ Unlike a separate SvgGenerator class, Postsvg integrates SVG generation into the
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:219
+# lib/eikogram/postsvg/interpreter.rb:219
 def generate_svg_document(svg_out, bbox)
   # Format dimensions
   width = num_fmt(bbox[:width])
@@ -227,7 +227,7 @@ Result: 70 units from top = 30 units from bottom ✓
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb
+# lib/eikogram/postsvg/path_builder.rb
 @path_builder.move_to(x, y)        # → "M x y"
 @path_builder.line_to(x, y)        # → "L x y"
 @path_builder.curve_to(...)        # → "C x1 y1 x2 y2 x y"
@@ -238,7 +238,7 @@ Result: 70 units from top = 30 units from bottom ✓
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:75
+# lib/eikogram/postsvg/path_builder.rb:75
 def to_path
   @parts.join(" ")
 end
@@ -252,7 +252,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:246
+# lib/eikogram/postsvg/execution_context.rb:246
 def emit_svg_path(d, mode, fill_id = nil, _bbox = nil)
   g_state = @graphics_state
 
@@ -377,8 +377,8 @@ stroke
 
 [source,ruby]
 ----
-# lib/postsvg/interpreter.rb:246
-# lib/postsvg/execution_context.rb:220
+# lib/eikogram/postsvg/interpreter.rb:246
+# lib/eikogram/postsvg/execution_context.rb:220
 def num_fmt(n)
   # Handle edge cases
   return "0" if n.nil?
@@ -471,7 +471,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:29
+# lib/eikogram/postsvg/execution_context.rb:29
 @clippath_cache = {}  # Maps path data → clipPath ID
 
 # When creating clipPath:
@@ -545,7 +545,7 @@ attrs << "clip-path=\"url(#clipPath#{clip_id})\""
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:323
+# lib/eikogram/postsvg/execution_context.rb:323
 def ctm_to_svg_transform(ctm)
   parts = []
 
@@ -648,7 +648,7 @@ Where:
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:351
+# lib/eikogram/postsvg/execution_context.rb:351
 def needs_transform_wrapper?
   return false if @saved_ctm_at_gsave.nil?
   return false if matrices_equal?(@graphics_state[:ctm], @saved_ctm_at_gsave)
@@ -684,7 +684,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/graphics_state.rb:153
+# lib/eikogram/postsvg/graphics_state.rb:153
 def rgb_to_hex(r, g, b)
   format("#%02x%02x%02x",
          (r * 255).to_i,
@@ -734,7 +734,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:374
+# lib/eikogram/postsvg/execution_context.rb:374
 def sanitize_color_value(color)
   return color if color.is_a?(String)
 
@@ -756,7 +756,7 @@ end
 
 === Text Element Generation
 
-**Location:** Text commands in [`lib/postsvg/commands/text/`](../../lib/postsvg/commands/text/)
+**Location:** Text commands in [`lib/eikogram/postsvg/commands/text/`](../../lib/eikogram/postsvg/commands/text/)
 
 **Basic Text Output:**
 
@@ -1080,7 +1080,7 @@ describe "SVG generation" do
       stroke
     PS
 
-    svg = Postsvg.convert(ps)
+    svg = Eikogram::Postsvg.convert(ps)
 
     # Verify XML declaration
     expect(svg).to start_with('<?xml version="1.0"')

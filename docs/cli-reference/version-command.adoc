@@ -4,7 +4,7 @@
 
 == Purpose
 
-The `version` command displays the current version of Postsvg installed on your system. This is useful for troubleshooting, verifying installations, and ensuring compatibility.
+The `version` command displays the current version of Eikogram::Postsvg installed on your system. This is useful for troubleshooting, verifying installations, and ensuring compatibility.
 
 == References
 
@@ -15,9 +15,9 @@ The `version` command displays the current version of Postsvg installed on your 
 
 == Concepts
 
-**Semantic Versioning**:: Version numbering scheme (MAJOR.MINOR.PATCH) used by Postsvg.
+**Semantic Versioning**:: Version numbering scheme (MAJOR.MINOR.PATCH) used by Eikogram::Postsvg.
 
-**Gem Version**:: The version of the Postsvg gem installed via RubyGems.
+**Gem Version**:: The version of the Eikogram::Postsvg gem installed via RubyGems.
 
 ## Command Syntax
 
@@ -25,7 +25,7 @@ The `version` command displays the current version of Postsvg installed on your 
 ----
 postsvg version <1>
 ----
-<1> Display Postsvg version number
+<1> Display Eikogram::Postsvg version number
 
 **Arguments:** None
 
@@ -34,7 +34,7 @@ postsvg version <1>
 **Exit Code:** Always `0` (success)
 
 **Source:**
-[`lib/postsvg/cli.rb:145-148`](../../lib/postsvg/cli.rb:145)
+[`lib/eikogram/postsvg/cli.rb:145-148`](../../lib/eikogram/postsvg/cli.rb:145)
 
 == Basic Usage
 
@@ -52,7 +52,7 @@ postsvg version 0.1.0
 [source,sh]
 ----
 # After installing
-$ gem install postsvg
+$ gem install eikogram-postsvg
 
 # Verify installation
 $ postsvg version
@@ -68,7 +68,7 @@ $ which postsvg
 
 === Version Number Format
 
-Postsvg follows Semantic Versioning (SemVer):
+Eikogram::Postsvg follows Semantic Versioning (SemVer):
 
 [source]
 ----
@@ -116,7 +116,7 @@ MAJOR=$(echo $VERSION | cut -d. -f1)
 MINOR=$(echo $VERSION | cut -d. -f2)
 
 if [ $MAJOR -eq 0 ] && [ $MINOR -lt 1 ]; then
-  echo "Error: Postsvg 0.1.0 or higher required"
+  echo "Error: Eikogram::Postsvg 0.1.0 or higher required"
   echo "Found: $VERSION"
   exit 1
 fi
@@ -147,7 +147,7 @@ bash: postsvg: command not found
 2. **Install if missing:**
    [source,sh]
    ----
-   gem install postsvg
+   gem install eikogram-postsvg
    ----
 
 3. **Add to PATH:**
@@ -172,7 +172,7 @@ Need different version than installed.
 2. **Install specific version:**
    [source,sh]
    ----
-   gem install postsvg -v '0.2.0'
+   gem install eikogram-postsvg -v '0.2.0'
    ----
 
 3. **Update to latest:**
@@ -196,9 +196,9 @@ Need different version than installed.
 #!/bin/bash
 # system-info.sh
 
-echo "System Information for Postsvg"
+echo "System Information for Eikogram::Postsvg"
 echo "=============================="
-echo "Postsvg version: $(postsvg version | awk '{print $3}')"
+echo "Eikogram::Postsvg version: $(postsvg version | awk '{print $3}')"
 echo "Ruby version: $(ruby -v)"
 echo "Gem directory: $(gem environment gemdir)"
 echo "Install location: $(which postsvg)"
@@ -216,7 +216,7 @@ PS_VERSION=$(postsvg version | awk '{print $3}')
 RUBY_VERSION=$(ruby -e 'puts RUBY_VERSION')
 
 echo "Environment Check:"
-echo "  Postsvg: $PS_VERSION"
+echo "  Eikogram::Postsvg: $PS_VERSION"
 echo "  Ruby: $RUBY_VERSION"
 
 # Check Ruby version >= 2.7
@@ -253,7 +253,7 @@ postsvg version 0.1.0
 
 === Gem Information
 
-Get more details about the Postsvg gem:
+Get more details about the Eikogram::Postsvg gem:
 
 [source,sh]
 ----
@@ -276,9 +276,9 @@ Access version programmatically:
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
-puts Postsvg::VERSION
+puts Eikogram::Postsvg::VERSION
 # Output: 0.1.0
 ----
 
@@ -293,4 +293,4 @@ puts Postsvg::VERSION
 
 * link:../getting-started/installation.adoc[Installation Guide]
 * link:https://semver.org/[Semantic Versioning Specification]
-* link:https://rubygems.org/gems/postsvg[Postsvg on RubyGems]
+* link:https://rubygems.org/gems/eikogram-postsvg[Eikogram::Postsvg on RubyGems]

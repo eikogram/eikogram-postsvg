@@ -4,7 +4,7 @@
 
 == Purpose
 
-This comprehensive reference documents all command-line options available across Postsvg CLI commands, providing detailed explanations, usage examples, and best practices for each option.
+This comprehensive reference documents all command-line options available across Eikogram::Postsvg CLI commands, providing detailed explanations, usage examples, and best practices for each option.
 
 == References
 
@@ -57,7 +57,7 @@ postsvg convert --strict INPUT [OUTPUT] <1>
 
 **Availability:** `convert`, `batch` commands
 
-**Source:** [`lib/postsvg/cli.rb:22-23`](../../lib/postsvg/cli.rb:22)
+**Source:** [`lib/eikogram/postsvg/cli.rb:22-23`](../../lib/eikogram/postsvg/cli.rb:22)
 
 .Using strict mode for validation
 [example]
@@ -106,7 +106,7 @@ postsvg batch --strict INPUT_DIR [OUTPUT_DIR] <1>
 
 **Availability:** `batch` command
 
-**Source:** [`lib/postsvg/cli.rb:66-67`](../../lib/postsvg/cli.rb:66)
+**Source:** [`lib/eikogram/postsvg/cli.rb:66-67`](../../lib/eikogram/postsvg/cli.rb:66)
 
 .Batch conversion with strict mode
 [example]
@@ -154,7 +154,7 @@ postsvg check -l LEVEL FILE... <2>
 
 **Availability:** `check` command only
 
-**Source:** [`lib/postsvg/cli.rb:134`](../../lib/postsvg/cli.rb:134)
+**Source:** [`lib/eikogram/postsvg/cli.rb:134`](../../lib/eikogram/postsvg/cli.rb:134)
 
 .Validation levels comparison
 [example]
@@ -231,7 +231,7 @@ postsvg check -f FORMAT FILE... <2>
 
 **Availability:** `check` command only
 
-**Source:** [`lib/postsvg/cli.rb:135`](../../lib/postsvg/cli.rb:135)
+**Source:** [`lib/eikogram/postsvg/cli.rb:135`](../../lib/eikogram/postsvg/cli.rb:135)
 
 .Output format examples
 [example]
@@ -297,7 +297,7 @@ postsvg check -v FILE... <2>
 
 **Availability:** `check` command only
 
-**Source:** [`lib/postsvg/cli.rb:136`](../../lib/postsvg/cli.rb:136)
+**Source:** [`lib/eikogram/postsvg/cli.rb:136`](../../lib/eikogram/postsvg/cli.rb:136)
 
 .Verbose output example
 [example]
@@ -353,7 +353,7 @@ postsvg check -q FILE... <2>
 
 **Availability:** `check` command only
 
-**Source:** [`lib/postsvg/cli.rb:137`](../../lib/postsvg/cli.rb:137)
+**Source:** [`lib/eikogram/postsvg/cli.rb:137`](../../lib/eikogram/postsvg/cli.rb:137)
 
 .Quiet mode example
 [example]
@@ -401,7 +401,7 @@ postsvg check --no-color FILE... <1>
 
 **Availability:** `check` command only
 
-**Source:** [`lib/postsvg/cli.rb:138`](../../lib/postsvg/cli.rb:138)
+**Source:** [`lib/eikogram/postsvg/cli.rb:138`](../../lib/eikogram/postsvg/cli.rb:138)
 
 .No-color output
 [example]
@@ -453,7 +453,7 @@ postsvg check --fail-fast FILE... <1>
 
 **Availability:** `check` command only
 
-**Source:** [`lib/postsvg/cli.rb:139`](../../lib/postsvg/cli.rb:139)
+**Source:** [`lib/eikogram/postsvg/cli.rb:139`](../../lib/eikogram/postsvg/cli.rb:139)
 
 .Fail-fast behavior
 [example]
@@ -507,7 +507,7 @@ postsvg check --eps-version=VERSION FILE... <1>
 
 **Availability:** `check` command only
 
-**Source:** [`lib/postsvg/cli.rb:140`](../../lib/postsvg/cli.rb:140)
+**Source:** [`lib/eikogram/postsvg/cli.rb:140`](../../lib/eikogram/postsvg/cli.rb:140)
 
 .EPS version validation
 [example]
@@ -593,7 +593,7 @@ postsvg batch --strict input/ output/ <1>
 
 == Exit Codes
 
-All Postsvg commands return standard exit codes:
+All Eikogram::Postsvg commands return standard exit codes:
 
 [cols="1,3"]
 |===

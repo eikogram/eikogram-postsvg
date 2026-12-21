@@ -4,7 +4,7 @@
 
 == Purpose
 
-This guide demonstrates common real-world workflows for using Postsvg in various scenarios. Each workflow includes complete, tested examples that you can adapt to your needs.
+This guide demonstrates common real-world workflows for using Eikogram::Postsvg in various scenarios. Each workflow includes complete, tested examples that you can adapt to your needs.
 
 == References
 
@@ -16,7 +16,7 @@ This guide demonstrates common real-world workflows for using Postsvg in various
 
 == Concepts
 
-**Workflow**:: A sequence of steps to accomplish a specific task using Postsvg.
+**Workflow**:: A sequence of steps to accomplish a specific task using Eikogram::Postsvg.
 
 **Batch Processing**:: Converting multiple files in an automated manner.
 
@@ -71,7 +71,7 @@ Convert multiple files and log errors for later review.
 #!/usr/bin/env ruby
 # batch-convert.rb
 
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'logger'
 
 # Setup logging
@@ -92,7 +92,7 @@ ps_files.each do |input_file|
 
   begin
     # Try strict conversion first
-    converter = Postsvg::Converter.new(
+    converter = Eikogram::Postsvg::Converter.new(
       File.read(input_file),
       strict_mode: true
     )
@@ -103,10 +103,10 @@ ps_files.each do |input_file|
     logger.info "✓ #{input_file} → #{output_file}"
     puts "✓ #{File.basename(input_file)}"
 
-  rescue Postsvg::Error => e
+  rescue Eikogram::Postsvg::Error => e
     # Try lenient mode
     begin
-      converter = Postsvg::Converter.new(
+      converter = Eikogram::Postsvg::Converter.new(
         File.read(input_file),
         strict_mode: false
       )
@@ -170,8 +170,8 @@ jobs:
         with:
           ruby-version: '3.2'
 
-      - name: Install Postsvg
-        run: gem install postsvg
+      - name: Install Eikogram::Postsvg
+        run: gem install eikogram-postsvg
 
       - name: Find PostScript files
         id: find-files
@@ -208,7 +208,7 @@ validate-ps:
   image: ruby:3.2
   stage: test
   script:
-    - gem install postsvg
+    - gem install eikogram-postsvg
     - find . -name "*.ps" -o -name "*.eps" |
       xargs postsvg check --format=json --level=full
   only:
@@ -220,7 +220,7 @@ convert-ps:
   image: ruby:3.2
   stage: build
   script:
-    - gem install postsvg
+    - gem install eikogram-postsvg
     - |
       for file in $(find . -name "*.ps" -o -name "*.eps"); do
         postsvg convert "$file" "${file%.*}.svg"
@@ -237,7 +237,7 @@ convert-ps:
 
 == Workflow 4: Rails Integration
 
-Integrate Postsvg into a Rails application for on-demand conversion.
+Integrate Eikogram::Postsvg into a Rails application for on-demand conversion.
 
 **Service Object:**
 
@@ -258,7 +258,7 @@ class PostscriptConverterService
     validator = validate_content
     raise ConversionError, validator[:errors].join(', ') unless validator[:valid]
 
-    converter = Postsvg::Converter.new(@content, strict_mode: @options[:strict])
+    converter = Eikogram::Postsvg::Converter.new(@content, strict_mode: @options[:strict])
     svg_content = converter.convert
 
     {
@@ -267,7 +267,7 @@ class PostscriptConverterService
       size: svg_content.bytesize,
       validated: true
     }
-  rescue Postsvg::Error => e
+  rescue Eikogram::Postsvg::Error => e
     {
       success: false,
       error: e.message,
@@ -347,7 +347,7 @@ Automatically convert PostScript files when they appear in a directory.
 #!/usr/bin/env ruby
 # ps-watcher.rb
 
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'listen'
 
 INPUT_DIR = 'input/'
@@ -371,7 +371,7 @@ listener = Listen.to(INPUT_DIR, only: /\.(ps|eps)$/i) do |modified, added, remov
 
     begin
       puts "Converting #{File.basename(file)}..."
-      Postsvg.convert_file(file, output_file)
+      Eikogram::Postsvg.convert_file(file, output_file)
       puts "✓ Created #{File.basename(output_file)}"
     rescue => e
       puts "✗ Failed #{File.basename(file)}: #{e.message}"
@@ -400,7 +400,7 @@ Comprehensive quality checks before production deployment.
 #!/usr/bin/env ruby
 # qa-pipeline.rb
 
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'fileutils'
 
 class QAPipeline
@@ -469,7 +469,7 @@ class QAPipeline
   end
 
   def convert_file(input, output)
-    Postsvg.convert_file(input, output)
+    Eikogram::Postsvg.convert_file(input, output)
     true
   rescue => e
     puts "  Error: #{e.message}"
@@ -519,7 +519,7 @@ Monitor conversion performance for large batches.
 #!/usr/bin/env ruby
 # performance-monitor.rb
 
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'benchmark'
 
 files = Dir.glob('*.ps')
@@ -533,7 +533,7 @@ files.each do |file|
   size = File.size(file)
 
   time = Benchmark.measure do
-    Postsvg.convert_file(file, file.sub('.ps', '.svg'))
+    Eikogram::Postsvg.convert_file(file, file.sub('.ps', '.svg'))
   end
 
   results << {
@@ -565,7 +565,7 @@ After mastering these common workflows:
 * Learn link:../advanced-topics.adoc[Advanced Topics] for complex scenarios
 * Review link:../api-reference.adoc[API Reference] for detailed API usage
 * Check link:../cli-reference.adoc[CLI Reference] for all command options
-* See link:../development.adoc[Development Guide] to extend Postsvg
+* See link:../development.adoc[Development Guide] to extend Eikogram::Postsvg
 * Visit link:../troubleshooting.adoc[Troubleshooting] if you encounter issues
 
 == Bibliography

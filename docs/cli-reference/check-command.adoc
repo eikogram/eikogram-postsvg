@@ -57,7 +57,7 @@ postsvg check [OPTIONS] FILE... <1>
 * `1` - One or more files have errors
 
 **Source:**
-[`lib/postsvg/cli.rb:109-143`](../../lib/postsvg/cli.rb:109)
+[`lib/eikogram/postsvg/cli.rb:109-143`](../../lib/eikogram/postsvg/cli.rb:109)
 
 == Validation Levels
 
@@ -489,8 +489,8 @@ jobs:
         with:
           ruby-version: '3.2'
 
-      - name: Install Postsvg
-        run: gem install postsvg
+      - name: Install Eikogram::Postsvg
+        run: gem install eikogram-postsvg
 
       - name: Validate PS files
         run: |
@@ -507,7 +507,7 @@ validate-postscript:
   image: ruby:3.2
   stage: test
   script:
-    - gem install postsvg
+    - gem install eikogram-postsvg
     - |
       find . -name "*.ps" -o -name "*.eps" | \
       xargs postsvg check --format=json --level=semantic

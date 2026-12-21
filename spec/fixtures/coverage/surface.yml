@@ -139,16 +139,16 @@ svg_elements:
   handled: 13
   total: 13
   tags:
-    circle: Postsvg::Translation::Handlers::CircleHandler
-    clipPath: Postsvg::Translation::Handlers::ClipPathHandler
-    defs: Postsvg::Translation::Handlers::DefsHandler
-    ellipse: Postsvg::Translation::Handlers::EllipseHandler
-    g: Postsvg::Translation::Handlers::GroupHandler
-    image: Postsvg::Translation::Handlers::ImageHandler
-    line: Postsvg::Translation::Handlers::LineHandler
-    path: Postsvg::Translation::Handlers::PathHandler
-    polygon: Postsvg::Translation::Handlers::PolygonHandler
-    polyline: Postsvg::Translation::Handlers::PolylineHandler
-    rect: Postsvg::Translation::Handlers::RectHandler
-    svg: Postsvg::Translation::Handlers::SvgHandler
-    text: Postsvg::Translation::Handlers::TextHandler
+    circle: Eikogram::Postsvg::Translation::Handlers::CircleHandler
+    clipPath: Eikogram::Postsvg::Translation::Handlers::ClipPathHandler
+    defs: Eikogram::Postsvg::Translation::Handlers::DefsHandler
+    ellipse: Eikogram::Postsvg::Translation::Handlers::EllipseHandler
+    g: Eikogram::Postsvg::Translation::Handlers::GroupHandler
+    image: Eikogram::Postsvg::Translation::Handlers::ImageHandler
+    line: Eikogram::Postsvg::Translation::Handlers::LineHandler
+    path: Eikogram::Postsvg::Translation::Handlers::PathHandler
+    polygon: Eikogram::Postsvg::Translation::Handlers::PolygonHandler
+    polyline: Eikogram::Postsvg::Translation::Handlers::PolylineHandler
+    rect: Eikogram::Postsvg::Translation::Handlers::RectHandler
+    svg: Eikogram::Postsvg::Translation::Handlers::SvgHandler
+    text: Eikogram::Postsvg::Translation::Handlers::TextHandler

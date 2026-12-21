@@ -3,7 +3,7 @@
 
 == Purpose
 
-This section covers advanced Postsvg usage patterns, optimization techniques, and complex scenarios. These topics are intended for users who need to extend Postsvg, integrate it into complex workflows, or handle edge cases.
+This section covers advanced Eikogram::Postsvg usage patterns, optimization techniques, and complex scenarios. These topics are intended for users who need to extend Eikogram::Postsvg, integrate it into complex workflows, or handle edge cases.
 
 == References
 
@@ -18,7 +18,7 @@ This section covers advanced Postsvg usage patterns, optimization techniques, an
 
 **BoundingBox Handling**:: Extracting and applying document dimensions from PostScript comments.
 
-**Custom Operators**:: Extending Postsvg with custom PostScript operator implementations.
+**Custom Operators**:: Extending Eikogram::Postsvg with custom PostScript operator implementations.
 
 **Error Recovery**:: Strategies for handling malformed or partially valid PostScript files.
 
@@ -27,7 +27,7 @@ This section covers advanced Postsvg usage patterns, optimization techniques, an
 == Advanced Topics
 
 link:advanced-topics/custom-operators.adoc[**Custom Operators**]::
-How to extend Postsvg by implementing custom PostScript operators.
+How to extend Eikogram::Postsvg by implementing custom PostScript operators.
 
 link:advanced-topics/strict-mode.adoc[**Strict Mode**]::
 Enable strict validation to catch unknown operators and ensure complete PostScript support.
@@ -46,19 +46,19 @@ Compatibility notes, differences, and migration guide from ps2svg.
 
 == Strict Mode
 
-Strict mode causes Postsvg to fail immediately when encountering unknown operators:
+Strict mode causes Eikogram::Postsvg to fail immediately when encountering unknown operators:
 
 [source,ruby]
 ----
 # Enable strict mode
-converter = Postsvg::Converter.new(
+converter = Eikogram::Postsvg::Converter.new(
   ps_content,
   strict_mode: true
 )
 
 begin
   svg = converter.convert
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   puts "Unknown operator: #{e.message}"
 end
 ----
@@ -81,7 +81,7 @@ end
 ====
 [source,ruby]
 ----
-module Postsvg
+module Eikogram::Postsvg
   module Commands
     class CustomRect < Base
       def execute(context)
@@ -104,8 +104,8 @@ module Postsvg
 end
 
 # Register custom operator
-Postsvg::Commands::Registry.register('customrect',
-  Postsvg::Commands::CustomRect.new)
+Eikogram::Postsvg::Commands::Registry.register('customrect',
+  Eikogram::Postsvg::Commands::CustomRect.new)
 ----
 
 This implements a `customrect` operator that takes four arguments (x, y, width, height) and constructs a rectangular path.
@@ -122,23 +122,23 @@ PostScript files may contain BoundingBox comments in different formats:
 %%HiResBoundingBox: 0 0 612.5 792.5  # High resolution
 ----
 
-Postsvg handles BoundingBox extraction:
+Eikogram::Postsvg handles BoundingBox extraction:
 
 [source,ruby]
 ----
 # Automatic extraction
-converter = Postsvg::Converter.new(ps_content)
+converter = Eikogram::Postsvg::Converter.new(ps_content)
 svg = converter.convert  # Uses extracted BoundingBox
 
 # Manual override
 bbox = { llx: 0, lly: 0, urx: 100, ury: 100,
          width: 100, height: 100 }
-interpreter = Postsvg::Interpreter.new
+interpreter = Eikogram::Postsvg::Interpreter.new
 result = interpreter.interpret(tokens, bbox)
 ----
 
 **Fallback Behavior:**
-If no BoundingBox is found, Postsvg defaults to 1920x1080 (Full HD).
+If no BoundingBox is found, Eikogram::Postsvg defaults to 1920x1080 (Full HD).
 
 == Error Recovery Strategies
 
@@ -152,15 +152,15 @@ def safe_convert(ps_files)
   ps_files.each do |file|
     begin
       # Try strict conversion first
-      converter = Postsvg::Converter.new(
+      converter = Eikogram::Postsvg::Converter.new(
         File.read(file),
         strict_mode: true
       )
       svg = converter.convert
       results << { file: file, status: :success, svg: svg }
-    rescue Postsvg::Error => e
+    rescue Eikogram::Postsvg::Error => e
       # Fall back to lenient mode
-      converter = Postsvg::Converter.new(
+      converter = Eikogram::Postsvg::Converter.new(
         File.read(file),
         strict_mode: false
       )
@@ -190,10 +190,10 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Validate first
-validation = Postsvg::Services::ValidationService.new(
+validation = Eikogram::Postsvg::Services::ValidationService.new(
   ps_content,
   'file.ps',
   level: :semantic
@@ -203,7 +203,7 @@ result = validation.validate
 
 if result.valid?
   # Safe to convert
-  svg = Postsvg.convert(ps_content)
+  svg = Eikogram::Postsvg.convert(ps_content)
 else
   # Handle errors
   puts "Validation errors:"
@@ -222,7 +222,7 @@ For large files or batch processing:
 # Process files one at a time
 Dir.glob('*.ps').each do |file|
   ps_content = File.read(file)
-  svg = Postsvg.convert(ps_content)
+  svg = Eikogram::Postsvg.convert(ps_content)
   File.write(file.sub('.ps', '.svg'), svg)
 
   # Explicitly clear
@@ -243,7 +243,7 @@ batch_size = 10
 files.each_slice(batch_size) do |batch|
   threads = batch.map do |file|
     Thread.new do
-      Postsvg.convert_file(file, file.sub('.ps', '.svg'))
+      Eikogram::Postsvg.convert_file(file, file.sub('.ps', '.svg'))
     end
   end
 
@@ -291,12 +291,12 @@ puts "No images: #{validator.validate_images}"
 [source,ruby]
 ----
 require 'benchmark'
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_content = File.read('large_file.ps')
 
 time = Benchmark.measure do
-  svg = Postsvg.convert(ps_content)
+  svg = Eikogram::Postsvg.convert(ps_content)
 end
 
 puts "Conversion time: #{time.real}s"
@@ -314,7 +314,7 @@ class PostscriptConverter
   def self.convert(uploaded_file)
     ps_content = uploaded_file.read
 
-    svg = Postsvg.convert(ps_content)
+    svg = Eikogram::Postsvg.convert(ps_content)
 
     # Store SVG
     svg_file = Tempfile.new(['converted', '.svg'])
@@ -348,7 +348,7 @@ namespace :postscript do
   task :convert => :environment do
     Dir.glob(Rails.root.join('public', 'ps', '*.ps')).each do |file|
       output = file.sub('.ps', '.svg')
-      Postsvg.convert_file(file, output)
+      Eikogram::Postsvg.convert_file(file, output)
       puts "Converted #{File.basename(file)}"
     end
   end
@@ -357,7 +357,7 @@ end
 
 == Next Steps
 
-* Explore link:development.adoc[Development Guide] for extending Postsvg
+* Explore link:development.adoc[Development Guide] for extending Eikogram::Postsvg
 * Review link:architecture.adoc[Architecture] for implementation details
 * Check link:troubleshooting.adoc[Troubleshooting] for common issues
 * See link:api-reference.adoc[API Reference] for detailed method documentation

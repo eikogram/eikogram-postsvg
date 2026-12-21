@@ -3,14 +3,14 @@
 
 == Purpose
 
-Thank you for your interest in contributing to Postsvg! This guide explains how to contribute code, documentation, bug reports, and feature requests.
+Thank you for your interest in contributing to Eikogram::Postsvg! This guide explains how to contribute code, documentation, bug reports, and feature requests.
 
 == References
 
 * link:index.adoc[Documentation Home]
 * link:development.adoc[Development Guide]
-* link:https://github.com/metanorma/postsvg[GitHub Repository]
-* link:https://github.com/metanorma/postsvg/issues[Issue Tracker]
+* link:https://github.com/eikogram/eikogram-postsvg[GitHub Repository]
+* link:https://github.com/eikogram/eikogram-postsvg/issues[Issue Tracker]
 
 == Concepts
 
@@ -26,7 +26,7 @@ Thank you for your interest in contributing to Postsvg! This guide explains how 
 
 === Report Bugs
 
-Found a bug? Please link:https://github.com/metanorma/postsvg/issues/new[create an issue] with:
+Found a bug? Please link:https://github.com/eikogram/eikogram-postsvg/issues/new[create an issue] with:
 
 * **Clear title** describing the problem
 * **Steps to reproduce** the issue
@@ -59,7 +59,7 @@ PostScript files using `setcmykcolor` fail to convert with error "Unknown operat
 
 === Request Features
 
-Have an idea? link:https://github.com/metanorma/postsvg/issues/new[Create a feature request] with:
+Have an idea? link:https://github.com/eikogram/eikogram-postsvg/issues/new[Create a feature request] with:
 
 * **Use case** explaining why the feature is needed
 * **Proposed solution** or implementation ideas
@@ -238,7 +238,7 @@ end
 [source,ruby]
 ----
 # Good - descriptive and focused
-RSpec.describe Postsvg::Converter do
+RSpec.describe Eikogram::Postsvg::Converter do
   describe '#convert' do
     it 'converts simple rectangle to SVG' do
       ps = "newpath 0 0 moveto 100 0 lineto stroke"
@@ -320,7 +320,7 @@ All code contributions must include tests:
 [source,ruby]
 ----
 # Test individual methods
-RSpec.describe Postsvg::Matrix do
+RSpec.describe Eikogram::Postsvg::Matrix do
   describe '#translate' do
     it 'translates by given offsets' do
       matrix = described_class.new
@@ -340,7 +340,7 @@ end
 RSpec.describe 'PostScript conversion' do
   it 'converts rectangle to SVG' do
     ps_file = 'spec/fixtures/rectangle.ps'
-    svg = Postsvg.convert_file(ps_file)
+    svg = Eikogram::Postsvg.convert_file(ps_file)
 
     expect(svg).to include('<?xml')
     expect(svg).to include('<svg')
@@ -368,11 +368,11 @@ end
 #
 # @param ps_content [String] PostScript or EPS content
 # @return [String] SVG markup
-# @raise [Postsvg::Error] if conversion fails
+# @raise [Eikogram::Postsvg::Error] if conversion fails
 #
 # @example Convert simple PostScript
 #   ps = "newpath 0 0 moveto 100 100 lineto stroke"
-#   svg = Postsvg.convert(ps)
+#   svg = Eikogram::Postsvg.convert(ps)
 #
 def convert(ps_content)
   # ...
@@ -433,7 +433,7 @@ Contributors are recognized in:
 * CHANGELOG.md for significant contributions
 * Project documentation for major features
 
-Thank you for making Postsvg better!
+Thank you for making Eikogram::Postsvg better!
 
 == Bibliography
 

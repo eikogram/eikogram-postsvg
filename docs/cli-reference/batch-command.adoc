@@ -47,7 +47,7 @@ postsvg batch [OPTIONS] INPUT_DIR [OUTPUT_DIR] <1>
 * `1` - Partial failure (one or more files failed to convert)
 
 **Source:**
-[`lib/postsvg/cli.rb:52-107`](../../lib/postsvg/cli.rb:52)
+[`lib/eikogram/postsvg/cli.rb:52-107`](../../lib/eikogram/postsvg/cli.rb:52)
 
 == Basic Usage
 
@@ -484,8 +484,8 @@ jobs:
         with:
           ruby-version: '3.2'
 
-      - name: Install Postsvg
-        run: gem install postsvg
+      - name: Install Eikogram::Postsvg
+        run: gem install eikogram-postsvg
 
       - name: Batch convert
         run: postsvg batch graphics/ svg_output/

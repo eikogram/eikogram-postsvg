@@ -1,8 +1,8 @@
-# Postsvg Documentation Plan
+# Eikogram::Postsvg Documentation Plan
 
 ## Overview
 
-This document describes the comprehensive documentation structure for Postsvg, following best practices from technical documentation standards and the LADL specification document.
+This document describes the comprehensive documentation structure for Eikogram::Postsvg, following best practices from technical documentation standards and the LADL specification document.
 
 ## Completed Components
 
@@ -100,7 +100,7 @@ This document describes the comprehensive documentation structure for Postsvg, f
 - Debugging techniques
 
 ✅ **FAQ (`faq.adoc`)**
-- General questions about Postsvg
+- General questions about Eikogram::Postsvg
 - Installation and setup
 - Usage questions
 - Conversion issues
@@ -325,7 +325,7 @@ All documents include:
    - `design-decisions.adoc` - Why things work this way
 
 6. **Advanced Topics**
-   - `custom-operators.adoc` - Extending Postsvg
+   - `custom-operators.adoc` - Extending Eikogram::Postsvg
    - `error-handling.adoc` - Robust error recovery
    - `compatibility.adoc` - ps2svg migration
 
