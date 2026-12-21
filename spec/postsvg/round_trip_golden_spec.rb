@@ -24,21 +24,31 @@ RSpec.describe "round-trip emitted PostScript goldens" do # rubocop:disable RSpe
   manifest_root = File.expand_path("../fixtures/round_trip", __dir__)
   entries = YAML.safe_load_file(File.join(manifest_root, "manifest.yml")).fetch("fixtures")
 
+  formats = %w[ps eps]
+
   entries.each do |entry|
-    it entry.fetch("file"), :round_trip do
-      svg_path = File.join(root, entry.fetch("file"))
-      golden_path = svg_path.sub(/\.svg\z/, ".ps.golden")
+    formats.each do |ext|
+      it "#{entry.fetch('file')} (#{ext})", :round_trip do
+        svg_path = File.join(root, entry.fetch("file"))
+        golden_path = svg_path.sub(/\.svg\z/, ".#{ext}.golden")
 
-      expected = File.binread(golden_path)
-      actual = Postsvg.to_ps(File.read(svg_path)).b
+        expect(File).to exist(golden_path)
+        expected = File.binread(golden_path)
+        svg = File.read(svg_path)
+        first = Postsvg.public_send(:"to_#{ext}", svg).b
+        second = Postsvg.public_send(:"to_#{ext}", svg).b
 
-      expect(without_versions(actual)).to eq(without_versions(expected))
-      expect(actual[title_line]).to eq(
-        "%%Title: Translated by Postsvg #{Postsvg::VERSION}",
-      )
-      expect(actual[creator_line]).to eq(
-        "%%Creator: Postscript #{Postscript::VERSION}",
-      )
+        expect(second).to eq(first)
+        [first, second].each do |actual|
+          expect(without_versions(actual)).to eq(without_versions(expected))
+          expect(actual[title_line]).to eq(
+            "%%Title: Translated by Postsvg #{Postsvg::VERSION}",
+          )
+          expect(actual[creator_line]).to eq(
+            "%%Creator: Postscript #{Postscript::VERSION}",
+          )
+        end
+      end
     end
   end
 end

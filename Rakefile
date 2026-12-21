@@ -47,7 +47,7 @@ namespace :ledger do
 end
 
 namespace :round_trip do
-  desc "Regenerate pinned PostScript output for the round-trip corpus"
+  desc "Regenerate pinned PostScript and EPS output for the round-trip corpus"
   task :regenerate_goldens do
     require "postsvg"
 
@@ -56,8 +56,9 @@ namespace :round_trip do
 
     manifest.fetch("fixtures").each do |entry|
       svg_path = File.join(root, entry.fetch("file"))
-      golden_path = svg_path.sub(/\.svg\z/, ".ps.golden")
-      File.binwrite(golden_path, Postsvg.to_ps(File.read(svg_path)))
+      svg = File.read(svg_path)
+      File.binwrite(svg_path.sub(/\.svg\z/, ".ps.golden"), Postsvg.to_ps(svg))
+      File.binwrite(svg_path.sub(/\.svg\z/, ".eps.golden"), Postsvg.to_eps(svg))
     end
   end
 end
