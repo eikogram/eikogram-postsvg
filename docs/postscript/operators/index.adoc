@@ -3,7 +3,7 @@
 == General
 
 This section provides comprehensive documentation for PostScript operators
-implemented or relevant to the Postsvg library. Operators are organized by
+implemented or relevant to the Eikogram::Postsvg library. Operators are organized by
 functional category.
 
 == Operator Categories
@@ -253,9 +253,9 @@ Operators for dictionary management:
 |Define variable
 |===
 
-== Implementation Status in Postsvg
+== Implementation Status in Eikogram::Postsvg
 
-The Postsvg library currently implements the following operators:
+The Eikogram::Postsvg library currently implements the following operators:
 
 === Fully implemented
 

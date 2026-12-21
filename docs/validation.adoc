@@ -421,7 +421,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.2'
-      - run: gem install postsvg
+      - run: gem install eikogram-postsvg
       - run: postsvg check --fail-fast --format=json *.ps
 ----
 
@@ -432,7 +432,7 @@ jobs:
 validate:
   image: ruby:3.2
   script:
-    - gem install postsvg
+    - gem install eikogram-postsvg
     - postsvg check --format=yaml --no-color *.ps
   artifacts:
     reports:
@@ -445,7 +445,7 @@ validate:
 ----
 stage('Validate PostScript') {
     steps {
-        sh 'gem install postsvg'
+        sh 'gem install eikogram-postsvg'
         sh 'postsvg check --fail-fast *.ps'
     }
 }
@@ -495,7 +495,7 @@ Use validation in RSpec tests:
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 RSpec.describe "PostScript Files" do
   Dir.glob("spec/fixtures/**/*.ps").each do |file|
@@ -577,10 +577,10 @@ Use validation programmatically in Ruby:
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Validate a file
-service = Postsvg::ValidationService.new(
+service = Eikogram::Postsvg::ValidationService.new(
   level: :semantic,
   fail_fast: false,
   verbose: false

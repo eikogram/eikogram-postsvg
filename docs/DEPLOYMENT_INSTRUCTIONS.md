@@ -12,7 +12,7 @@ This guide provides step-by-step instructions for deploying the PostSVG document
 
 ### Step 1: Navigate to Repository Settings
 
-1. Go to the PostSVG repository: https://github.com/metanorma/postsvg
+1. Go to the PostSVG repository: https://github.com/eikogram/eikogram-postsvg
 2. Click on the **Settings** tab (located in the top navigation bar)
 3. In the left sidebar, scroll down to the **Code and automation** section
 4. Click on **Pages**
@@ -186,7 +186,7 @@ For issues specific to GitHub Pages deployment:
 - GitHub Actions Documentation: https://docs.github.com/en/actions
 
 For PostSVG documentation issues:
-- Open an issue at: https://github.com/metanorma/postsvg/issues
+- Open an issue at: https://github.com/eikogram/eikogram-postsvg/issues
 - Include the page URL and description of the problem
 - Attach screenshots if relevant
 

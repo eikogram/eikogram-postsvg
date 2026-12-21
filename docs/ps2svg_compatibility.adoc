@@ -109,7 +109,7 @@ PostSVG correctly implements execution-order output:
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb
+# lib/eikogram/postsvg/execution_context.rb
 def initialize
   @svg_output = { defs: [], paths: [], text: [] }
   # ...
@@ -120,10 +120,10 @@ def flush_path(mode, fill_id = nil, bbox = nil)
   @svg_output[:paths] << path_str
 end
 
-# lib/postsvg/commands/text/show.rb
+# lib/eikogram/postsvg/commands/text/show.rb
 context.svg_output[:text] << text_element
 
-# lib/postsvg/interpreter.rb
+# lib/eikogram/postsvg/interpreter.rb
 elements = (svg_out[:paths] + svg_out[:text]).join("\n")
 ----
 

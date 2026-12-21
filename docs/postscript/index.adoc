@@ -3,10 +3,10 @@
 == Purpose
 
 This guide provides a comprehensive reference to the PostScript language as
-implemented in the Postsvg library. PostScript is a stack-based, interpreted
+implemented in the Eikogram::Postsvg library. PostScript is a stack-based, interpreted
 programming language designed for describing vector graphics and page layouts.
 
-Postsvg focuses on the graphics subset of PostScript needed to convert
+Eikogram::Postsvg focuses on the graphics subset of PostScript needed to convert
 PostScript (PS) and Encapsulated PostScript (EPS) files to Scalable Vector
 Graphics (SVG) format.
 
@@ -66,7 +66,7 @@ By category:
   - Color mapping
   - Transformation matrices
 
-* link:implementation-notes.adoc[Postsvg Implementation Notes]
+* link:implementation-notes.adoc[Eikogram::Postsvg Implementation Notes]
   - Supported features
   - Current limitations
   - Architecture overview
@@ -150,4 +150,4 @@ This means `add` consumes two numbers from the stack and pushes their sum.
 == See Also
 
 * link:../POSTSCRIPT.adoc[Back to main PostScript reference]
-* link:../../README.adoc[Postsvg README]
+* link:../../README.adoc[Eikogram::Postsvg README]

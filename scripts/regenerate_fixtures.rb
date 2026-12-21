@@ -1,7 +1,7 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-require_relative "../lib/postsvg"
+require_relative "../lib/eikogram/postsvg"
 
 FIXTURES = {
   "spec/fixtures/ps2svg/colors.ps" => "spec/fixtures/ps2svg/colors_expected.svg",
@@ -20,7 +20,7 @@ FIXTURES.each do |input_path, output_path|
 
   puts "Converting #{input_path} -> #{output_path}"
   input_content = File.read(input_path)
-  svg_content = Postsvg.convert(input_content)
+  svg_content = Eikogram::Postsvg.convert(input_content)
   File.write(output_path, svg_content)
   puts "  ✓ Generated #{output_path}"
 end

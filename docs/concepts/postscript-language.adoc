@@ -4,7 +4,7 @@
 
 == Purpose
 
-This document provides an introduction to the PostScript language fundamentals that are essential for understanding how Postsvg interprets PostScript code. While not a complete PostScript reference, it covers the core concepts needed to work effectively with Postsvg.
+This document provides an introduction to the PostScript language fundamentals that are essential for understanding how Eikogram::Postsvg interprets PostScript code. While not a complete PostScript reference, it covers the core concepts needed to work effectively with Eikogram::Postsvg.
 
 == References
 
@@ -815,9 +815,9 @@ cx cy radius 0 360 arc
 } def
 ----
 
-== PostScript Limitations in Postsvg
+== PostScript Limitations in Eikogram::Postsvg
 
-Postsvg supports a subset of PostScript focused on vector graphics:
+Eikogram::Postsvg supports a subset of PostScript focused on vector graphics:
 
 **Supported:**
 

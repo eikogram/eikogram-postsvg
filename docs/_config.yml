@@ -1,8 +1,8 @@
-# Jekyll configuration for Postsvg documentation
+# Jekyll configuration for Eikogram::Postsvg documentation
 # Uses Just the Docs theme - https://just-the-docs.com/
 
 # Site settings
-title: Postsvg Documentation
+title: Eikogram::Postsvg Documentation
 description: Pure Ruby PostScript to SVG converter with comprehensive validation and optimization
 url: https://metanorma.github.io
 baseurl: /postsvg
@@ -51,12 +51,12 @@ logo: false
 
 # Aux links for the upper right navigation
 aux_links:
-  "Postsvg on GitHub":
-    - "https://github.com/metanorma/postsvg"
+  "Eikogram::Postsvg on GitHub":
+    - "https://github.com/eikogram/eikogram-postsvg"
   "Report Issue":
-    - "https://github.com/metanorma/postsvg/issues"
+    - "https://github.com/eikogram/eikogram-postsvg/issues"
   "RubyGems":
-    - "https://rubygems.org/gems/postsvg"
+    - "https://rubygems.org/gems/eikogram-postsvg"
 
 # Aux links configuration
 aux_links_new_tab: true

@@ -3,16 +3,16 @@
 
 == Purpose
 
-This guide helps you get started with Postsvg, from installation through your first successful PostScript to SVG conversion.
+This guide helps you get started with Eikogram::Postsvg, from installation through your first successful PostScript to SVG conversion.
 
-Whether you're converting a single file or processing batches, validating PostScript documents, or integrating Postsvg into your application, this section provides the foundational knowledge you need.
+Whether you're converting a single file or processing batches, validating PostScript documents, or integrating Eikogram::Postsvg into your application, this section provides the foundational knowledge you need.
 
 == References
 
 * link:index.adoc[Documentation Home]
 * link:api-reference.adoc[API Reference]
 * link:cli-reference.adoc[CLI Reference]
-* link:https://github.com/metanorma/postsvg[GitHub Repository]
+* link:https://github.com/eikogram/eikogram-postsvg[GitHub Repository]
 
 == Concepts
 
@@ -27,7 +27,7 @@ Whether you're converting a single file or processing batches, validating PostSc
 == Getting Started Topics
 
 link:getting-started/installation.adoc[**Installation**]::
-How to install Postsvg using RubyGems or Bundler, system requirements, and verifying your installation.
+How to install Eikogram::Postsvg using RubyGems or Bundler, system requirements, and verifying your installation.
 
 link:getting-started/basic-usage.adoc[**Basic Usage**]::
 Convert your first PostScript file using both the Ruby API and command-line interface.
@@ -45,7 +45,7 @@ Typical usage patterns including batch conversion, validation workflows, and int
 [source,sh]
 ----
 # Install from RubyGems
-gem install postsvg
+gem install eikogram-postsvg
 
 # Or add to Gemfile
 gem 'postsvg'
@@ -55,13 +55,13 @@ gem 'postsvg'
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Convert content
-svg = Postsvg.convert(ps_content)
+svg = Eikogram::Postsvg.convert(ps_content)
 
 # Convert file
-Postsvg.convert_file('input.eps', 'output.svg')
+Eikogram::Postsvg.convert_file('input.eps', 'output.svg')
 ----
 
 === Command Line
@@ -82,13 +82,13 @@ postsvg check document.ps
 
 After completing the getting started guides, explore:
 
-* link:concepts.adoc[Core Concepts] - Understand how Postsvg works internally
+* link:concepts.adoc[Core Concepts] - Understand how Eikogram::Postsvg works internally
 * link:cli-reference.adoc[CLI Reference] - Complete command-line reference
 * link:api-reference.adoc[API Reference] - Detailed Ruby API documentation
 * link:postscript.adoc[PostScript Language] - Learn about supported PostScript operators
 
 == Bibliography
 
-* link:https://rubygems.org/gems/postsvg[Postsvg on RubyGems]
+* link:https://rubygems.org/gems/eikogram-postsvg[Eikogram::Postsvg on RubyGems]
 * link:getting-started/installation.adoc[Installation Guide]
 * link:getting-started/basic-usage.adoc[Basic Usage Guide]

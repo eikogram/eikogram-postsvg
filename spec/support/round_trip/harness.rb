@@ -16,8 +16,8 @@ module RoundTrip
     end
 
     def call
-      document = Postsvg::Svg::Parser.call(@svg)
-      expected_program = Postsvg::Translation::PsRenderer.call(document)
+      document = Eikogram::Postsvg::Svg::Parser.call(@svg)
+      expected_program = Eikogram::Postsvg::Translation::PsRenderer.call(document)
       source = Postscript::Serializer.call(expected_program)
       actual_program = @parser.call(source)
 
