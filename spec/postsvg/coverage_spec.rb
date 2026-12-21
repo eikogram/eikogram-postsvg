@@ -33,7 +33,10 @@ RSpec.describe Postsvg::Coverage do
     readme = File.read(File.expand_path("../../README.adoc", __dir__))
     section = readme[/^=== Conversion surface report\n(.*?)(?=^==)/m, 1].to_s
 
-    expect(section).to include(*Postsvg::Encodings::TABLES.keys.map { |name| "`#{name}`" })
+    encodings = described_class.new.ps_operators.keys.grep(/Encoding\z/)
+
+    expect(encodings).to contain_exactly("ISOLatin1Encoding", "StandardEncoding", "WinAnsiEncoding")
+    expect(section).to include(*encodings.map { |name| "`#{name}`" })
     expect(section).to include("not PLRM operators")
   end
 
