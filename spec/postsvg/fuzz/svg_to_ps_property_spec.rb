@@ -28,6 +28,33 @@ RSpec.describe "seeded SVG to PS properties" do # rubocop:disable RSpec/Describe
     end
   end
 
+  # A typed error must replay as the same class and message; a String must
+  # replay byte for byte.
+  def expect_identical_replay(svg, label)
+    first = convert(svg, label)
+    again = convert(svg, "#{label} replay")
+    first.zip(again).each do |a, b|
+      if a.is_a?(Postsvg::Error)
+        expect(b).to be_a(a.class)
+        expect(b.message).to eq(a.message)
+      else
+        expect(b.b).to eq(a.b)
+      end
+    end
+  end
+
+  context "with a document that raises a typed error" do
+    let(:svg) do
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10">' \
+        '<polygon points="1,2 3"/></svg>'
+    end
+
+    it "raises the same typed error on repeated calls" do
+      expect(convert(svg, "odd polygon").first).to be_a(Postsvg::TranslationError)
+      expect_identical_replay(svg, "odd polygon")
+    end
+  end
+
   # Replay with: bundle exec rspec spec/postsvg/fuzz/svg_to_ps_property_spec.rb -e 'with seed=7 '
   (0...20).each do |seed|
     context "with seed=#{seed}" do
@@ -43,9 +70,7 @@ RSpec.describe "seeded SVG to PS properties" do # rubocop:disable RSpec/Describe
       end
 
       it "emits byte-identical PostScript on repeated calls" do
-        first = convert(svg, "seed=#{seed}").first
-        skip "typed error: #{first.message}" if first.is_a?(Postsvg::Error)
-        expect(convert(svg, "seed=#{seed} replay").first.b).to eq(first.b)
+        expect_identical_replay(svg, "seed=#{seed}")
       end
 
       it "has an empty model diff" do
