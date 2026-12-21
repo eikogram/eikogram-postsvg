@@ -18,6 +18,11 @@ module Postsvg
         end
 
         def visit_setcmykcolor(op, _ctx)
+          @ledger.record(direction: :ps_to_svg, feature: "DeviceCMYK",
+                         kind: :approximated,
+                         detail: "converted to sRGB with the profile-free " \
+                                 "formula 255 * (1 - c) * (1 - k); no color " \
+                                 "management")
           color = Postscript::Color.cmyk(op.cyan.to_f, op.magenta.to_f,
                                          op.yellow.to_f, op.key.to_f)
           @graphics.update(fill_color: color, stroke_color: color)
