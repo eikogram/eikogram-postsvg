@@ -1,6 +1,6 @@
-# Postsvg Documentation
+# Eikogram::Postsvg Documentation
 
-This directory contains the complete documentation for the Postsvg gem, built using Jekyll and the just-the-docs theme with AsciiDoc support.
+This directory contains the complete documentation for the Eikogram::Postsvg gem, built using Jekyll and the just-the-docs theme with AsciiDoc support.
 
 ## Quick Start
 
@@ -174,8 +174,8 @@ Use proper syntax highlighting:
 ````adoc
 [source,ruby]
 ----
-require 'postsvg'
-svg = Postsvg.convert(ps_content)
+require 'eikogram/postsvg'
+svg = Eikogram::Postsvg.convert(ps_content)
 ----
 ````
 
@@ -191,7 +191,7 @@ postsvg convert input.ps output.svg
 Link to code with line numbers:
 
 ```adoc
-[`Postsvg.convert(ps_content)`](../lib/postsvg.rb:13)
+[`Eikogram::Postsvg.convert(ps_content)`](../lib/eikogram/postsvg.rb:13)
 ```
 
 Link to other docs:
@@ -318,10 +318,10 @@ See `DOCUMENTATION_PLAN.md` for complete roadmap.
 
 ## License
 
-This documentation is part of the Postsvg project and is licensed under the BSD 2-Clause License.
+This documentation is part of the Eikogram::Postsvg project and is licensed under the BSD 2-Clause License.
 
 ## Support
 
 For documentation issues:
-- [GitHub Issues](https://github.com/metanorma/postsvg/issues)
+- [GitHub Issues](https://github.com/eikogram/eikogram-postsvg/issues)
 - [Contributing Guide](contributing.adoc)

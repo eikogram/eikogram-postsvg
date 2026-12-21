@@ -11,7 +11,7 @@ This site map provides a complete overview of all documentation, showing the hie
 
 * link:index.adoc[**Documentation Home**] - Start here for overview and navigation
 * link:quick-reference.adoc[**Quick Reference**] - Fast access to common commands
-* link:getting-started.adoc[**Getting Started**] - Begin learning Postsvg
+* link:getting-started.adoc[**Getting Started**] - Begin learning Eikogram::Postsvg
 * link:troubleshooting.adoc[**Troubleshooting**] - Solve problems quickly
 * link:faq.adoc[**FAQ**] - Common questions answered
 
@@ -35,7 +35,7 @@ This site map provides a complete overview of all documentation, showing the hie
 
 ==== API Reference
 3. link:api-reference.adoc[API Reference Overview]
-   * link:api-reference/postsvg-module.adoc[Postsvg Module] - Main module methods
+   * link:api-reference/postsvg-module.adoc[Eikogram::Postsvg Module] - Main module methods
    * Converter Class
    * Interpreter Class
    * Execution Context
@@ -158,9 +158,9 @@ This site map provides a complete overview of all documentation, showing the hie
 
 === External Resources
 
-* link:https://github.com/metanorma/postsvg[GitHub Repository]
-* link:https://rubygems.org/gems/postsvg[RubyGems Package]
-* link:https://github.com/metanorma/postsvg/issues[Issue Tracker]
+* link:https://github.com/eikogram/eikogram-postsvg[GitHub Repository]
+* link:https://rubygems.org/gems/eikogram-postsvg[RubyGems Package]
+* link:https://github.com/eikogram/eikogram-postsvg/issues[Issue Tracker]
 * link:ps2svg_compatibility.adoc[ps2svg Compatibility Notes]
 
 == Navigation by User Type
@@ -168,7 +168,7 @@ This site map provides a complete overview of all documentation, showing the hie
 === For New Users
 **Recommended Path:**
 1. link:index.adoc[Start Here] - Documentation home
-2. link:getting-started/installation.adoc[Install Postsvg]
+2. link:getting-started/installation.adoc[Install Eikogram::Postsvg]
 3. link:getting-started/first-conversion.adoc[First Conversion Tutorial]
 4. link:getting-started/basic-usage.adoc[Learn Basic Usage]
 5. link:getting-started/common-workflows.adoc[Explore Workflows]
@@ -192,7 +192,7 @@ This site map provides a complete overview of all documentation, showing the hie
 * link:troubleshooting.adoc[Troubleshooting Guide] - Common issues
 * link:faq.adoc[FAQ] - Frequently asked questions
 * link:quick-reference.adoc#troubleshooting[Quick Troubleshooting Tips]
-* link:https://github.com/metanorma/postsvg/issues[GitHub Issues]
+* link:https://github.com/eikogram/eikogram-postsvg/issues[GitHub Issues]
 
 == Navigation by Topic
 
@@ -208,7 +208,7 @@ This site map provides a complete overview of all documentation, showing the hie
 
 === API
 * link:api-reference.adoc[API Overview]
-* link:api-reference/postsvg-module.adoc[Postsvg Module]
+* link:api-reference/postsvg-module.adoc[Eikogram::Postsvg Module]
 * link:getting-started/basic-usage.adoc#ruby-api-usage[API Examples]
 
 === CLI
@@ -247,7 +247,7 @@ This site map provides a complete overview of all documentation, showing the hie
 * Specific commands (e.g., "convert", "check")
 * Error messages (e.g., "unknown operator")
 * Concepts (e.g., "BoundingBox", "graphics state")
-* API methods (e.g., "Postsvg.convert")
+* API methods (e.g., "Eikogram::Postsvg.convert")
 
 **Search strategies:**
 * Use exact terms for commands: `postsvg convert`
@@ -258,7 +258,7 @@ This site map provides a complete overview of all documentation, showing the hie
 
 === I want to...
 
-**Install Postsvg**
+**Install Eikogram::Postsvg**
 → link:getting-started/installation.adoc[Installation Guide]
 
 **Convert my first file**
@@ -305,7 +305,7 @@ If you can't find what you're looking for:
 2. **Check** link:troubleshooting.adoc[Troubleshooting Guide]
 3. **Review** link:faq.adoc[FAQ]
 4. **Browse** this sitemap for all topics
-5. **Ask** on link:https://github.com/metanorma/postsvg/issues[GitHub Issues]
+5. **Ask** on link:https://github.com/eikogram/eikogram-postsvg/issues[GitHub Issues]
 
 == Document Status
 
@@ -327,7 +327,7 @@ See link:DOCUMENTATION_PLAN.md[Documentation Plan] for details.
 
 == Next Steps
 
-**New to Postsvg?**
+**New to Eikogram::Postsvg?**
 Start with link:index.adoc[Documentation Home] → link:getting-started/installation.adoc[Installation] → link:getting-started/first-conversion.adoc[First Conversion]
 
 **Looking for something specific?**

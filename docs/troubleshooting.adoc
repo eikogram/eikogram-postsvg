@@ -3,14 +3,14 @@
 
 == Purpose
 
-This guide helps you diagnose and resolve common issues when using Postsvg. If you can't find a solution here, check the link:faq.adoc[FAQ] or link:https://github.com/metanorma/postsvg/issues[create an issue].
+This guide helps you diagnose and resolve common issues when using Eikogram::Postsvg. If you can't find a solution here, check the link:faq.adoc[FAQ] or link:https://github.com/eikogram/eikogram-postsvg/issues[create an issue].
 
 == References
 
 * link:index.adoc[Documentation Home]
 * link:faq.adoc[FAQ]
 * link:cli-reference.adoc[CLI Reference]
-* link:https://github.com/metanorma/postsvg/issues[Issue Tracker]
+* link:https://github.com/eikogram/eikogram-postsvg/issues[Issue Tracker]
 
 == Common Issues
 
@@ -21,7 +21,7 @@ This guide helps you diagnose and resolve common issues when using Postsvg. If y
 **Problem:**
 [source,sh]
 ----
-$ gem install postsvg
+$ gem install eikogram-postsvg
 ERROR: Could not find a valid gem 'postsvg'
 ----
 
@@ -43,7 +43,7 @@ ERROR: Could not find a valid gem 'postsvg'
 3. **Install specific version:**
    [source,sh]
    ----
-   gem install postsvg -v '0.1.0'
+   gem install eikogram-postsvg -v '0.1.0'
    ----
 
 ==== Command Not Found
@@ -82,7 +82,7 @@ bash: postsvg: command not found
 **Problem:**
 [source,sh]
 ----
-$ gem install postsvg
+$ gem install eikogram-postsvg
 ERROR: While executing gem ... (Errno::EACCES)
 Permission denied
 ----
@@ -92,7 +92,7 @@ Permission denied
 1. **Use user install:**
    [source,sh]
    ----
-   gem install --user-install postsvg
+   gem install --user-install eikogram-postsvg
    ----
 
 2. **Use bundler:**
@@ -108,7 +108,7 @@ Permission denied
 3. **Fix gem directory permissions** (not recommended):
    [source,sh]
    ----
-   sudo gem install postsvg  # Use with caution
+   sudo gem install eikogram-postsvg  # Use with caution
    ----
 
 === Conversion Errors
@@ -123,14 +123,14 @@ Conversion error: Unknown operator: complexoperator
 
 **Diagnosis:**
 
-PostScript file contains operators not yet implemented in Postsvg.
+PostScript file contains operators not yet implemented in Eikogram::Postsvg.
 
 **Solutions:**
 
 1. **Disable strict mode** (for non-critical operators):
    [source,ruby]
    ----
-   converter = Postsvg::Converter.new(
+   converter = Eikogram::Postsvg::Converter.new(
      ps_content,
      strict_mode: false
    )
@@ -141,7 +141,7 @@ PostScript file contains operators not yet implemented in Postsvg.
    - See link:index.adoc#current-limitations[Current Limitations]
 
 3. **Request feature** or link:contributing.adoc[contribute implementation]:
-   - link:https://github.com/metanorma/postsvg/issues/new[Create feature request]
+   - link:https://github.com/eikogram/eikogram-postsvg/issues/new[Create feature request]
 
 ==== Malformed BoundingBox
 
@@ -165,7 +165,7 @@ BoundingBox comment is missing or malformed.
    ----
 
 2. **Accept default dimensions:**
-   - Postsvg uses 1920x1080 as fallback
+   - Eikogram::Postsvg uses 1920x1080 as fallback
    - May result in incorrect scaling
 
 3. **Calculate BoundingBox manually:**
@@ -208,8 +208,8 @@ Possible causes:
 3. **Enable verbose logging** (if available in future version):
    [source,ruby]
    ----
-   Postsvg::Logger.level = :debug
-   svg = Postsvg.convert(ps_content)
+   Eikogram::Postsvg::Logger.level = :debug
+   svg = Eikogram::Postsvg.convert(ps_content)
    ----
 
 === Validation Errors
@@ -284,7 +284,7 @@ Conversion takes very long for large files.
    require 'benchmark'
 
    time = Benchmark.measure do
-     Postsvg.convert_file('large.ps', 'output.svg')
+     Eikogram::Postsvg.convert_file('large.ps', 'output.svg')
    end
    puts "Time: #{time.real}s"
    ----
@@ -294,7 +294,7 @@ Conversion takes very long for large files.
    ----
    # Process files sequentially, not all at once
    Dir.glob('*.ps').each do |file|
-     Postsvg.convert_file(file, file.sub('.ps', '.svg'))
+     Eikogram::Postsvg.convert_file(file, file.sub('.ps', '.svg'))
      GC.start  # Force garbage collection
    end
    ----
@@ -317,13 +317,13 @@ Ruby process consumes excessive memory.
    [source,ruby]
    ----
    files.each_slice(10) do |batch|
-     batch.each { |f| Postsvg.convert_file(f) }
+     batch.each { |f| Eikogram::Postsvg.convert_file(f) }
      GC.start
    end
    ----
 
 2. **Stream processing** (not yet supported):
-   Currently Postsvg loads entire file into memory
+   Currently Eikogram::Postsvg loads entire file into memory
 
 3. **Increase Ruby memory limit:**
    [source,sh]
@@ -415,10 +415,10 @@ Text operations are not yet fully supported. See link:index.adoc#current-limitat
 [source,ruby]
 ----
 # In Ruby code
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Add debug output to identify issues
-converter = Postsvg::Converter.new(ps_content)
+converter = Eikogram::Postsvg::Converter.new(ps_content)
 puts "BoundingBox: #{converter.extract_bounding_box.inspect}"
 ----
 
@@ -442,11 +442,11 @@ showpage
 [source,ruby]
 ----
 # Test tokenization
-tokens = Postsvg::Tokenizer.tokenize(ps_content)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_content)
 puts "Tokens: #{tokens.inspect}"
 
 # Test interpretation
-interpreter = Postsvg::Interpreter.new
+interpreter = Eikogram::Postsvg::Interpreter.new
 result = interpreter.interpret(tokens, bounding_box)
 puts "SVG: #{result[:svg]}"
 ----
@@ -456,7 +456,7 @@ puts "SVG: #{result[:svg]}"
 If troubleshooting doesn't resolve your issue:
 
 1. **Search existing issues:**
-   link:https://github.com/metanorma/postsvg/issues[GitHub Issues]
+   link:https://github.com/eikogram/eikogram-postsvg/issues[GitHub Issues]
 
 2. **Create minimal reproducible example:**
    - Simplest PostScript that shows the problem
@@ -464,10 +464,10 @@ If troubleshooting doesn't resolve your issue:
    - Error messages and logs
 
 3. **Report the issue:**
-   link:https://github.com/metanorma/postsvg/issues/new[Create New Issue]
+   link:https://github.com/eikogram/eikogram-postsvg/issues/new[Create New Issue]
 
 4. **Provide context:**
-   - Postsvg version: `postsvg version`
+   - Eikogram::Postsvg version: `postsvg version`
    - Ruby version: `ruby -v`
    - Operating system
    - Complete error message
@@ -483,4 +483,4 @@ If troubleshooting doesn't resolve your issue:
 
 * link:faq.adoc[Frequently Asked Questions]
 * link:validation.adoc[Validation System]
-* link:https://github.com/metanorma/postsvg/issues[GitHub Issues]
+* link:https://github.com/eikogram/eikogram-postsvg/issues[GitHub Issues]

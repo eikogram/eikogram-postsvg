@@ -1,8 +1,8 @@
-= Postsvg Implementation Notes
+= Eikogram::Postsvg Implementation Notes
 
 == General
 
-This document describes implementation-specific details of the Postsvg library,
+This document describes implementation-specific details of the Eikogram::Postsvg library,
 including supported features, current limitations, architecture overview, and
 testing approach.
 
@@ -122,7 +122,7 @@ PostScript's floating-point representation.
 [source]
 ----
 ┌────────────────────────────────────────┐
-│           Postsvg Module               │
+│           Eikogram::Postsvg Module               │
 │                                        │
 │  convert(ps_content) → svg_string      │
 │  convert_file(input, output)           │
@@ -147,7 +147,7 @@ PostScript's floating-point representation.
 
 === Parser (Parslet-based)
 
-Location:: `lib/postsvg/parser/postscript_parser.rb`
+Location:: `lib/eikogram/postsvg/parser/postscript_parser.rb`
 Purpose:: Tokenizes and parses PostScript syntax
 
 The parser uses Parslet, a PEG (Parsing Expression Grammar) library, to build
@@ -155,7 +155,7 @@ an abstract syntax tree from PostScript source code.
 
 === Converter (Interpreter)
 
-Location:: `lib/postsvg/converter.rb`
+Location:: `lib/eikogram/postsvg/converter.rb`
 Purpose:: Interprets PostScript commands
 
 The converter maintains:
@@ -166,7 +166,7 @@ The converter maintains:
 
 === Graphics State
 
-Location:: `lib/postsvg/graphics_state.rb`
+Location:: `lib/eikogram/postsvg/graphics_state.rb`
 Purpose:: Tracks graphics parameters
 
 Maintains:
@@ -179,7 +179,7 @@ Maintains:
 
 === SVG Generator
 
-Location:: `lib/postsvg/svg_generator.rb`
+Location:: `lib/eikogram/postsvg/svg_generator.rb`
 Purpose:: Generates SVG output
 
 Converts the interpreted graphics operations into SVG XML format.
@@ -191,7 +191,7 @@ Converts the interpreted graphics operations into SVG XML format.
 [source]
 ----
 spec/
-├── postsvg_spec.rb              # Integration tests
+├── eikogram_postsvg_spec.rb              # Integration tests
 ├── fixtures/
 │   ├── ps2svg/                  # Reference files from ps2svg
 │   │   ├── colors.ps
@@ -209,12 +209,12 @@ spec/
 
 === Reference test suites
 
-Postsvg uses test fixtures from two sources:
+Eikogram::Postsvg uses test fixtures from two sources:
 
 1. **ps2svg TypeScript project** - Comprehensive PostScript test cases
 2. **vectory gem** - Real-world EPS/PS files
 
-Tests verify that Postsvg produces equivalent SVG output to these reference
+Tests verify that Eikogram::Postsvg produces equivalent SVG output to these reference
 implementations.
 
 == Usage Patterns
@@ -223,11 +223,11 @@ implementations.
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Convert PostScript string to SVG
 ps_content = File.read('input.ps')
-svg_output = Postsvg.convert(ps_content)
+svg_output = Eikogram::Postsvg.convert(ps_content)
 
 # Save result
 File.write('output.svg', svg_output)
@@ -238,10 +238,10 @@ File.write('output.svg', svg_output)
 [source,ruby]
 ----
 # Convert file directly
-Postsvg.convert_file('input.eps', 'output.svg')
+Eikogram::Postsvg.convert_file('input.eps', 'output.svg')
 
 # Or get SVG without saving
-svg = Postsvg.convert_file('input.ps')
+svg = Eikogram::Postsvg.convert_file('input.ps')
 ----
 
 === Error handling
@@ -249,10 +249,10 @@ svg = Postsvg.convert_file('input.ps')
 [source,ruby]
 ----
 begin
-  svg = Postsvg.convert(ps_content)
-rescue Postsvg::ParseError => e
+  svg = Eikogram::Postsvg.convert(ps_content)
+rescue Eikogram::Postsvg::ParseError => e
   puts "Parse error: #{e.message}"
-rescue Postsvg::ConversionError => e
+rescue Eikogram::Postsvg::ConversionError => e
   puts "Conversion error: #{e.message}"
 end
 ----
@@ -298,7 +298,7 @@ SVG output may be larger than the original PostScript for files with:
 
 == Contributing
 
-When contributing to Postsvg:
+When contributing to Eikogram::Postsvg:
 
 1. Follow Ribose Ruby coding standards
 2. Add tests for new operators
@@ -310,5 +310,5 @@ When contributing to Postsvg:
 
 * link:fundamentals.adoc[PostScript Fundamentals]
 * link:svg-mapping.adoc[SVG Mapping]
-* link:../../README.adoc[Postsvg README]
+* link:../../README.adoc[Eikogram::Postsvg README]
 * link:index.adoc[Back to PostScript Quick Reference]

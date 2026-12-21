@@ -4,7 +4,7 @@
 
 == Purpose
 
-This document explains the fundamental differences between PostScript and SVG coordinate systems and how Postsvg handles the coordinate transformation between them. Understanding coordinate systems is essential for debugging rendering issues and working with transformations.
+This document explains the fundamental differences between PostScript and SVG coordinate systems and how Eikogram::Postsvg handles the coordinate transformation between them. Understanding coordinate systems is essential for debugging rendering issues and working with transformations.
 
 == References
 
@@ -201,7 +201,7 @@ A point at PostScript coordinate `(x, y)` would appear at the **wrong vertical p
 
 == Coordinate Transformation Strategy
 
-Postsvg uses a **transformation group** approach to handle the coordinate difference.
+Eikogram::Postsvg uses a **transformation group** approach to handle the coordinate difference.
 
 === The Transformation
 
@@ -536,11 +536,11 @@ Original:           Translate(50,50):   Rotate 45°:
 ----
 ====
 
-== Matrix Operations in Postsvg
+== Matrix Operations in Eikogram::Postsvg
 
 === Matrix Class
 
-The [`Matrix`](../../lib/postsvg/matrix.rb:6) class implements affine transformations:
+The [`Matrix`](../../lib/eikogram/postsvg/matrix.rb:6) class implements affine transformations:
 
 [source,ruby]
 ----

@@ -3,7 +3,7 @@
 
 == Purpose
 
-This document describes the key architectural decisions made in Postsvg, the rationale behind them, alternatives considered, and trade-offs accepted. Understanding these decisions helps developers comprehend why the system is structured as it is and guides future development decisions.
+This document describes the key architectural decisions made in Eikogram::Postsvg, the rationale behind them, alternatives considered, and trade-offs accepted. Understanding these decisions helps developers comprehend why the system is structured as it is and guides future development decisions.
 
 == References
 
@@ -184,7 +184,7 @@ Generate SVG incrementally during interpretation:
 * SVG buffer accumulates during execution
 * Final assembly at end
 
-**Code Location:** [`lib/postsvg/interpreter.rb:219`](../../lib/postsvg/interpreter.rb:219)
+**Code Location:** [`lib/eikogram/postsvg/interpreter.rb:219`](../../lib/eikogram/postsvg/interpreter.rb:219)
 
 === Rationale
 
@@ -972,7 +972,7 @@ end
 
 == Conclusion
 
-Postsvg's architecture prioritizes:
+Eikogram::Postsvg's architecture prioritizes:
 
 1. **Correctness:** Get the right answer
 2. **Simplicity:** Easy to understand and maintain

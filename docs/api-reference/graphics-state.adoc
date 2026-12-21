@@ -4,7 +4,7 @@
 
 == Purpose
 
-The [`GraphicsState`](../../lib/postsvg/graphics_state.rb:5) class manages PostScript graphics state including path construction, color settings, transformations, and rendering parameters. It provides a legacy interface for graphics operations, though most functionality has been migrated to [`ExecutionContext`](execution-context.adoc).
+The [`GraphicsState`](../../lib/eikogram/postsvg/graphics_state.rb:5) class manages PostScript graphics state including path construction, color settings, transformations, and rendering parameters. It provides a legacy interface for graphics operations, though most functionality has been migrated to [`ExecutionContext`](execution-context.adoc).
 
 == References
 
@@ -30,7 +30,7 @@ The [`GraphicsState`](../../lib/postsvg/graphics_state.rb:5) class manages PostS
 
 == Class Overview
 
-The [`GraphicsState`](../../lib/postsvg/graphics_state.rb:5) class is defined in [`lib/postsvg/graphics_state.rb`](../../lib/postsvg/graphics_state.rb:1).
+The [`GraphicsState`](../../lib/eikogram/postsvg/graphics_state.rb:5) class is defined in [`lib/eikogram/postsvg/graphics_state.rb`](../../lib/eikogram/postsvg/graphics_state.rb:1).
 
 **Responsibilities:**
 
@@ -64,7 +64,7 @@ Create a new GraphicsState with default values.
 
 [source,ruby]
 ----
-graphics_state = Postsvg::GraphicsState.new <1>
+graphics_state = Eikogram::Postsvg::GraphicsState.new <1>
 ----
 <1> Initialize graphics state with defaults
 
@@ -81,7 +81,7 @@ New `GraphicsState` instance with:
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:10-26`](../../lib/postsvg/graphics_state.rb:10)
+[`lib/eikogram/postsvg/graphics_state.rb:10-26`](../../lib/eikogram/postsvg/graphics_state.rb:10)
 
 **Default Values:**
 
@@ -109,9 +109,9 @@ New `GraphicsState` instance with:
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 puts "Line width: #{gs.line_width}"           # 1.0
 puts "Current point: (#{gs.current_x}, #{gs.current_y})" # (0, 0)
@@ -132,14 +132,14 @@ The width of stroked lines.
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:6`](../../lib/postsvg/graphics_state.rb:6)
+[`lib/eikogram/postsvg/graphics_state.rb:6`](../../lib/eikogram/postsvg/graphics_state.rb:6)
 
 .Line width management
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 puts gs.line_width  # 1.0
 
@@ -162,14 +162,14 @@ Current point coordinates in user space.
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:6-7`](../../lib/postsvg/graphics_state.rb:6)
+[`lib/eikogram/postsvg/graphics_state.rb:6-7`](../../lib/eikogram/postsvg/graphics_state.rb:6)
 
 .Track current point
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 puts "(#{gs.current_x}, #{gs.current_y})"  # (0, 0)
 
@@ -192,7 +192,7 @@ Array of path segment objects.
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:8`](../../lib/postsvg/graphics_state.rb:8)
+[`lib/eikogram/postsvg/graphics_state.rb:8`](../../lib/eikogram/postsvg/graphics_state.rb:8)
 
 **Path Segment Structure:**
 
@@ -218,7 +218,7 @@ Each segment is a hash with a `:type` and coordinates:
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 gs.moveto(10, 20)
 gs.lineto(30, 40)
@@ -249,14 +249,14 @@ RGB color values for fill and stroke operations.
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:8`](../../lib/postsvg/graphics_state.rb:8)
+[`lib/eikogram/postsvg/graphics_state.rb:8`](../../lib/eikogram/postsvg/graphics_state.rb:8)
 
 .Access colors
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 # Default black
 puts gs.fill_color    # {:r=>0, :g=>0, :b=>0}
@@ -284,7 +284,7 @@ ICC color profile for advanced color management.
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:6-7`](../../lib/postsvg/graphics_state.rb:6)
+[`lib/eikogram/postsvg/graphics_state.rb:6-7`](../../lib/eikogram/postsvg/graphics_state.rb:6)
 
 ==== blend_mode (read/write)
 
@@ -296,7 +296,7 @@ Blend mode for compositing operations.
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:6-7`](../../lib/postsvg/graphics_state.rb:6)
+[`lib/eikogram/postsvg/graphics_state.rb:6-7`](../../lib/eikogram/postsvg/graphics_state.rb:6)
 
 ==== soft_mask (read/write)
 
@@ -308,7 +308,7 @@ Soft mask for transparency effects.
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:6-7`](../../lib/postsvg/graphics_state.rb:6)
+[`lib/eikogram/postsvg/graphics_state.rb:6-7`](../../lib/eikogram/postsvg/graphics_state.rb:6)
 
 ==== opacity_alpha (read/write)
 
@@ -320,7 +320,7 @@ Opacity alpha value.
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:6-7`](../../lib/postsvg/graphics_state.rb:6)
+[`lib/eikogram/postsvg/graphics_state.rb:6-7`](../../lib/eikogram/postsvg/graphics_state.rb:6)
 
 ==== shape_alpha (read/write)
 
@@ -332,14 +332,14 @@ Shape alpha value for blending.
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:6-7`](../../lib/postsvg/graphics_state.rb:6)
+[`lib/eikogram/postsvg/graphics_state.rb:6-7`](../../lib/eikogram/postsvg/graphics_state.rb:6)
 
 .Level 3 features
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 # Set transparency
 gs.opacity_alpha = 0.5  # 50% transparent
@@ -374,7 +374,7 @@ gs.moveto(x, y) <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:29-34`](../../lib/postsvg/graphics_state.rb:29)
+[`lib/eikogram/postsvg/graphics_state.rb:29-34`](../../lib/eikogram/postsvg/graphics_state.rb:29)
 
 **Behavior:**
 
@@ -387,7 +387,7 @@ gs.moveto(x, y) <1>
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 gs.moveto(10, 20)
 
@@ -418,7 +418,7 @@ gs.lineto(x, y) <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:36-41`](../../lib/postsvg/graphics_state.rb:36)
+[`lib/eikogram/postsvg/graphics_state.rb:36-41`](../../lib/eikogram/postsvg/graphics_state.rb:36)
 
 **Behavior:**
 
@@ -431,7 +431,7 @@ gs.lineto(x, y) <1>
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 gs.moveto(10, 20)
 gs.lineto(30, 40)
@@ -462,14 +462,14 @@ gs.rlineto(dx, dy) <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:43-46`](../../lib/postsvg/graphics_state.rb:43)
+[`lib/eikogram/postsvg/graphics_state.rb:43-46`](../../lib/eikogram/postsvg/graphics_state.rb:43)
 
 .Relative lineto
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 gs.moveto(10, 20)
 
@@ -500,7 +500,7 @@ gs.curveto(x1, y1, x2, y2, x3, y3) <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:48-62`](../../lib/postsvg/graphics_state.rb:48)
+[`lib/eikogram/postsvg/graphics_state.rb:48-62`](../../lib/eikogram/postsvg/graphics_state.rb:48)
 
 **Behavior:**
 
@@ -513,7 +513,7 @@ gs.curveto(x1, y1, x2, y2, x3, y3) <1>
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 gs.moveto(10, 10)
 gs.curveto(20, 40, 40, 40, 50, 10)
@@ -540,14 +540,14 @@ gs.closepath <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:64-66`](../../lib/postsvg/graphics_state.rb:64)
+[`lib/eikogram/postsvg/graphics_state.rb:64-66`](../../lib/eikogram/postsvg/graphics_state.rb:64)
 
 .Closepath example
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 # Draw triangle
 gs.moveto(10, 10)
@@ -575,14 +575,14 @@ gs.newpath <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:68-70`](../../lib/postsvg/graphics_state.rb:68)
+[`lib/eikogram/postsvg/graphics_state.rb:68-70`](../../lib/eikogram/postsvg/graphics_state.rb:68)
 
 .Newpath example
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 gs.moveto(10, 10)
 gs.lineto(20, 20)
@@ -618,14 +618,14 @@ gs.set_rgb_color(r, g, b) <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:73-77`](../../lib/postsvg/graphics_state.rb:73)
+[`lib/eikogram/postsvg/graphics_state.rb:73-77`](../../lib/eikogram/postsvg/graphics_state.rb:73)
 
 .Set RGB color
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 # Set to red
 gs.set_rgb_color(1, 0, 0)
@@ -659,14 +659,14 @@ gs.set_gray(gray) <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:79-81`](../../lib/postsvg/graphics_state.rb:79)
+[`lib/eikogram/postsvg/graphics_state.rb:79-81`](../../lib/eikogram/postsvg/graphics_state.rb:79)
 
 .Set grayscale
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 # Set to 50% gray
 gs.set_gray(0.5)
@@ -705,14 +705,14 @@ String in format `"#RRGGBB"`
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:153-155`](../../lib/postsvg/graphics_state.rb:153)
+[`lib/eikogram/postsvg/graphics_state.rb:153-155`](../../lib/eikogram/postsvg/graphics_state.rb:153)
 
 .RGB to hex conversion
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 hex = gs.rgb_to_hex(1, 0, 0)
 puts hex  # "#ff0000" (red)
@@ -743,7 +743,7 @@ Hex color string or `"none"` if not RGB
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:157-162`](../../lib/postsvg/graphics_state.rb:157)
+[`lib/eikogram/postsvg/graphics_state.rb:157-162`](../../lib/eikogram/postsvg/graphics_state.rb:157)
 
 === stroke_color_hex
 
@@ -763,14 +763,14 @@ Hex color string or `"none"` if not RGB
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:164-169`](../../lib/postsvg/graphics_state.rb:164)
+[`lib/eikogram/postsvg/graphics_state.rb:164-169`](../../lib/eikogram/postsvg/graphics_state.rb:164)
 
 .Color hex conversion
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 gs.set_rgb_color(1, 0.5, 0)  # Orange
 
@@ -799,7 +799,7 @@ gs.save <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:84-99`](../../lib/postsvg/graphics_state.rb:84)
+[`lib/eikogram/postsvg/graphics_state.rb:84-99`](../../lib/eikogram/postsvg/graphics_state.rb:84)
 
 **Saved State:**
 
@@ -816,7 +816,7 @@ gs.save <1>
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 # Set initial state
 gs.set_rgb_color(1, 0, 0)  # Red
@@ -854,7 +854,7 @@ gs.restore <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:101-117`](../../lib/postsvg/graphics_state.rb:101)
+[`lib/eikogram/postsvg/graphics_state.rb:101-117`](../../lib/eikogram/postsvg/graphics_state.rb:101)
 
 **Behavior:**
 
@@ -865,7 +865,7 @@ Does nothing if state stack is empty.
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 gs.set_rgb_color(1, 0, 0)  # Red
 gs.save
@@ -905,7 +905,7 @@ gs.translate(tx, ty) <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:120-124`](../../lib/postsvg/graphics_state.rb:120)
+[`lib/eikogram/postsvg/graphics_state.rb:120-124`](../../lib/eikogram/postsvg/graphics_state.rb:120)
 
 **Effect:**
 
@@ -916,7 +916,7 @@ Modifies transformation matrix to shift coordinate system.
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 # Translate 100 right, 50 up
 gs.translate(100, 50)
@@ -948,14 +948,14 @@ gs.scale(sx, sy) <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:126-132`](../../lib/postsvg/graphics_state.rb:126)
+[`lib/eikogram/postsvg/graphics_state.rb:126-132`](../../lib/eikogram/postsvg/graphics_state.rb:126)
 
 .Scaling example
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 # Scale 2x in X, 3x in Y
 gs.scale(2, 3)
@@ -989,14 +989,14 @@ gs.rotate(angle) <1>
 
 **Source:**
 
-[`lib/postsvg/graphics_state.rb:134-150`](../../lib/postsvg/graphics_state.rb:134)
+[`lib/eikogram/postsvg/graphics_state.rb:134-150`](../../lib/eikogram/postsvg/graphics_state.rb:134)
 
 .Rotation example
 [example]
 ====
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 # Rotate 45 degrees
 gs.rotate(45)
@@ -1028,7 +1028,7 @@ Use [`ExecutionContext`](execution-context.adoc) for all new code:
 [source,ruby]
 ----
 # Instead of GraphicsState
-context = Postsvg::ExecutionContext.new
+context = Eikogram::Postsvg::ExecutionContext.new
 
 # Access graphics state via context
 context.graphics_state[:fill] = "red"
@@ -1041,7 +1041,7 @@ All path operations automatically apply the transformation matrix:
 
 [source,ruby]
 ----
-gs = Postsvg::GraphicsState.new
+gs = Eikogram::Postsvg::GraphicsState.new
 
 gs.translate(10, 20)
 gs.scale(2, 2)

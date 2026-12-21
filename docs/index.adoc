@@ -1,16 +1,16 @@
-= Postsvg Documentation
+= Eikogram::Postsvg Documentation
 :page-layout: home
-:page-title: Postsvg - Pure Ruby PS/EPS ⇔ SVG Converter
+:page-title: Eikogram::Postsvg - Pure Ruby PS/EPS ⇔ SVG Converter
 :page-description: Convert PostScript, EPS, and SVG bidirectionally using pure Ruby
 :page-nav_order: 1
 
-image:https://img.shields.io/gem/v/postsvg.svg[Gem Version,link=https://rubygems.org/gems/postsvg]
-image:https://github.com/metanorma/postsvg/actions/workflows/test.yml/badge.svg[Build Status,link=https://github.com/metanorma/postsvg/actions/workflows/test.yml]
-image:https://img.shields.io/github/license/metanorma/postsvg.svg[License,link=https://opensource.org/licenses/BSD-2-Clause]
+image:https://img.shields.io/gem/v/eikogram-postsvg.svg[Gem Version,link=https://rubygems.org/gems/eikogram-postsvg]
+image:https://github.com/eikogram/eikogram-postsvg/actions/workflows/test.yml/badge.svg[Build Status,link=https://github.com/eikogram/eikogram-postsvg/actions/workflows/test.yml]
+image:https://img.shields.io/github/license/eikogram/eikogram-postsvg.svg[License,link=https://opensource.org/licenses/BSD-2-Clause]
 
 == Purpose
 
-Postsvg is a pure-Ruby transformer between PostScript/EPS and SVG. Both
+Eikogram::Postsvg is a pure-Ruby transformer between PostScript/EPS and SVG. Both
 directions are implemented:
 
 * **PS/EPS → SVG** — full PLRM Level 1 path/color/state/transform coverage
@@ -18,8 +18,8 @@ directions are implemented:
   path (full M/L/H/V/C/S/Q/T/A/Z command set), text, group, defs,
   clipPath
 
-The same `Postsvg::Model::Program` value object backs both directions,
-so round-trip (`Postsvg.to_svg(Postsvg.to_ps(svg))`) preserves geometry
+The same `Eikogram::Postsvg::Model::Program` value object backs both directions,
+so round-trip (`Eikogram::Postsvg.to_svg(Eikogram::Postsvg.to_ps(svg))`) preserves geometry
 for the supported subset.
 
 Typical use cases:
@@ -31,16 +31,16 @@ Typical use cases:
 
 == References
 
-* link:https://github.com/metanorma/postsvg[GitHub Repository]
-* link:https://rubygems.org/gems/postsvg[RubyGems Package]
-* link:https://github.com/metanorma/postsvg/issues[Issue Tracker]
+* link:https://github.com/eikogram/eikogram-postsvg[GitHub Repository]
+* link:https://rubygems.org/gems/eikogram-postsvg[RubyGems Package]
+* link:https://github.com/eikogram/eikogram-postsvg/issues[Issue Tracker]
 
 == Quick Start
 
 [source,sh]
 ----
 # Install the gem
-gem install postsvg
+gem install eikogram-postsvg
 
 # PS/EPS -> SVG
 postsvg convert input.eps output.svg
@@ -57,15 +57,15 @@ postsvg batch mixed_files/ output_files/
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Forward: PS/EPS -> SVG
-svg = Postsvg.to_svg(File.read('input.ps'))
-Postsvg.to_svg_file('input.eps', 'output.svg')
+svg = Eikogram::Postsvg.to_svg(File.read('input.ps'))
+Eikogram::Postsvg.to_svg_file('input.eps', 'output.svg')
 
 # Reverse: SVG -> PS / EPS
-ps  = Postsvg.to_ps(File.read('input.svg'))
-eps = Postsvg.to_eps(File.read('input.svg'))
+ps  = Eikogram::Postsvg.to_ps(File.read('input.svg'))
+eps = Eikogram::Postsvg.to_eps(File.read('input.svg'))
 ----
 
 == Documentation Sections
@@ -95,7 +95,7 @@ link:advanced-topics.adoc[**Advanced Topics**]::
 Custom operators, error handling, and advanced usage patterns.
 
 link:development.adoc[**Development Guide**]::
-Contributing guidelines, testing procedures, code style, and extending Postsvg.
+Contributing guidelines, testing procedures, code style, and extending Eikogram::Postsvg.
 
 link:troubleshooting.adoc[**Troubleshooting**]::
 Common issues, error messages, and solutions.
@@ -104,7 +104,7 @@ link:quick-reference.adoc[**Quick Reference**]::
 Fast access to commonly used commands, API methods, and workflows. Perfect for experienced users.
 
 link:faq.adoc[**FAQ**]::
-Frequently asked questions about Postsvg usage and capabilities.
+Frequently asked questions about Eikogram::Postsvg usage and capabilities.
 
 == Key Features
 
@@ -209,16 +209,16 @@ For files with these features, consider preprocessing with external tools or lin
 **Getting Help**::
 * Check the link:troubleshooting.adoc[Troubleshooting Guide]
 * Review link:faq.adoc[Frequently Asked Questions]
-* Search existing link:https://github.com/metanorma/postsvg/issues[GitHub Issues]
-* Create a link:https://github.com/metanorma/postsvg/issues/new[new issue] if needed
+* Search existing link:https://github.com/eikogram/eikogram-postsvg/issues[GitHub Issues]
+* Create a link:https://github.com/eikogram/eikogram-postsvg/issues/new[new issue] if needed
 
 **Contributing**::
 * Read the link:contributing.adoc[Contributing Guide]
 * Review link:development.adoc[Development Documentation]
-* Submit link:https://github.com/metanorma/postsvg/pulls[Pull Requests]
+* Submit link:https://github.com/eikogram/eikogram-postsvg/pulls[Pull Requests]
 
 **Stay Updated**::
-* Watch the link:https://github.com/metanorma/postsvg[GitHub repository]
+* Watch the link:https://github.com/eikogram/eikogram-postsvg[GitHub repository]
 * Review the link:changelog.adoc[Changelog] for version updates
 == Additional Resources
 
@@ -234,7 +234,7 @@ Roadmap showing current status and future enhancements.
 
 == License
 
-Postsvg is available as open source under the terms of the link:https://opensource.org/licenses/BSD-2-Clause[BSD 2-Clause License].
+Eikogram::Postsvg is available as open source under the terms of the link:https://opensource.org/licenses/BSD-2-Clause[BSD 2-Clause License].
 
 == Acknowledgments
 

@@ -1,19 +1,19 @@
-= Postsvg
+= Eikogram::Postsvg
 
-image:https://img.shields.io/gem/v/postsvg.svg[Gem Version,link=https://rubygems.org/gems/postsvg]
-image:https://github.com/metanorma/postsvg/actions/workflows/test.yml/badge.svg[Build Status,link=https://github.com/metanorma/postsvg/actions/workflows/test.yml]
-image:https://img.shields.io/github/license/metanorma/postsvg.svg[License]
+image:https://img.shields.io/gem/v/eikogram-postsvg.svg[Gem Version,link=https://rubygems.org/gems/eikogram-postsvg]
+image:https://github.com/eikogram/eikogram-postsvg/actions/workflows/test.yml/badge.svg[Build Status,link=https://github.com/eikogram/eikogram-postsvg/actions/workflows/test.yml]
+image:https://img.shields.io/github/license/eikogram/eikogram-postsvg.svg[License]
 
 == Purpose
 
-Postsvg is a pure-Ruby PostScript (PS) and Encapsulated PostScript (EPS)
+Eikogram::Postsvg is a pure-Ruby PostScript (PS) and Encapsulated PostScript (EPS)
 transformer. It supports both directions: *PS → SVG* and *SVG → PS* (and
 *SVG → EPS*). No external tools, no Ghostscript, no Inkscape — the
 entire pipeline runs in Ruby.
 
-Postsvg uses Nokogiri for the SVG parse side and a hand-written
+Eikogram::Postsvg uses Nokogiri for the SVG parse side and a hand-written
 comment-aware lexer / stack-machine interpreter for the PS source side.
-Output is typed: the same `Postsvg::Model::Program` is produced whether
+Output is typed: the same `Eikogram::Postsvg::Model::Program` is produced whether
 the source was parsed from PS or built from SVG, so round-trips are
 trivial.
 
@@ -36,7 +36,7 @@ This library is particularly useful for applications that need to:
   for PS/EPS, only Nokogiri for SVG
 * <<svg-optimization,SVG optimization>> — Automatic deduplication of
   clipPath elements for efficient output
-* <<round-trip,Round-trip preservation>> — `Postsvg.to_svg(Postsvg.to_ps(svg))`
+* <<round-trip,Round-trip preservation>> — `Eikogram::Postsvg.to_svg(Eikogram::Postsvg.to_ps(svg))`
   for supported SVG elements preserves geometry
 * <<composability,OCP extensible>> — new operators or SVG elements
   are plug-ins, not edits to existing dispatch
@@ -45,8 +45,8 @@ This library is particularly useful for applications that need to:
 
 [[architecture]]
 
-Postsvg is layered as a typeless surface → a typed model → an
-emitter/serializer. The same `Postsvg::Model::Program` is produced by
+Eikogram::Postsvg is layered as a typeless surface → a typed model → an
+emitter/serializer. The same `Eikogram::Postsvg::Model::Program` is produced by
 the forward-direction parser and the reverse-direction translator, so
 the same serializer can write it out in either direction.
 
@@ -57,18 +57,18 @@ the same serializer can write it out in either direction.
 PS / EPS source
        │
        ▼
-Postsvg::Source::Lexer    (state-machine, comment-aware)
+Eikogram::Postsvg::Source::Lexer    (state-machine, comment-aware)
        │  tokens
        ▼
-Postsvg::Source::AstBuilder  (tokens → Model::Program)
+Eikogram::Postsvg::Source::AstBuilder  (tokens → Model::Program)
        │
        ▼
-Postsvg::Model::Program  (typed records: Moveto, Stroke, Gsave, …)
+Eikogram::Postsvg::Model::Program  (typed records: Moveto, Stroke, Gsave, …)
        │
        ▼
-Postsvg::Renderer  ┐
-Postsvg::Visitors::PsVisitor  ├──  dispatches records, drives
-Postsvg::SvgBuilder          ┘   the SvgBuilder
+Eikogram::Postsvg::Renderer  ┐
+Eikogram::Postsvg::Visitors::PsVisitor  ├──  dispatches records, drives
+Eikogram::Postsvg::SvgBuilder          ┘   the SvgBuilder
        │
        ▼
 SVG string
@@ -81,35 +81,35 @@ SVG string
 SVG string
        │
        ▼
-Postsvg::Svg::Parser  (Nokogiri-backed)
+Eikogram::Postsvg::Svg::Parser  (Nokogiri-backed)
        │  Svg::Document with Element value objects
        ▼
-Postsvg::Translation::PsRenderer
-Postsvg::Translation::HandlerRegistry
-Postsvg::Translation::Handlers::*  (one per SVG element type)
+Eikogram::Postsvg::Translation::PsRenderer
+Eikogram::Postsvg::Translation::HandlerRegistry
+Eikogram::Postsvg::Translation::Handlers::*  (one per SVG element type)
        │
        ▼
-Postsvg::Model::Program  (same model as forward direction)
+Eikogram::Postsvg::Model::Program  (same model as forward direction)
        │
        ▼
-Postsvg::Serializer  ─▶  PS / EPS source
+Eikogram::Postsvg::Serializer  ─▶  PS / EPS source
 ----
 
 === MECE responsibility split
 
 | Namespace                          | Owns                              |
 |------------------------------------|-----------------------------------|
-| `Postsvg::Source`                  | Lexer, AstBuilder, OperandStack   |
-| `Postsvg::Model`                   | Typed records, value equality     |
-| `Postsvg::GraphicsContext`/`Stack`| Immutable graphics-state snapshots|
-| `Postsvg::Matrix`/`Color`/`FormatNumber` | Foundational value types    |
-| `Postsvg::SvgBuilder`              | Append-only SVG emission         |
-| `Postsvg::Renderer`                | PS → SVG orchestrator             |
-| `Postsvg::Visitors`                | Per-operator dispatch             |
-| `Postsvg::Svg`                     | SVG domain model                  |
-| `Postsvg::Translation`             | SVG → PS dispatch + context       |
-| `Postsvg::Serializer`              | Model → PS source                 |
-| `Postsvg::CLI`                     | Argument parsing, I/O             |
+| `Eikogram::Postsvg::Source`                  | Lexer, AstBuilder, OperandStack   |
+| `Eikogram::Postsvg::Model`                   | Typed records, value equality     |
+| `Eikogram::Postsvg::GraphicsContext`/`Stack`| Immutable graphics-state snapshots|
+| `Eikogram::Postsvg::Matrix`/`Color`/`FormatNumber` | Foundational value types    |
+| `Eikogram::Postsvg::SvgBuilder`              | Append-only SVG emission         |
+| `Eikogram::Postsvg::Renderer`                | PS → SVG orchestrator             |
+| `Eikogram::Postsvg::Visitors`                | Per-operator dispatch             |
+| `Eikogram::Postsvg::Svg`                     | SVG domain model                  |
+| `Eikogram::Postsvg::Translation`             | SVG → PS dispatch + context       |
+| `Eikogram::Postsvg::Serializer`              | Model → PS source                 |
+| `Eikogram::Postsvg::CLI`                     | Argument parsing, I/O             |
 
 == Installation
 
@@ -131,14 +131,14 @@ Or install it yourself as:
 
 [source,sh]
 ----
-gem install postsvg
+gem install eikogram-postsvg
 ----
 
 == Conversion APIs
 
 [[basic-conversion]]
 
-Postsvg provides four directional APIs covering both PS/EPS → SVG and
+Eikogram::Postsvg provides four directional APIs covering both PS/EPS → SVG and
 SVG → PS/EPS. All conversions are pure-Ruby with no external process
 invocation.
 
@@ -147,15 +147,15 @@ invocation.
 [cols="1,4", options="header"]
 |===
 | Method | Description
-| `Postsvg.to_svg(source, **opts)` | Convert PS/EPS source string to SVG.
-| `Postsvg.to_svg_file(input_path, output_path=nil, **opts)` | Read PS/EPS file, optionally write SVG.
-| `Postsvg.convert(...)` / `Postsvg.convert_file(...)` | Backwards-compatible aliases for `to_svg` / `to_svg_file`.
+| `Eikogram::Postsvg.to_svg(source, **opts)` | Convert PS/EPS source string to SVG.
+| `Eikogram::Postsvg.to_svg_file(input_path, output_path=nil, **opts)` | Read PS/EPS file, optionally write SVG.
+| `Eikogram::Postsvg.convert(...)` / `Eikogram::Postsvg.convert_file(...)` | Backwards-compatible aliases for `to_svg` / `to_svg_file`.
 |===
 
 .Converting PostScript content to SVG
 [source,ruby]
 ----
-require "postsvg"
+require "eikogram/postsvg"
 
 ps_content = <<~PS
   %!PS-Adobe-3.0 EPSF-3.0
@@ -170,7 +170,7 @@ ps_content = <<~PS
   fill
 PS
 
-svg = Postsvg.to_svg(ps_content)
+svg = Eikogram::Postsvg.to_svg(ps_content)
 File.write("output.svg", svg)
 ----
 
@@ -180,13 +180,13 @@ it to a file.
 .Converting a PostScript file to SVG
 [source,ruby]
 ----
-require "postsvg"
+require "eikogram/postsvg"
 
 # Convert and save in one step
-Postsvg.to_svg_file("input.eps", "output.svg")
+Eikogram::Postsvg.to_svg_file("input.eps", "output.svg")
 
 # Or get SVG content without saving
-svg_content = Postsvg.to_svg_file("input.ps")
+svg_content = Eikogram::Postsvg.to_svg_file("input.ps")
 puts svg_content
 ----
 
@@ -195,24 +195,24 @@ puts svg_content
 [cols="1,4", options="header"]
 |===
 | Method | Description
-| `Postsvg.to_ps(svg_string, eps: false, **opts)` | Convert SVG to PostScript source.
-| `Postsvg.to_eps(svg_string, **opts)` | Convert SVG to Encapsulated PostScript (EPSF-3.0 header).
-| `Postsvg.to_ps_file(input_path, output_path=nil, eps: false, **opts)` | Read SVG file, optionally write PS.
+| `Eikogram::Postsvg.to_ps(svg_string, eps: false, **opts)` | Convert SVG to PostScript source.
+| `Eikogram::Postsvg.to_eps(svg_string, **opts)` | Convert SVG to Encapsulated PostScript (EPSF-3.0 header).
+| `Eikogram::Postsvg.to_ps_file(input_path, output_path=nil, eps: false, **opts)` | Read SVG file, optionally write PS.
 |===
 
 .Converting SVG to PostScript
 [source,ruby]
 ----
-require "postsvg"
+require "eikogram/postsvg"
 
 svg_content = File.read("input.svg")
 
 # Produce PostScript
-ps = Postsvg.to_ps(svg_content)
+ps = Eikogram::Postsvg.to_ps(svg_content)
 File.write("output.ps", ps)
 
 # Produce Encapsulated PostScript for embedding
-eps = Postsvg.to_eps(svg_content)
+eps = Eikogram::Postsvg.to_eps(svg_content)
 File.write("output.eps", eps)
 ----
 
@@ -226,17 +226,17 @@ equivalent PS `arc` operator.
 === Conversion losses
 
 Every conversion records what it could not represent. The record is a
-`Postsvg::Ledger`: an append-only list of losses in the order the
+`Eikogram::Postsvg::Ledger`: an append-only list of losses in the order the
 conversion met them, so a construct that occurs three times produces
 three entries.
 
 [cols="1,4", options="header"]
 |===
 | Method | Description
-| `Postsvg.to_svg_with_ledger(source, **opts)` | Returns the SVG string and its ledger.
-| `Postsvg.to_ps_with_ledger(svg_string, eps: false, **opts)` | Returns the PS source and its ledger.
-| `Postsvg.to_eps_with_ledger(svg_string, **opts)` | Returns the EPS source and its ledger.
-| `Postsvg.convert_with_ledger(...)` | Backwards-compatible alias for `to_svg_with_ledger`.
+| `Eikogram::Postsvg.to_svg_with_ledger(source, **opts)` | Returns the SVG string and its ledger.
+| `Eikogram::Postsvg.to_ps_with_ledger(svg_string, eps: false, **opts)` | Returns the PS source and its ledger.
+| `Eikogram::Postsvg.to_eps_with_ledger(svg_string, **opts)` | Returns the EPS source and its ledger.
+| `Eikogram::Postsvg.convert_with_ledger(...)` | Backwards-compatible alias for `to_svg_with_ledger`.
 |===
 
 Each entry carries five fields. `direction` names the leg (`ps_to_svg` or
@@ -264,15 +264,15 @@ kinds that never occurred.
 .Reporting the losses of a conversion
 [source,ruby]
 ----
-require "postsvg"
+require "eikogram/postsvg"
 
-svg, ledger = Postsvg.to_svg_with_ledger("mystery")
+svg, ledger = Eikogram::Postsvg.to_svg_with_ledger("mystery")
 
 puts ledger.to_text   # ps_to_svg dropped mystery: unhandled operator
 puts ledger.to_json   # {"entries":[...],"summary":{"dropped":1,"approximated":0}}
 ----
 
-With `strict: true` the conversion raises `Postsvg::LossError` instead of
+With `strict: true` the conversion raises `Eikogram::Postsvg::LossError` instead of
 returning degraded output. The error carries the ledger in `ledger`, and
 its message states the counts, for example `strict mode: conversion
 recorded 2 losses (2 dropped, 0 approximated)`. A conversion that records
@@ -281,11 +281,11 @@ no loss returns its output unchanged.
 .Converting in strict mode
 [source,ruby]
 ----
-require "postsvg"
+require "eikogram/postsvg"
 
 begin
-  Postsvg.to_svg(ps_content, strict: true)
-rescue Postsvg::LossError => e
+  Eikogram::Postsvg.to_svg(ps_content, strict: true)
+rescue Eikogram::Postsvg::LossError => e
   warn e.message
   warn e.ledger.to_text
 end
@@ -313,11 +313,11 @@ The conversion is a function composition:
 
 [source,ruby]
 ----
-require "postsvg"
+require "eikogram/postsvg"
 
 original_svg = File.read("input.svg")
-ps = Postsvg.to_ps(original_svg)
-round_tripped_svg = Postsvg.to_svg(ps)
+ps = Eikogram::Postsvg.to_ps(original_svg)
+round_tripped_svg = Eikogram::Postsvg.to_svg(ps)
 
 ----
 
@@ -374,7 +374,7 @@ conversion API.
 The model contract also runs every manifest fixture with
 `Postscript::Source.parse(source, engine: :native)`, comparing normalized
 programs against both Ruby parsing and the emitted model. Run it with
-`bundle exec rspec spec/postsvg/round_trip_contract_spec.rb --tag native`.
+`bundle exec rspec spec/eikogram/postsvg/round_trip_contract_spec.rb --tag native`.
 When the installed postscript lacks the native API or its optional parsanol
 native engine is unavailable, examples skip with an explicit reason. These
 skips do not establish native parity; see
@@ -396,7 +396,7 @@ when losses or conversion errors change intentionally.
 
 === General
 
-Postsvg provides a Thor-based command-line interface covering both
+Eikogram::Postsvg provides a Thor-based command-line interface covering both
 directions (PS/EPS → SVG and SVG → PS/EPS), plus batch processing and
 version information.
 
@@ -537,7 +537,7 @@ Syntax:
 ----
 postsvg version <1>
 ----
-<1> Display the Postsvg version number
+<1> Display the Eikogram::Postsvg version number
 
 .Getting version information
 [example]
@@ -559,7 +559,7 @@ postsvg version 0.1.0
 
 === General
 
-Postsvg includes a comprehensive validation tool for checking PostScript
+Eikogram::Postsvg includes a comprehensive validation tool for checking PostScript
 and EPS files. The validator performs syntax checking, semantic
 validation, and optional full conversion testing to ensure files are
 well-formed and can be successfully converted.
@@ -713,14 +713,14 @@ postsvg check --eps-version=3.0 diagram.eps
 
 === General
 
-Postsvg automatically optimizes SVG output to produce smaller, more
+Eikogram::Postsvg automatically optimizes SVG output to produce smaller, more
 efficient files while maintaining visual fidelity to the original
 PostScript graphics.
 
 === ClipPath deduplication
 
 PostScript files often contain repeated clipping operations with
-identical paths. Postsvg automatically detects and deduplicates these
+identical paths. Eikogram::Postsvg automatically detects and deduplicates these
 clipPath definitions, significantly reducing SVG file size for documents
 with repeated clipping operations.
 
@@ -743,7 +743,7 @@ Instead of generating multiple identical clipPath definitions:
 </defs>
 ----
 
-Postsvg generates a single definition and reuses it:
+Eikogram::Postsvg generates a single definition and reuses it:
 
 [source,xml]
 ----
@@ -765,7 +765,7 @@ This optimization is automatic and requires no configuration.
 
 === General
 
-Postsvg maintains comprehensive test coverage to ensure reliability and
+Eikogram::Postsvg maintains comprehensive test coverage to ensure reliability and
 correctness of PostScript to SVG conversion.
 
 === Core test suite
@@ -795,7 +795,7 @@ Run only core tests:
 
 [source,sh]
 ----
-bundle exec rspec spec/postsvg/execution_context_spec.rb spec/postsvg/integration_spec.rb
+bundle exec rspec spec/eikogram/postsvg/execution_context_spec.rb spec/eikogram/postsvg/integration_spec.rb
 ----
 
 Run with documentation format:
@@ -811,7 +811,7 @@ bundle exec rspec --format documentation
 
 === General
 
-Postsvg provides comprehensive PostScript language support with detailed
+Eikogram::Postsvg provides comprehensive PostScript language support with detailed
 documentation covering fundamentals, operators, and conversion
 strategies.
 
@@ -850,7 +850,7 @@ following topics:
 * link:docs/postscript/svg-mapping.adoc[SVG mapping guide] - How
   PostScript operations map to SVG
 * link:docs/postscript/implementation-notes.adoc[Implementation notes] -
-  Postsvg-specific details and design decisions
+  Eikogram::Postsvg-specific details and design decisions
 * link:docs/color-policy.adoc[Color policy] - How PostScript color
   spaces map to SVG paint, and what is recorded when the mapping is lossy
 
@@ -957,7 +957,7 @@ and review the manifest and SVG diffs together.
 == Contributing
 
 Bug reports and pull requests are welcome on GitHub at
-https://github.com/metanorma/postsvg.
+https://github.com/eikogram/eikogram-postsvg.
 
 == Copyright
 
