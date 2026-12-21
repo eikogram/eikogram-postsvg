@@ -13,6 +13,9 @@ module Postsvg
     # module + include line, not a switch edit.
     class PsVisitor
       MAX_RECURSION = 256
+      MAX_OPERANDS = 65_536
+      MAX_INTEGER_BITS = 4096
+      MAX_STEPS = 1_000_000
 
       autoload :Stack, "postsvg/visitors/ps_visitor/stack"
       autoload :Arithmetic, "postsvg/visitors/ps_visitor/arithmetic"
@@ -29,16 +32,22 @@ module Postsvg
       autoload :Container, "postsvg/visitors/ps_visitor/container"
       autoload :Common, "postsvg/visitors/ps_visitor/common"
 
-      attr_reader :graphics, :stack, :path, :builder
+      attr_reader :graphics, :stack, :path, :builder, :ledger, :options
 
-      def initialize(builder:, graphics: GraphicsStack.new)
+      def initialize(builder:, graphics: GraphicsStack.new, ledger: Ledger.new, options: Options.new)
         @builder = builder
         @graphics = graphics
+        @ledger = ledger
+        @options = options
         @stack = [] # operand stack for execution semantics
         @path = PathState.new
         @saved_paths = []
         @dict_stack = [{}] # runtime dict stack (mirrors PLRM dict stack)
         @recursion_depth = 0
+        @remaining_steps = MAX_STEPS
+        @remaining_string_bytes = Renderer::MAX_OUTPUT_BYTES
+        # Budget eight bytes per array slot, including on narrower platforms.
+        @remaining_array_slots = Renderer::MAX_OUTPUT_BYTES / 8
       end
 
       # Public entry: dispatch an operator node. Called from
@@ -49,9 +58,40 @@ module Postsvg
 
       # Visit a Program body.
       def visit_program(program)
-        program.body.each do |statement|
-          statement.accept(self, nil)
+        execute_nodes(program.body)
+      rescue Postscript::ExitSignal
+        raise RenderError, "exit outside a loop"
+      end
+
+      def execute_nodes(nodes)
+        nodes.each_with_index do |node, index|
+          consume_step! if @recursion_depth.positive?
+          if node.is_a?(Model::UnknownOperator) && (count = named_repeat_count(nodes, index))
+            @stack << count
+          else
+            node.accept(self, nil)
+          end
+          check_stack!
         end
+      end
+
+      # The parser records a zero count for "name { ... } repeat".
+      # Resolve the executable name while it is still present in the node stream.
+      def named_repeat_count(nodes, index)
+        return unless nodes[index + 1].is_a?(Model::Literals::Procedure)
+        return unless nodes[index + 2].is_a?(Model::Operators::ControlFlow::Repeat)
+
+        value = lookup_dict(nodes[index].keyword)
+        numeric_value(value) if value.is_a?(Numeric) || value.is_a?(Model::Literals::Number)
+      end
+
+      def check_stack!
+        raise SizeLimitError, "operand stack limit exceeded" if @stack.size > MAX_OPERANDS
+      end
+
+      def consume_step!(cost = 1)
+        @remaining_steps -= cost
+        raise SizeLimitError, "execution limit exceeded" if @remaining_steps.negative?
       end
 
       # Literal visits push themselves onto the operand stack.
@@ -84,22 +124,27 @@ module Postsvg
       end
 
       # Default: unhandled operator becomes a comment.
-      def visit_unknown(operator, _ctx)
+      def visit_unknown(operator, ctx)
+        return visit_where(operator, ctx) if operator.keyword == "where"
+        return visit_languagelevel(operator, ctx) if operator.keyword == "languagelevel"
+        return visit_new_array if operator.keyword == "array"
+        return if handle_font_keyword(operator.keyword)
+
+        # Leave name aliases for numeric_value to resolve when consumed.
+        value = lookup_dict(operator.keyword)
+        return @stack << value if value.is_a?(Model::Literals::Name) || value.is_a?(Font::FontRef)
+
+        @ledger.record(direction: :ps_to_svg, feature: operator.keyword,
+                       kind: :dropped, detail: "unhandled operator")
         @builder.comment("unhandled operator: #{operator.keyword}")
       end
 
       # InvokeProcedure: descend into the body with the current state.
       def visit_invoke_procedure(invocation, _ctx)
-        @recursion_depth += 1
-        if @recursion_depth > MAX_RECURSION
-          raise RecursionLimitError,
-                "procedure #{invocation.name} exceeded recursion limit #{MAX_RECURSION}"
-        end
-
-        invocation.procedure.body.each { |node| node.accept(self, nil) }
-      ensure
-        @recursion_depth -= 1
+        descend_into_procedure(invocation.procedure)
       end
+
+      private :execute_nodes, :named_repeat_count, :consume_step!, :check_stack!
 
       # Helper for popping numbers off the operand stack.
       def pop_number
@@ -123,6 +168,7 @@ module Postsvg
           @commands = []
           @current_x = 0.0
           @current_y = 0.0
+          @subpath_start = nil
         end
 
         def empty?
@@ -138,12 +184,14 @@ module Postsvg
           @commands << "M #{fmt(x)} #{fmt(y)}"
           @current_x = x.to_f
           @current_y = y.to_f
+          @subpath_start = [@current_x, @current_y]
         end
 
         def move_to_rel(dx, dy)
           @commands << "m #{fmt(dx)} #{fmt(dy)}"
           @current_x += dx.to_f
           @current_y += dy.to_f
+          @subpath_start = [@current_x, @current_y]
         end
 
         def line_to(x, y)
@@ -183,8 +231,45 @@ module Postsvg
           @current_y = y
         end
 
+        # Keep constructed segments in their original frame, while expressing
+        # the pen in the new user space for subsequent relative moves and text.
+        def reframe(previous_matrix, matrix)
+          mapping = coordinate_mapping(previous_matrix, matrix)
+          @current_x, @current_y = mapping.apply_point(@current_x, @current_y).values_at(:x, :y)
+          @commands.map! do |command|
+            next command if command.is_a?(Proc)
+
+            lambda do |paint_matrix|
+              mapped_command(command, coordinate_mapping(previous_matrix, paint_matrix))
+            end
+          end
+          @matrix = matrix unless empty?
+          mapping
+        end
+
+        def coordinate_mapping(from, to)
+          # Matrix#invert divides its coefficients; use floats even for a
+          # literal integer matrix, so a scale of 2 has an inverse of 0.5.
+          to.multiply(Matrix.new(a: 1.0, d: 1.0)).invert.multiply(from)
+        end
+
+        # Straight and cubic commands contain only coordinate pairs. Arcs
+        # already carry deferred geometry and bypass this mapping in reframe.
+        def mapped_command(command, mapping)
+          return command if mapping.identity? || command == "Z"
+
+          opcode, *coordinates = command.split
+          offset_x, offset_y = opcode == opcode.downcase ? [mapping.e, mapping.f] : [0, 0]
+          points = coordinates.map(&:to_f).each_slice(2).flat_map do |x, y|
+            point = mapping.apply_point(x, y)
+            [point[:x] - offset_x, point[:y] - offset_y]
+          end
+          "#{opcode} #{points.map { |value| fmt(value) }.join(' ')}"
+        end
+
         def close
           @commands << "Z"
+          @current_x, @current_y = @subpath_start if @subpath_start
         end
 
         def reset
@@ -192,6 +277,7 @@ module Postsvg
           @commands = []
           @current_x = 0.0
           @current_y = 0.0
+          @subpath_start = nil
         end
 
         def to_path_d(paint_matrix = @matrix || Matrix.new)
@@ -201,6 +287,8 @@ module Postsvg
         end
 
         def fmt(value)
+          raise RenderError, "non-finite path coordinate" unless value.finite?
+
           FormatNumber.call(value)
         end
       end

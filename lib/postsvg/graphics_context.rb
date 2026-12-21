@@ -10,7 +10,7 @@ module Postsvg
   class GraphicsContext
     attr_reader :ctm, :fill_color, :stroke_color, :stroke_width,
                 :line_cap, :line_join, :miter_limit, :dash,
-                :font_name, :font_size, :clip_paths, :last_text_position,
+                :font_name, :font_size, :font_encoding, :clip_paths, :last_text_position,
                 :fill_rule
 
     DEFAULTS = {
@@ -24,6 +24,7 @@ module Postsvg
       dash: nil,
       font_name: "Helvetica",
       font_size: 12.0,
+      font_encoding: "StandardEncoding",
       clip_paths: [],
       last_text_position: nil,
       fill_rule: :nonzero,
@@ -41,6 +42,7 @@ module Postsvg
       @dash = merged[:dash]
       @font_name = merged[:font_name]
       @font_size = merged[:font_size]
+      @font_encoding = merged[:font_encoding]
       @clip_paths = merged[:clip_paths].freeze
       @last_text_position = merged[:last_text_position]
       @fill_rule = merged[:fill_rule]
@@ -59,6 +61,7 @@ module Postsvg
         dash: overrides.fetch(:dash, @dash),
         font_name: overrides.fetch(:font_name, @font_name),
         font_size: overrides.fetch(:font_size, @font_size),
+        font_encoding: overrides.fetch(:font_encoding, @font_encoding),
         clip_paths: overrides.fetch(:clip_paths, @clip_paths),
         last_text_position: overrides.fetch(:last_text_position,
                                             @last_text_position),

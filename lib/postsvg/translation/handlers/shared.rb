@@ -23,6 +23,10 @@ module Postsvg
           fill_on = fill_paint&.color?
           stroke_on = stroke_paint&.color?
 
+          record_paint_reference(fill_paint, context, :fill,
+                                 kind: stroke_on ? :dropped : :approximated)
+          record_paint_reference(stroke_paint, context, :stroke, kind: :dropped)
+
           if fill_on && stroke_on
             emit_fill(element, context)
             context.emitter.emit(Model::Operators::GraphicsState::Gsave.new)
@@ -66,6 +70,7 @@ module Postsvg
 
         def emit_stroke(element, context)
           paint = element.stroke_paint
+          record_paint_reference(paint, context, :stroke, kind: :approximated)
           return unless paint&.color?
 
           color = paint.value
@@ -75,6 +80,11 @@ module Postsvg
           stroke = element.stroke
           return unless stroke
 
+          if stroke.dasharray
+            context.record_loss(feature: "stroke-dasharray", kind: :dropped,
+                                detail: "dashed strokes are not emitted; the " \
+                                        "stroke is solid")
+          end
           context.emitter.emit(Model::Operators::GraphicsState::Setlinewidth.new(width: stroke.width)) if stroke.width
           if stroke.linecap
             code = { butt: 0, round: 1, square: 2 }[stroke.linecap.to_sym]
@@ -84,6 +94,15 @@ module Postsvg
             code = { miter: 0, round: 1, bevel: 2 }[stroke.linejoin.to_sym]
             context.emitter.emit(Model::Operators::GraphicsState::Setlinejoin.new(join_code: code)) if code
           end
+        end
+
+        def record_paint_reference(paint, context, channel, kind:)
+          return unless paint&.reference?
+
+          reference = paint.value ? "url(##{paint.value})" : "url()"
+          fallback = kind == :dropped ? "omitted" : "using current color"
+          context.record_loss(feature: :paint, kind: kind,
+                              detail: "#{channel} #{reference}: #{fallback}")
         end
 
         def emit_transform(element, context)

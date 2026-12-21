@@ -4,6 +4,33 @@ All notable changes to Postsvg will be documented in this file.
 
 ## [Unreleased]
 
+### Added — 2026-12-14
+
+**Conversion loss ledger, report and strict mode.**
+
+Every conversion records what it could not represent, and a strict mode
+fails the conversion instead of degrading the output.
+
+* `Postsvg::Ledger` — the append-only loss record, in execution order. An
+  entry carries `direction`, `feature`, `kind`, `location` and `detail`.
+  `kind` is `dropped` or `approximated`. The ledger serializes to a hash,
+  YAML and JSON, all with an `entries` array and a `summary` that counts
+  each kind, and `to_text` prints one line per loss.
+* `Postsvg.to_svg_with_ledger`, `to_ps_with_ledger`,
+  `to_eps_with_ledger` and the alias `convert_with_ledger` — return the
+  output and its ledger.
+* `strict: true` on the conversion methods raises `Postsvg::LossError`,
+  which carries the ledger that failed the conversion.
+* Nine loss sites joined the ten that already recorded: the default page
+  size and an operand read as 0 in the PS→SVG direction, `put`,
+  `putinterval` and every `showpage` after the first in the same
+  direction, and the default page size, `stroke-dasharray` and the corner
+  radii of `<rect>` in the SVG→PS direction, together with the attributes
+  that direction cannot represent (`clip-path`, `opacity`,
+  `fill-opacity`, `stroke-opacity`, `filter`, `mask`).
+* `--report json|text` on every conversion command prints the loss report,
+  and `--strict` writes no output and exits with status 3.
+
 ### Added — 2026-07-27
 
 **0.2.0 — PS/EPS ⇔ SVG bidirectional pipeline.**
@@ -98,6 +125,17 @@ the reverse direction (SVG → PS / EPS).
   instead of eager at file load.
 - 6/6 integration fixtures (colors.ps, example_full.ps, file.ps,
   prog.ps, img.ps, img.eps) now convert without error.
+- `Postsvg::Error` is loadable again, and `rescue Postsvg::Error`
+  catches a failed conversion in either direction. `lib/postsvg/errors.rb`
+  still redeclared the pre-0.2 PS-side classes that `lib/postsvg.rb`
+  now aliases from the `postscript` gem, so the first reference to
+  `Postsvg::Error` raised `TypeError: superclass mismatch for class
+  ParseError` — which also turned every CLI conversion error into a raw
+  backtrace instead of `Conversion error: ...`. The hierarchy now has a
+  single definition site: `Postsvg::Error` aliases `Postscript::Error`
+  (the base class of the errors the `postscript` gem raises), and the
+  SVG-side classes inherit from it. `Postsvg::SizeLimitError` is
+  exported again instead of raising `NameError`.
 
 ### Test coverage
 

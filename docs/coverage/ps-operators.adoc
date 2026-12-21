@@ -146,7 +146,7 @@ Failed conversions retain hits before the error; their counts may be partial.
 |spec/fixtures/ps2svg/colors.ps |134 |0 |0 |ok
 |spec/fixtures/ps2svg/example_full.ps |154 |21 |1 |ok
 |spec/fixtures/ps2svg/file.ps |278 |0 |2 |ok
-|spec/fixtures/ps2svg/img.ps |13 |2 |19 |ok
+|spec/fixtures/ps2svg/img.ps |2220 |67 |19 |ok
 |spec/fixtures/ps2svg/new_tests/01_paths.ps |44 |1 |3 |ok
 |spec/fixtures/ps2svg/new_tests/02_transforms.ps |51 |0 |2 |ok
 |spec/fixtures/ps2svg/new_tests/03_clipping.ps |12 |0 |1 |Postscript::RenderError
@@ -308,27 +308,62 @@ Failed conversions retain hits before the error; their counts may be partial.
 [options="header"]
 |===
 |Name |Hits
-|findfont |1
+|J |1
+|M |1
+|Q |32
+|S |30
+|array |31
+|astore |31
+|bind |32
+|c |407
+|cairo_set_page_size |1
+|closepath |52
+|cm |31
+|concat |31
+|curveto |407
+|d |1
+|def |38
+|f |1
+|fill |1
+|g |2
+|grestore |32
+|gsave |32
+|h |52
 |if |1
-|ifelse |1
+|ifelse |2
+|j |1
+|l |362
 |languagelevel |1
+|lineto |362
 |lt |1
-|moveto |1
-|pop |1
-|quit |1
-|scalefont |1
-|setfont |1
-|show |1
+|m |83
+|moveto |83
+|pop |2
+|q |32
+|rectclip |1
+|rg |1
+|setdash |1
+|setgray |2
+|setlinecap |1
+|setlinejoin |1
+|setlinewidth |1
+|setmiterlimit |1
+|setrgbcolor |1
 |showpage |1
-|where |1
+|stroke |30
+|w |1
+|where |2
 |===
 
 .unknown
 [options="header"]
 |===
 |Name |Hits
+|array |31
+|bind |32
 |languagelevel |1
-|where |1
+|rectclip |1
+|where |2
 |===
 
 .dsc

@@ -49,6 +49,13 @@ module Postsvg
         new(document, eps: eps, registry: registry).call
       end
 
+      # @api private
+      def self.call_with_ledger(document, eps: false, registry: nil)
+        ledger = Ledger.new
+        renderer = new(document, eps: eps, registry: registry || default_registry)
+        [renderer.call(ledger: ledger), ledger]
+      end
+
       attr_reader :document, :eps, :registry
 
       def initialize(document, eps:, registry:)
@@ -57,13 +64,13 @@ module Postsvg
         @registry = registry
       end
 
-      def call
+      def call(ledger: Ledger.new)
         emitter = RecordEmitter.new
         bbox = compute_viewport_bbox
         context = Context.new(emitter: emitter,
                               bounding_box: bbox,
                               clip_path_registry: document.clip_paths,
-                              options: { eps: eps })
+                              options: { eps: eps }, ledger: ledger)
         dispatch(document.root_element, context)
         build_program(emitter, context)
       end
@@ -102,6 +109,7 @@ module Postsvg
         bbox = context.bounding_box
         header_bbox =
           if bbox.empty?
+            record_default_page_size(context)
             [0, 0, 595, 842] # A4 fallback
           else
             bbox.to_a
@@ -113,6 +121,16 @@ module Postsvg
         )
         Model::Program.new(header: header,
                            body: coordinate_conversion(header_bbox) + emitter.records)
+      end
+
+      # No viewport and no painted geometry leave nothing to put in the
+      # header, so the page size is an assumption rather than a
+      # measurement.
+      def record_default_page_size(context)
+        context.record_loss(feature: "bounding box", kind: :approximated,
+                            detail: "no viewBox, width or height and no " \
+                                    "painted geometry; using the default A4 " \
+                                    "page size")
       end
     end
   end

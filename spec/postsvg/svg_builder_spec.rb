@@ -18,6 +18,13 @@ RSpec.describe Postsvg::SvgBuilder do
     expect(output).to include("</svg>")
   end
 
+  [Float::INFINITY, -Float::INFINITY, Float::NAN].each do |width|
+    it "rejects a non-finite line width of #{width}" do
+      expect { builder.path(d: "M 0 0 L 1 1", mode: :stroke, stroke_width: width) }
+        .to raise_error(Postsvg::RenderError, "non-finite line width")
+    end
+  end
+
   it "deduplicates clip paths" do
     b = builder
     b.open_svg(viewbox: "0 0 100 100", width: 100, height: 100)

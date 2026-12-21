@@ -33,6 +33,8 @@ module Postsvg
 
         # HSB to RGB. Standard algorithm.
         def hsb_to_color(h, s, v)
+          raise RenderError, "non-finite HSB component" unless [h, s, v].all?(&:finite?)
+
           h = h % 1.0
           i = (h * 6).floor
           f = (h * 6) - i

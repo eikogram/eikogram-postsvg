@@ -7,8 +7,16 @@ module Postsvg
       # these are largely no-ops; they exist so programs that end
       # with +showpage+ parse cleanly.
       module Device
+        # SVG output is one canvas, so the first +showpage+ costs nothing
+        # and every later one merges a page into it.
         def visit_showpage(_op, _ctx)
-          # No-op: SVG is single-page; the renderer finalises on close.
+          @showpage_count = (@showpage_count || 0) + 1
+          return if @showpage_count == 1
+
+          @ledger.record(direction: :ps_to_svg, feature: "showpage",
+                         kind: :dropped,
+                         detail: "SVG output is single-page; content after " \
+                                 "the first showpage joins the same canvas")
         end
 
         def visit_copypage(_op, _ctx); end

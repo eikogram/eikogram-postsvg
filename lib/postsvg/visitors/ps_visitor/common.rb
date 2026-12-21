@@ -8,6 +8,19 @@ module Postsvg
       # re-defining them. DRY: previously +normalize_key+ existed
       # in both Dictionary and Container.
       module Common
+        # The parser substitutes zero when a procedure has no static
+        # operands. Prefer the invocation's numeric stack values in that case.
+        def drawing_operands(*literal)
+          runtime = @stack.last(literal.size)
+          if runtime == literal ||
+              (@recursion_depth.positive? && literal.all?(&:zero?) &&
+               runtime.size == literal.size && runtime.all?(Numeric))
+            return @stack.pop(literal.size)
+          end
+
+          literal
+        end
+
         # Convert a key from any literal-typed value to the canonical
         # string form used in dictionary lookups.
         def normalize_key(key)
@@ -29,17 +42,34 @@ module Postsvg
         end
 
         # Resolve a value to a number, looking up names in the dict
-        # stack when possible. Falls back to 0 for unknown values.
+        # stack when possible. A value that stays unknown is
+        # approximated by 0 and recorded in the ledger.
         def numeric_value(value)
+          seen = {}
+          while value.is_a?(Model::Literals::Name)
+            name = value.value
+            raise RecursionLimitError, "cyclic numeric name: #{name}" if seen.key?(name)
+
+            seen[name] = true
+            entry = lookup_dict(name)
+            return unknown_number(value) unless entry
+
+            value = entry
+          end
+
           case value
           when Numeric then value
           when Model::Literals::Number then value.value
-          when Model::Literals::Name
-            entry = lookup_dict(value.value)
-            entry ? numeric_value(entry) : 0
-          when Model::Computed then 0
-          else 0
+          else unknown_number(value)
           end
+        end
+
+        def unknown_number(value)
+          origin = value.is_a?(Model::Computed) ? "computed by #{value.operator_keyword}" : "not statically known"
+          @ledger.record(direction: :ps_to_svg, feature: "operand",
+                         kind: :approximated,
+                         detail: "operand #{origin}; using 0")
+          0
         end
 
         def lookup_dict(name)

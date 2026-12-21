@@ -8,6 +8,7 @@ module Postsvg
       # correctly. Bodies are +Procedure+ values that +descend_into_procedure+
       # walks in the current visitor context.
       module ControlFlow
+        # Trim individual loops while retaining the shared execution budget.
         LOOP_LIMIT = 10_000
 
         def visit_if(_op, _ctx)
@@ -31,46 +32,41 @@ module Postsvg
 
         def visit_repeat(_op, _ctx)
           body = @stack.pop
-          count = pop_runtime_number.to_i.clamp(0, LOOP_LIMIT)
-          count.times { descend_into_procedure(body) }
+          count = pop_runtime_number
+          raise RenderError, "repeat: invalid count" unless count.finite?
+
+          [count.to_i, LOOP_LIMIT].min.times do
+            descend_into_procedure(body)
+          end
+        rescue Postscript::ExitSignal
+          nil
         end
 
         def visit_loop(_op, _ctx)
           body = @stack.pop
-          LOOP_LIMIT.times do
-            descend_into_procedure(body)
-          rescue Postscript::ExitSignal
-            break
-          end
+          LOOP_LIMIT.times { descend_into_procedure(body) }
+        rescue Postscript::ExitSignal
+          nil
         end
 
         def visit_for(_op, _ctx)
           body = @stack.pop
           limit = pop_runtime_number.to_f
           increment = pop_runtime_number.to_f
-          initial = pop_runtime_number.to_f
-          iterations = 0
-          if increment.positive?
-            value = initial
-            while value <= limit
-              @stack << value
-              descend_into_procedure(body)
-              value += increment
-              iterations += 1
-              break if iterations > LOOP_LIMIT
-            end
-          elsif increment.negative?
-            value = initial
-            while value >= limit
-              @stack << value
-              descend_into_procedure(body)
-              value += increment
-              iterations += 1
-              break if iterations > LOOP_LIMIT
-            end
-          else
-            raise RenderError, "for: zero increment"
+          value = pop_runtime_number.to_f
+          raise RenderError, "for: zero increment" if increment.zero?
+
+          iteration = 0
+          while increment.positive? ? value <= limit : value >= limit
+            break if iteration >= LOOP_LIMIT
+
+            @stack << value
+            descend_into_procedure(body)
+            value += increment
+            iteration += 1
           end
+        rescue Postscript::ExitSignal
+          nil
         end
 
         def visit_exit(_op, _ctx)
@@ -98,12 +94,24 @@ module Postsvg
         end
 
         def descend_into_procedure(procedure)
+          check_stack!
           return unless procedure.is_a?(Model::Literals::Procedure)
 
-          procedure.body.each { |node| node.accept(self, nil) }
+          execute_procedure(procedure)
         end
-        # truthy? and pop_runtime_number are provided by Common /
-        # Arithmetic respectively.
+
+        private
+
+        def execute_procedure(procedure)
+          # Empty procedures still consume work in nested loops.
+          @recursion_depth += 1
+          consume_step!
+          raise RecursionLimitError, "procedure recursion limit exceeded" if @recursion_depth > MAX_RECURSION
+
+          execute_nodes(procedure.body)
+        ensure
+          @recursion_depth -= 1
+        end
       end
     end
   end

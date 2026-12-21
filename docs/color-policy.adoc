@@ -1,0 +1,228 @@
+= PostScript color space to SVG paint policy
+:page-nav_order: 12
+
+== Purpose
+
+This page states how Postsvg maps PostScript color spaces to SVG paint. It
+separates what the converter does today from what the policy requires. Where
+the two differ, the gap is marked _not yet implemented_.
+
+SVG paint is always sRGB (hex or `rgb()`), a `url(#id)` reference to a paint
+server, or `none`. Every PostScript color family has to land on one of those.
+
+== Policy for lossy mappings: the ledger
+
+A mapping is lossy when the SVG result is an approximation of the PostScript
+color (for example a CMYK-to-sRGB conversion, or a Separation color replaced by
+its alternate space). A mapping is unsupported when no paint can be produced.
+
+The policy for both cases is a *ledger entry*: a record of the source operator,
+the color family, and the action taken (`converted`, `approximated` or
+`unsupported`). The conversion carries on with the stated fallback and never
+fails because of a color.
+
+NOTE: The ledger is not yet implemented in the code. No ledger type exists in
+`lib/` today. Until it does, the fallbacks below are applied silently. The
+"Ledger" column in this page is the behaviour the policy requires.
+
+== Summary
+
+[cols="2,3,3,3",options="header"]
+|===
+| PostScript family | SVG target | Today | Ledger
+
+| `DeviceGray`, `setgray`
+| sRGB hex, `#vvvvvv` with `v = round(g * 255)`
+| Implemented
+| None (exact)
+
+| `DeviceRGB`, `setrgbcolor`
+| sRGB hex, each component `round(c * 255)`
+| Implemented
+| None (exact)
+
+| `DeviceCMYK`, `setcmykcolor`
+| sRGB hex through the formula below
+| Implemented
+| `approximated`
+
+| HSB, `sethsbcolor`
+| sRGB hex through the formula below
+| Implemented
+| None (exact)
+
+| `Indexed`
+| sRGB hex of the table entry, resolved through its base space
+| Not yet implemented
+| `converted` (`approximated` if the base space is lossy)
+
+| `Separation`, `DeviceN`
+| sRGB hex through the alternate space and tint transform
+| Not yet implemented
+| `approximated`
+
+| `Pattern` (shading pattern), `shfill` type 2 and 3
+| `linearGradient` / `radialGradient` paint server, referenced by `url(#id)`
+| `shfill` only (interpreter path)
+| `converted`
+
+| Other shading types (1, 4, 5, 6, 7)
+| First-stop color of the shading, as a flat fill
+| Not yet implemented
+| `unsupported`
+
+| Tiling `Pattern`
+| Flat fill with the underlying color, or `none` for an uncolored pattern
+| Not yet implemented
+| `unsupported`
+|===
+
+== Device color spaces
+
+Components in PostScript are real numbers in the range 0 to 1. Values outside
+the range are clamped before conversion.
+
+=== DeviceGray
+
+[source]
+----
+byte = round(clamp(g) * 255)
+hex  = "#" + byte * 3     # g = 0.5 -> #808080
+----
+
+=== DeviceRGB
+
+[source]
+----
+r8 = round(clamp(r) * 255)    # likewise g8, b8
+hex = "#rrggbb"               # 1 0 0 -> #ff0000
+----
+
+No color profile is applied. The device RGB values are taken as sRGB.
+
+=== DeviceCMYK
+
+The conversion is the naive, profile-free formula:
+
+[source]
+----
+r = 255 * (1 - c) * (1 - k)
+g = 255 * (1 - m) * (1 - k)
+b = 255 * (1 - y) * (1 - k)
+----
+
+Each result is clamped to 0..255 and rounded. For example `0 0 0 1 setcmykcolor`
+gives `#000000` and `1 0 0 0 setcmykcolor` gives `#00ffff`.
+
+This is not a color-managed conversion. A printer's CMYK gamut differs from
+sRGB, so the result is an approximation and is recorded as `approximated`.
+
+=== HSB
+
+`sethsbcolor` takes hue, saturation and brightness, each 0..1. The converter
+uses the standard sector algorithm:
+
+[source]
+----
+h = h mod 1.0
+i = floor(h * 6)
+f = h * 6 - i
+p = v * (1 - s)
+q = v * (1 - f * s)
+t = v * (1 - (1 - f) * s)
+
+(r, g, b) = case i mod 6
+            when 0 then (v, t, p)
+            when 1 then (q, v, p)
+            when 2 then (p, v, t)
+            when 3 then (p, q, v)
+            when 4 then (t, p, v)
+            else        (v, p, q)
+----
+
+The `(r, g, b)` triple is then converted as DeviceRGB. The conversion is exact
+for the sRGB model, so it needs no ledger entry.
+
+== Color spaces set with `setcolorspace`
+
+The PS visitor only recognises `setgray`, `setrgbcolor`, `setcmykcolor` and
+`sethsbcolor`. `setcolorspace` and `setcolor` are not interpreted yet (the
+interpreter treats `setcolorspace` as a no-op). The rules below are the
+required policy for when they are.
+
+=== Indexed
+
+An `Indexed` space is `[/Indexed base hival lookup]`. The index operand of
+`setcolor` selects an entry in `lookup` (a string or procedure). The entry has
+as many components as `base` has. The converter:
+
+. reads the entry for the index, clamped to `0..hival`,
+. converts the components through `base` using the rules on this page,
+. emits the resulting sRGB hex.
+
+The ledger action is `converted`. If `base` is CMYK or another lossy space, the
+action is `approximated`.
+
+=== Separation and DeviceN
+
+A `Separation` or `DeviceN` color is a tint (or tints) in a named colorant
+space, with an alternate space and a tint transform procedure. SVG has no
+colorants, so the converter:
+
+. runs the tint transform to get components in the alternate space,
+. converts them through the alternate space,
+. emits the resulting sRGB hex.
+
+The ledger action is always `approximated`, and the entry names the colorants.
+The special colorants `/None` (paints nothing, so `fill="none"`) and `/All`
+(treated as gray, `1 - tint`) are named exceptions.
+
+If the tint transform cannot be evaluated, the entry is `unsupported` and the
+paint falls back to black.
+
+== Patterns and shadings
+
+=== Shading types 2 and 3
+
+An axial shading (type 2) maps to `<linearGradient>` and a radial shading
+(type 3) maps to `<radialGradient>`. Both are written in `<defs>` with a
+generated id. The painted shape then uses `fill="url(#id)"`.
+
+The color stops come from the shading function. Postsvg reads the type 2
+(exponential interpolation) function's `C0` and `C1` as the offset 0 and offset 1
+stops. Each stop color is converted through the shading's color space with the
+rules above. The ledger action is `converted`.
+
+IDs are deterministic: they come from `SvgBuilder`, start at 1 on each new
+builder, and never use time, random numbers or object ids.
+
+=== Other shading types
+
+Function-based (1), free-form and lattice Gouraud meshes (4, 5) and Coons and
+tensor-product patch meshes (6, 7) have no SVG equivalent. The policy is a
+flat fill using the first stop color of the shading, with a ledger entry of
+`unsupported` that names the shading type.
+
+=== Tiling patterns
+
+A tiling pattern (`PatternType 1`) is out of scope. A colored pattern falls back
+to a flat fill and an uncolored pattern uses its underlying color. Both are
+`unsupported` in the ledger.
+
+== Reverse direction (SVG to PS)
+
+The reverse direction writes only device colors. Fill and stroke hex or
+`rgb()` values become `setrgbcolor`, and an equal-channel color may become
+`setgray`.
+
+Gradient `url(#id)` paint is *flattened* to a plain fill (currently black).
+This is a documented `non_goal` in the round-trip manifest, not a bug. The
+model leg passes, the SVG leg is marked `non_goal`, and the marker is strict
+pending: an unexpected pass fails the suite. See the
+link:../README.adoc[Round-trip section] of the README for details.
+
+== References
+
+* link:../README.adoc[README]
+* link:postscript/svg-mapping.adoc[PostScript to SVG mapping guide]
+* link:postscript/operators/graphics-state.adoc[Graphics state operators]

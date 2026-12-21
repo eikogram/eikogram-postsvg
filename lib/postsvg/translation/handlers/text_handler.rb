@@ -23,7 +23,9 @@ module Postsvg
         def self.call(element, context)
           context.emitter.emit(Model::Operators::GraphicsState::Gsave.new)
           emit_transform(element, context)
+          record_paint_reference(element.fill, context, :fill, kind: :approximated)
           emit_fill(element, context) if element.fill&.color?
+          record_text_losses(element, context)
 
           font_name = font_name_value(element)
           context.emitter.emit(Model::Operators::Font::Findfont.new(name: font_name))
@@ -45,11 +47,26 @@ module Postsvg
           context.emitter.emit(Model::Operators::Font::Show.new(text: element.content.to_s))
 
           context.emitter.emit(Model::Operators::GraphicsState::Grestore.new)
+          context.record_loss(feature: :text, kind: :approximated,
+                              detail: "text bounds estimated without font metrics")
           expand_bbox(context,
                       element.x, element.y,
                       element.x + (element.content.to_s.length * element.font_size / 2.0),
                       element.y + element.font_size)
         end
+
+        def self.record_text_losses(element, context)
+          if element.stroke_paint&.color? || element.stroke_paint&.reference?
+            context.record_loss(feature: :text, kind: :dropped,
+                                detail: "text stroke omitted")
+          end
+
+          if element.font_family.to_s.include?(",")
+            context.record_loss(feature: :text, kind: :approximated,
+                                detail: "using only the first font family")
+          end
+        end
+        private_class_method :record_text_losses
 
         # Strip quotes; SVG allows comma-separated fallback list,
         # take the first family.

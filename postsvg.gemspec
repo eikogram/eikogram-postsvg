@@ -17,7 +17,7 @@ Gem::Specification.new do |spec|
   HEREDOC
 
   spec.homepage = "https://github.com/claricle/postsvg"
-  spec.license = "BSD-2-Clause"
+  spec.license = "BSD-3-Clause"
   spec.required_ruby_version = ">= 3.0.0"
 
   spec.metadata["homepage_uri"] = spec.homepage
@@ -35,6 +35,7 @@ Gem::Specification.new do |spec|
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
 
+  spec.add_dependency "fontisan", "~> 0.4.48"
   spec.add_dependency "leptris", ">= 1.9.399.0"
   spec.add_dependency "parslet"
   spec.add_dependency "postscript", "~> 0.2"
