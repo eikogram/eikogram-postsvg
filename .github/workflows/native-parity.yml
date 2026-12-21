@@ -22,4 +22,4 @@ jobs:
           ruby-version: "3.4"
           bundler-cache: true
       - name: Run native round-trip parity
-        run: bundle exec rspec spec/postsvg/round_trip_contract_spec.rb --tag native
+        run: bundle exec rspec spec/eikogram/postsvg/round_trip_contract_spec.rb --tag native

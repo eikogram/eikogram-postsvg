@@ -4,13 +4,13 @@
 
 == Purpose
 
-The [`Converter`](../../lib/postsvg/converter.rb:8) class provides the main interface for converting PostScript content to SVG with configurable options. It orchestrates the entire conversion pipeline from tokenization through SVG generation.
+The [`Converter`](../../lib/eikogram/postsvg/converter.rb:8) class provides the main interface for converting PostScript content to SVG with configurable options. It orchestrates the entire conversion pipeline from tokenization through SVG generation.
 
 == References
 
 * link:../index.adoc[Documentation Home]
 * link:../api-reference.adoc[API Reference Overview]
-* link:postsvg-module.adoc[Postsvg Module]
+* link:postsvg-module.adoc[Eikogram::Postsvg Module]
 * link:interpreter.adoc[Interpreter Class]
 * link:../getting-started/basic-usage.adoc[Basic Usage Guide]
 
@@ -28,18 +28,18 @@ The [`Converter`](../../lib/postsvg/converter.rb:8) class provides the main inte
 
 == Class Overview
 
-The [`Converter`](../../lib/postsvg/converter.rb:8) class is defined in [`lib/postsvg/converter.rb`](../../lib/postsvg/converter.rb:1).
+The [`Converter`](../../lib/eikogram/postsvg/converter.rb:8) class is defined in [`lib/eikogram/postsvg/converter.rb`](../../lib/eikogram/postsvg/converter.rb:1).
 
 **Responsibilities:**
 * Extract BoundingBox from PostScript content
-* Tokenize PostScript using [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8)
-* Create and configure [`Interpreter`](../../lib/postsvg/interpreter.rb:9)
+* Tokenize PostScript using [`Tokenizer`](../../lib/eikogram/postsvg/tokenizer.rb:8)
+* Create and configure [`Interpreter`](../../lib/eikogram/postsvg/interpreter.rb:9)
 * Coordinate conversion pipeline
 * Return generated SVG
 
 **Dependencies:**
-* [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8) - For tokenization
-* [`Interpreter`](../../lib/postsvg/interpreter.rb:9) - For execution
+* [`Tokenizer`](../../lib/eikogram/postsvg/tokenizer.rb:8) - For tokenization
+* [`Interpreter`](../../lib/eikogram/postsvg/interpreter.rb:9) - For execution
 
 ## Class Methods
 
@@ -51,7 +51,7 @@ Create a new Converter instance.
 
 [source,ruby]
 ----
-converter = Postsvg::Converter.new(ps_content, strict_mode: false) <1>
+converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: false) <1>
 ----
 <1> Initialize converter with PostScript content and options
 
@@ -67,17 +67,17 @@ converter = Postsvg::Converter.new(ps_content, strict_mode: false) <1>
 New `Converter` instance
 
 **Source:**
-[`lib/postsvg/converter.rb:12-15`](../../lib/postsvg/converter.rb:12)
+[`lib/eikogram/postsvg/converter.rb:12-15`](../../lib/eikogram/postsvg/converter.rb:12)
 
 .Create converter with default options
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_content = File.read('diagram.ps')
-converter = Postsvg::Converter.new(ps_content)
+converter = Eikogram::Postsvg::Converter.new(ps_content)
 
 # Converter is ready to convert
 svg = converter.convert
@@ -89,12 +89,12 @@ svg = converter.convert
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_content = File.read('diagram.ps')
 
 # Enable strict mode - fail on unknown operators
-converter = Postsvg::Converter.new(
+converter = Eikogram::Postsvg::Converter.new(
   ps_content,
   strict_mode: true
 )
@@ -102,7 +102,7 @@ converter = Postsvg::Converter.new(
 begin
   svg = converter.convert
   puts "Conversion successful"
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   puts "Error: #{e.message}"
   # Handle unknown operators or other errors
 end
@@ -133,19 +133,19 @@ svg_output = converter.convert <1>
 String containing complete SVG document
 
 **Raises:**
-* [`Postsvg::ParseError`](../../lib/postsvg/errors.rb:1) - If PostScript syntax is invalid
-* [`Postsvg::ConversionError`](../../lib/postsvg/errors.rb:1) - If conversion fails
-* [`Postsvg::Error`](../../lib/postsvg/errors.rb:1) - For other Postsvg-specific errors
+* [`Eikogram::Postsvg::ParseError`](../../lib/eikogram/postsvg/errors.rb:1) - If PostScript syntax is invalid
+* [`Eikogram::Postsvg::ConversionError`](../../lib/eikogram/postsvg/errors.rb:1) - If conversion fails
+* [`Eikogram::Postsvg::Error`](../../lib/eikogram/postsvg/errors.rb:1) - For other Eikogram::Postsvg-specific errors
 
 **Source:**
-[`lib/postsvg/converter.rb:17-29`](../../lib/postsvg/converter.rb:17)
+[`lib/eikogram/postsvg/converter.rb:17-29`](../../lib/eikogram/postsvg/converter.rb:17)
 
 .Basic conversion
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_content = <<~PS
   %!PS-Adobe-3.0 EPSF-3.0
@@ -156,7 +156,7 @@ ps_content = <<~PS
   stroke
 PS
 
-converter = Postsvg::Converter.new(ps_content)
+converter = Eikogram::Postsvg::Converter.new(ps_content)
 svg = converter.convert
 
 File.write('output.svg', svg)
@@ -169,11 +169,11 @@ puts "Conversion complete: #{svg.bytesize} bytes"
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def safe_convert(ps_file, svg_file, strict: false)
   ps_content = File.read(ps_file)
-  converter = Postsvg::Converter.new(ps_content, strict_mode: strict)
+  converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: strict)
 
   svg = converter.convert
   File.write(svg_file, svg)
@@ -183,13 +183,13 @@ def safe_convert(ps_file, svg_file, strict: false)
     output: svg_file,
     size: svg.bytesize
   }
-rescue Postsvg::ParseError => e
+rescue Eikogram::Postsvg::ParseError => e
   {
     success: false,
     error: "Parse error: #{e.message}",
     type: :parse_error
   }
-rescue Postsvg::ConversionError => e
+rescue Eikogram::Postsvg::ConversionError => e
   {
     success: false,
     error: "Conversion error: #{e.message}",
@@ -216,8 +216,8 @@ end
 
 The `convert` method:
 1. Extracts BoundingBox using `extract_bounding_box` (private method)
-2. Tokenizes PostScript using [`Tokenizer.tokenize`](../../lib/postsvg/tokenizer.rb:9)
-3. Creates [`Interpreter`](../../lib/postsvg/interpreter.rb:9) with strict_mode setting
+2. Tokenizes PostScript using [`Tokenizer.tokenize`](../../lib/eikogram/postsvg/tokenizer.rb:9)
+3. Creates [`Interpreter`](../../lib/eikogram/postsvg/interpreter.rb:9) with strict_mode setting
 4. Calls `interpreter.interpret(tokens, bounding_box)`
 5. Returns SVG from result hash: `result[:svg]`
 
@@ -239,14 +239,14 @@ content = converter.ps_content <1>
 String containing the PostScript content passed to `new`
 
 **Source:**
-[`lib/postsvg/converter.rb:9`](../../lib/postsvg/converter.rb:9)
+[`lib/eikogram/postsvg/converter.rb:9`](../../lib/eikogram/postsvg/converter.rb:9)
 
 .Access PostScript content
 [example]
 ====
 [source,ruby]
 ----
-converter = Postsvg::Converter.new(ps_content)
+converter = Eikogram::Postsvg::Converter.new(ps_content)
 
 # Get content for inspection
 content = converter.ps_content
@@ -273,14 +273,14 @@ converter.strict_mode = true <2>
 Boolean (`true` if strict mode enabled, `false` otherwise)
 
 **Source:**
-[`lib/postsvg/converter.rb:10`](../../lib/postsvg/converter.rb:10)
+[`lib/eikogram/postsvg/converter.rb:10`](../../lib/eikogram/postsvg/converter.rb:10)
 
 .Toggle strict mode
 [example]
 ====
 [source,ruby]
 ----
-converter = Postsvg::Converter.new(ps_content)
+converter = Eikogram::Postsvg::Converter.new(ps_content)
 
 # Check initial setting
 puts "Strict mode: #{converter.strict_mode}"  # false
@@ -299,7 +299,7 @@ converter.strict_mode = true
 begin
   # This will fail on any unknown operators
   svg = converter.convert
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   puts "Strict mode revealed: #{e.message}"
 end
 ----
@@ -311,13 +311,13 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Read file
 ps_content = File.read('input.ps')
 
 # Create converter
-converter = Postsvg::Converter.new(ps_content)
+converter = Eikogram::Postsvg::Converter.new(ps_content)
 
 # Convert
 svg = converter.convert
@@ -330,17 +330,17 @@ File.write('output.svg', svg)
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def validate_postscript_support(ps_file)
   ps_content = File.read(ps_file)
 
   # Use strict mode to check for unsupported operators
-  converter = Postsvg::Converter.new(ps_content, strict_mode: true)
+  converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: true)
   converter.convert
 
   { supported: true, message: "All operators supported" }
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   { supported: false, message: e.message }
 end
 
@@ -352,23 +352,23 @@ puts result[:supported] ? "✓ Fully supported" : "✗ #{result[:message]}"
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def convert_with_fallback(ps_file, svg_file)
   ps_content = File.read(ps_file)
 
   # Try strict mode first
   begin
-    converter = Postsvg::Converter.new(ps_content, strict_mode: true)
+    converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: true)
     svg = converter.convert
     File.write(svg_file, svg)
     return { status: :full_support, warnings: [] }
-  rescue Postsvg::Error => e
+  rescue Eikogram::Postsvg::Error => e
     warnings = [e.message]
 
     # Fall back to lenient mode
     begin
-      converter = Postsvg::Converter.new(ps_content, strict_mode: false)
+      converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: false)
       svg = converter.convert
       File.write(svg_file, svg)
       return { status: :partial_support, warnings: warnings }
@@ -387,7 +387,7 @@ puts "Warnings: #{result[:warnings]}" if result[:warnings]
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class BatchConverter
   def initialize(files, strict: false)
@@ -413,7 +413,7 @@ class BatchConverter
 
   def convert_single(file)
     ps_content = File.read(file)
-    converter = Postsvg::Converter.new(ps_content, strict_mode: @strict)
+    converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: @strict)
     svg = converter.convert
 
     output_file = file.sub(/\.(ps|eps)$/i, '.svg')
@@ -439,14 +439,14 @@ BatchConverter.new(files, strict: false).convert_all
 
 == Comparison with Module Methods
 
-**Use [`Converter`](../../lib/postsvg/converter.rb:8) class when:**
+**Use [`Converter`](../../lib/eikogram/postsvg/converter.rb:8) class when:**
 - ✅ You need strict mode validation
 - ✅ You want reusable converter instances
 - ✅ You need access to intermediate state
 - ✅ Building a service or library
 - ✅ Require error handling control
 
-**Use [`Postsvg.convert`](../../lib/postsvg.rb:13) when:**
+**Use [`Eikogram::Postsvg.convert`](../../lib/eikogram/postsvg.rb:13) when:**
 - ✅ Quick one-off conversions
 - ✅ Simplest possible API
 - ✅ Default settings sufficient
@@ -459,10 +459,10 @@ BatchConverter.new(files, strict: false).convert_all
 [source,ruby]
 ----
 # Module method (simpler)
-svg = Postsvg.convert(ps_content)
+svg = Eikogram::Postsvg.convert(ps_content)
 
 # Converter class (more control)
-converter = Postsvg::Converter.new(ps_content, strict_mode: true)
+converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: true)
 svg = converter.convert
 ----
 
@@ -479,7 +479,7 @@ The `Converter` class is **not thread-safe**. Each thread should have its own in
 [source,ruby]
 ----
 # Bad: Sharing converter across threads
-converter = Postsvg::Converter.new(ps_content)
+converter = Eikogram::Postsvg::Converter.new(ps_content)
 threads = 5.times.map do
   Thread.new { converter.convert }  # NOT THREAD-SAFE!
 end
@@ -489,7 +489,7 @@ ps_files = Dir.glob('*.ps')
 threads = ps_files.map do |file|
   Thread.new do
     content = File.read(file)
-    converter = Postsvg::Converter.new(content)
+    converter = Eikogram::Postsvg::Converter.new(content)
     converter.convert
   end
 end
@@ -522,14 +522,14 @@ results = threads.map(&:value)
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'benchmark'
 
 ps_content = File.read('large_file.ps')
 puts "File size: #{ps_content.bytesize / 1024} KB"
 
 time = Benchmark.measure do
-  converter = Postsvg::Converter.new(ps_content)
+  converter = Eikogram::Postsvg::Converter.new(ps_content)
   @svg = converter.convert
 end
 
@@ -548,10 +548,10 @@ The `Converter` class can raise several types of errors:
 [source]
 ----
 StandardError
-  └─ Postsvg::Error
-      ├─ Postsvg::ParseError
-      ├─ Postsvg::ConversionError
-      └─ Postsvg::ValidationError
+  └─ Eikogram::Postsvg::Error
+      ├─ Eikogram::Postsvg::ParseError
+      ├─ Eikogram::Postsvg::ConversionError
+      └─ Eikogram::Postsvg::ValidationError
 ----
 
 .Handle specific error types
@@ -559,11 +559,11 @@ StandardError
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def convert_with_detailed_error_handling(ps_file)
   ps_content = File.read(ps_file)
-  converter = Postsvg::Converter.new(ps_content, strict_mode: true)
+  converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: true)
 
   svg = converter.convert
 
@@ -572,25 +572,25 @@ def convert_with_detailed_error_handling(ps_file)
     svg: svg,
     file_size: svg.bytesize
   }
-rescue Postsvg::ParseError => e
+rescue Eikogram::Postsvg::ParseError => e
   {
     status: :parse_error,
     message: e.message,
     recommendation: "Check PostScript syntax"
   }
-rescue Postsvg::ConversionError => e
+rescue Eikogram::Postsvg::ConversionError => e
   {
     status: :conversion_error,
     message: e.message,
     recommendation: "Try lenient mode or check operators"
   }
-rescue Postsvg::ValidationError => e
+rescue Eikogram::Postsvg::ValidationError => e
   {
     status: :validation_error,
     message: e.message,
     recommendation: "Validate file with 'postsvg check'"
   }
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   {
     status: :error,
     message: e.message,
@@ -617,7 +617,7 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class RobustConverter
   def initialize(ps_content)
@@ -639,7 +639,7 @@ class RobustConverter
   private
 
   def attempt_strict
-    converter = Postsvg::Converter.new(@ps_content, strict_mode: true)
+    converter = Eikogram::Postsvg::Converter.new(@ps_content, strict_mode: true)
     svg = converter.convert
     @attempts << { mode: :strict, success: true }
     svg
@@ -649,7 +649,7 @@ class RobustConverter
   end
 
   def attempt_lenient
-    converter = Postsvg::Converter.new(@ps_content, strict_mode: false)
+    converter = Eikogram::Postsvg::Converter.new(@ps_content, strict_mode: false)
     svg = converter.convert
     @attempts << { mode: :lenient, success: true }
     svg
@@ -661,7 +661,7 @@ class RobustConverter
   def attempt_with_cleanup
     # Try cleaning common issues
     cleaned = @ps_content.gsub(/%%\w+:.*$/, '')  # Remove some comments
-    converter = Postsvg::Converter.new(cleaned, strict_mode: false)
+    converter = Eikogram::Postsvg::Converter.new(cleaned, strict_mode: false)
     svg = converter.convert
     @attempts << { mode: :cleaned, success: true }
     svg
@@ -675,7 +675,7 @@ class RobustConverter
     @attempts.each_with_index do |attempt, i|
       puts "  #{i + 1}. #{attempt[:mode]}: #{attempt[:error]}"
     end
-    raise Postsvg::ConversionError, "All conversion strategies failed"
+    raise Eikogram::Postsvg::ConversionError, "All conversion strategies failed"
   end
 end
 
@@ -693,7 +693,7 @@ svg = robust.convert
 
 == Bibliography
 
-* link:postsvg-module.adoc[Postsvg Module Documentation]
+* link:postsvg-module.adoc[Eikogram::Postsvg Module Documentation]
 * link:interpreter.adoc[Interpreter Class Documentation]
 * link:../architecture.adoc[Architecture Overview]
 * link:../getting-started/basic-usage.adoc[Basic Usage Guide]

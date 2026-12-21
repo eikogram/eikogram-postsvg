@@ -4,7 +4,7 @@
 
 == Purpose
 
-The [`Interpreter`](../../lib/postsvg/interpreter.rb:9) class is the core execution engine that processes PostScript tokens and generates SVG output. It implements a stack-based interpreter using the Command Pattern to execute PostScript operators.
+The [`Interpreter`](../../lib/eikogram/postsvg/interpreter.rb:9) class is the core execution engine that processes PostScript tokens and generates SVG output. It implements a stack-based interpreter using the Command Pattern to execute PostScript operators.
 
 == References
 
@@ -28,7 +28,7 @@ The [`Interpreter`](../../lib/postsvg/interpreter.rb:9) class is the core execut
 
 == Class Overview
 
-The [`Interpreter`](../../lib/postsvg/interpreter.rb:9) class is defined in [`lib/postsvg/interpreter.rb`](../../lib/postsvg/interpreter.rb:1).
+The [`Interpreter`](../../lib/eikogram/postsvg/interpreter.rb:9) class is defined in [`lib/eikogram/postsvg/interpreter.rb`](../../lib/eikogram/postsvg/interpreter.rb:1).
 
 **Responsibilities:**
 
@@ -41,9 +41,9 @@ The [`Interpreter`](../../lib/postsvg/interpreter.rb:9) class is defined in [`li
 
 **Dependencies:**
 
-* [`ExecutionContext`](../../lib/postsvg/execution_context.rb:9) - Runtime state management
-* [`Commands::Registry`](../../lib/postsvg/commands/registry.rb:1) - Operator command registry
-* [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8) - Token generation (used by Converter)
+* [`ExecutionContext`](../../lib/eikogram/postsvg/execution_context.rb:9) - Runtime state management
+* [`Commands::Registry`](../../lib/eikogram/postsvg/commands/registry.rb:1) - Operator command registry
+* [`Tokenizer`](../../lib/eikogram/postsvg/tokenizer.rb:8) - Token generation (used by Converter)
 
 **Key Design Patterns:**
 
@@ -61,7 +61,7 @@ Create a new Interpreter instance.
 
 [source,ruby]
 ----
-interpreter = Postsvg::Interpreter.new(strict_mode: false) <1>
+interpreter = Eikogram::Postsvg::Interpreter.new(strict_mode: false) <1>
 ----
 <1> Initialize interpreter with optional strict mode
 
@@ -77,14 +77,14 @@ New `Interpreter` instance ready to interpret tokens
 
 **Source:**
 
-[`lib/postsvg/interpreter.rb:12-18`](../../lib/postsvg/interpreter.rb:12)
+[`lib/eikogram/postsvg/interpreter.rb:12-18`](../../lib/eikogram/postsvg/interpreter.rb:12)
 
 **Implementation Details:**
 
 The constructor initializes:
 
 * [`ExecutionContext`](execution-context.adoc) - Runtime state container
-* [`Commands::Registry`](../../lib/postsvg/commands/registry.rb:1) - Default operator registry
+* [`Commands::Registry`](../../lib/eikogram/postsvg/commands/registry.rb:1) - Default operator registry
 * BoundingBox reference - Initially `nil`, set during interpretation
 * Strict mode flag - Controls error handling behavior
 
@@ -93,10 +93,10 @@ The constructor initializes:
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Create lenient interpreter (default)
-interpreter = Postsvg::Interpreter.new
+interpreter = Eikogram::Postsvg::Interpreter.new
 
 # The interpreter will:
 # - Ignore unknown operators (add comments)
@@ -110,10 +110,10 @@ interpreter = Postsvg::Interpreter.new
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Create strict interpreter
-interpreter = Postsvg::Interpreter.new(strict_mode: true)
+interpreter = Eikogram::Postsvg::Interpreter.new(strict_mode: true)
 
 # The interpreter will:
 # - Raise errors on unknown operators
@@ -123,9 +123,9 @@ interpreter = Postsvg::Interpreter.new(strict_mode: true)
 begin
   result = interpreter.interpret(tokens, bbox)
   puts "Strict interpretation successful"
-rescue Postsvg::UnsupportedOperatorError => e
+rescue Eikogram::Postsvg::UnsupportedOperatorError => e
   puts "Unsupported: #{e.message}"
-rescue Postsvg::ConversionError => e
+rescue Eikogram::Postsvg::ConversionError => e
   puts "Error: #{e.message}"
 end
 ----
@@ -147,7 +147,7 @@ result = interpreter.interpret(tokens, bounding_box = nil) <1>
 
 **Where:**
 
-`tokens`:: Array of token objects from [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8)
+`tokens`:: Array of token objects from [`Tokenizer`](../../lib/eikogram/postsvg/tokenizer.rb:8)
 * Each token has `type` and `value` attributes
 * Types: `"number"`, `"string"`, `"operator"`, `"brace"`, `"bracket"`, `"dict"`, etc.
 
@@ -171,20 +171,20 @@ Hash containing:
 
 **Raises:**
 
-* [`Postsvg::UnsupportedOperatorError`](../../lib/postsvg/errors.rb:1) - Unknown operator in strict mode
-* [`Postsvg::ConversionError`](../../lib/postsvg/errors.rb:1) - Execution error in strict mode
-* [`Postsvg::Error`](../../lib/postsvg/errors.rb:1) - Other Postsvg-specific errors
+* [`Eikogram::Postsvg::UnsupportedOperatorError`](../../lib/eikogram/postsvg/errors.rb:1) - Unknown operator in strict mode
+* [`Eikogram::Postsvg::ConversionError`](../../lib/eikogram/postsvg/errors.rb:1) - Execution error in strict mode
+* [`Eikogram::Postsvg::Error`](../../lib/eikogram/postsvg/errors.rb:1) - Other Eikogram::Postsvg-specific errors
 
 **Source:**
 
-[`lib/postsvg/interpreter.rb:20-73`](../../lib/postsvg/interpreter.rb:20)
+[`lib/eikogram/postsvg/interpreter.rb:20-73`](../../lib/eikogram/postsvg/interpreter.rb:20)
 
 .Basic interpretation
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Tokenize PostScript
 ps_content = <<~PS
@@ -196,11 +196,11 @@ ps_content = <<~PS
   stroke
 PS
 
-tokens = Postsvg::Tokenizer.tokenize(ps_content)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_content)
 bbox = { llx: 0, lly: 0, urx: 100, ury: 100, width: 100, height: 100 }
 
 # Interpret
-interpreter = Postsvg::Interpreter.new
+interpreter = Eikogram::Postsvg::Interpreter.new
 result = interpreter.interpret(tokens, bbox)
 
 # Access results
@@ -215,10 +215,10 @@ puts result[:text].length      # Number of text elements
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def safe_interpret(tokens, bbox, strict: false)
-  interpreter = Postsvg::Interpreter.new(strict_mode: strict)
+  interpreter = Eikogram::Postsvg::Interpreter.new(strict_mode: strict)
   result = interpreter.interpret(tokens, bbox)
 
   {
@@ -228,13 +228,13 @@ def safe_interpret(tokens, bbox, strict: false)
     paths: result[:paths].length,
     text: result[:text].length
   }
-rescue Postsvg::UnsupportedOperatorError => e
+rescue Eikogram::Postsvg::UnsupportedOperatorError => e
   {
     success: false,
     error: "Unsupported operator: #{e.message}",
     type: :unsupported_operator
   }
-rescue Postsvg::ConversionError => e
+rescue Eikogram::Postsvg::ConversionError => e
   {
     success: false,
     error: "Conversion error: #{e.message}",
@@ -308,14 +308,14 @@ Boolean (`true` if strict mode enabled, `false` otherwise)
 
 **Source:**
 
-[`lib/postsvg/interpreter.rb:10`](../../lib/postsvg/interpreter.rb:10)
+[`lib/eikogram/postsvg/interpreter.rb:10`](../../lib/eikogram/postsvg/interpreter.rb:10)
 
 .Toggle strict mode
 [example]
 ====
 [source,ruby]
 ----
-interpreter = Postsvg::Interpreter.new
+interpreter = Eikogram::Postsvg::Interpreter.new
 
 # Check initial setting
 puts "Strict: #{interpreter.strict_mode}"  # false
@@ -334,7 +334,7 @@ interpreter.strict_mode = true
 begin
   result = interpreter.interpret(tokens, bbox)
   puts "Strict success: all operators supported"
-rescue Postsvg::UnsupportedOperatorError => e
+rescue Eikogram::Postsvg::UnsupportedOperatorError => e
   puts "Missing support: #{e.message}"
 end
 ----
@@ -530,7 +530,7 @@ The interpreter supports extensive PostScript operator sets:
 * Flow: `if`, `ifelse`, `for`, `repeat`, `loop`
 * Execution: `exec`, `bind`, `load`
 
-For complete list, see [`Commands::Registry`](../../lib/postsvg/commands/registry.rb:1).
+For complete list, see [`Commands::Registry`](../../lib/eikogram/postsvg/commands/registry.rb:1).
 
 == Error Handling Modes
 
@@ -542,8 +542,8 @@ Fails immediately on any unknown operator or execution error.
 
 [source,ruby]
 ----
-# Raises Postsvg::UnsupportedOperatorError
-# or Postsvg::ConversionError
+# Raises Eikogram::Postsvg::UnsupportedOperatorError
+# or Eikogram::Postsvg::ConversionError
 ----
 
 **Use Cases:**
@@ -558,15 +558,15 @@ Fails immediately on any unknown operator or execution error.
 ====
 [source,ruby]
 ----
-interpreter = Postsvg::Interpreter.new(strict_mode: true)
+interpreter = Eikogram::Postsvg::Interpreter.new(strict_mode: true)
 
 begin
   result = interpreter.interpret(tokens, bbox)
   # All operators supported - safe to use
-rescue Postsvg::UnsupportedOperatorError => e
+rescue Eikogram::Postsvg::UnsupportedOperatorError => e
   puts "Unsupported operator: #{e.message}"
   # Example: "Unknown PostScript operator: shfill"
-rescue Postsvg::ConversionError => e
+rescue Eikogram::Postsvg::ConversionError => e
   puts "Execution error: #{e.message}"
   # Example: "Error executing operator 'moveto': insufficient operands"
 end
@@ -597,7 +597,7 @@ Continues execution, inserting SVG comments for errors.
 ====
 [source,ruby]
 ----
-interpreter = Postsvg::Interpreter.new(strict_mode: false)
+interpreter = Eikogram::Postsvg::Interpreter.new(strict_mode: false)
 
 result = interpreter.interpret(tokens, bbox)
 
@@ -696,7 +696,7 @@ The `Interpreter` class is **not thread-safe**. Each thread should have its own 
 [source,ruby]
 ----
 # Bad: Sharing interpreter
-interpreter = Postsvg::Interpreter.new
+interpreter = Eikogram::Postsvg::Interpreter.new
 threads = 5.times.map do
   Thread.new { interpreter.interpret(tokens, bbox) }  # NOT SAFE
 end
@@ -705,7 +705,7 @@ end
 token_sets = load_token_sets()
 threads = token_sets.map do |tokens|
   Thread.new do
-    interpreter = Postsvg::Interpreter.new
+    interpreter = Eikogram::Postsvg::Interpreter.new
     interpreter.interpret(tokens, bbox)
   end
 end
@@ -735,16 +735,16 @@ results = threads.map(&:value)
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'benchmark'
 
-tokens = Postsvg::Tokenizer.tokenize(ps_content)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_content)
 bbox = extract_bbox(ps_content)
 
 puts "Tokens: #{tokens.length}"
 
 time = Benchmark.measure do
-  interpreter = Postsvg::Interpreter.new
+  interpreter = Eikogram::Postsvg::Interpreter.new
   @result = interpreter.interpret(tokens, bbox)
 end
 
@@ -763,13 +763,13 @@ You can provide a custom registry for extending operator support:
 [source,ruby]
 ----
 # Create custom registry
-registry = Postsvg::Commands::Registry.new
+registry = Eikogram::Postsvg::Commands::Registry.new
 
 # Add custom operators
 registry.register('myop', MyCustomCommand.new)
 
 # Create interpreter with custom registry
-interpreter = Postsvg::Interpreter.new
+interpreter = Eikogram::Postsvg::Interpreter.new
 interpreter.instance_variable_set(:@registry, registry)
 ----
 
@@ -779,7 +779,7 @@ The execution context is accessible for advanced use cases:
 
 [source,ruby]
 ----
-interpreter = Postsvg::Interpreter.new
+interpreter = Eikogram::Postsvg::Interpreter.new
 result = interpreter.interpret(tokens, bbox)
 
 # Access internal context (private, use with caution)

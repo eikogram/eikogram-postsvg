@@ -4,7 +4,7 @@
 
 == Purpose
 
-The [`Matrix`](../../lib/postsvg/matrix.rb:6) class implements affine transformation matrices for PostScript coordinate transformations. It provides methods for translation, scaling, rotation, skewing, and matrix composition following the PostScript transformation model.
+The [`Matrix`](../../lib/eikogram/postsvg/matrix.rb:6) class implements affine transformation matrices for PostScript coordinate transformations. It provides methods for translation, scaling, rotation, skewing, and matrix composition following the PostScript transformation model.
 
 == References
 
@@ -32,7 +32,7 @@ The [`Matrix`](../../lib/postsvg/matrix.rb:6) class implements affine transforma
 
 == Class Overview
 
-The [`Matrix`](../../lib/postsvg/matrix.rb:6) class is defined in [`lib/postsvg/matrix.rb`](../../lib/postsvg/matrix.rb:1).
+The [`Matrix`](../../lib/eikogram/postsvg/matrix.rb:6) class is defined in [`lib/eikogram/postsvg/matrix.rb`](../../lib/eikogram/postsvg/matrix.rb:1).
 
 **Responsibilities:**
 
@@ -78,7 +78,7 @@ Create a new Matrix instance.
 
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new(
+matrix = Eikogram::Postsvg::Matrix.new(
   a: 1, b: 0, c: 0, d: 1, e: 0, f: 0
 ) <1>
 ----
@@ -104,17 +104,17 @@ New `Matrix` instance with specified coefficients
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:9-16`](../../lib/postsvg/matrix.rb:9)
+[`lib/eikogram/postsvg/matrix.rb:9-16`](../../lib/eikogram/postsvg/matrix.rb:9)
 
 .Create identity matrix
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Identity matrix (no transformation)
-identity = Postsvg::Matrix.new
+identity = Eikogram::Postsvg::Matrix.new
 # Represents: [1 0 0 1 0 0]
 
 puts identity.a  # → 1
@@ -132,7 +132,7 @@ puts identity.f  # → 0
 [source,ruby]
 ----
 # Translate by (50, 100)
-translate = Postsvg::Matrix.new(e: 50, f: 100)
+translate = Eikogram::Postsvg::Matrix.new(e: 50, f: 100)
 # Represents: [1 0 0 1 50 100]
 
 # Apply to point
@@ -147,7 +147,7 @@ puts "(#{result[:x]}, #{result[:y]})"  # → "(60, 120)"
 [source,ruby]
 ----
 # Scale by 2x horizontally, 3x vertically
-scale = Postsvg::Matrix.new(a: 2, d: 3)
+scale = Eikogram::Postsvg::Matrix.new(a: 2, d: 3)
 # Represents: [2 0 0 3 0 0]
 
 result = scale.apply_point(10, 20)
@@ -161,7 +161,7 @@ puts "(#{result[:x]}, #{result[:y]})"  # → "(20, 60)"
 [source,ruby]
 ----
 # Custom transformation matrix
-custom = Postsvg::Matrix.new(
+custom = Eikogram::Postsvg::Matrix.new(
   a: 2.0,
   b: 0.5,
   c: -0.5,
@@ -213,7 +213,7 @@ Result = Matrix1 × Matrix2
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:18-27`](../../lib/postsvg/matrix.rb:18)
+[`lib/eikogram/postsvg/matrix.rb:18-27`](../../lib/eikogram/postsvg/matrix.rb:18)
 
 .Combine transformations
 [example]
@@ -221,8 +221,8 @@ Result = Matrix1 × Matrix2
 [source,ruby]
 ----
 # Translate then scale
-translate = Postsvg::Matrix.new(e: 50, f: 50)
-scale = Postsvg::Matrix.new(a: 2, d: 2)
+translate = Eikogram::Postsvg::Matrix.new(e: 50, f: 50)
+scale = Eikogram::Postsvg::Matrix.new(a: 2, d: 2)
 
 # Order matters! translate THEN scale
 combined = translate.multiply(scale)
@@ -239,8 +239,8 @@ puts "(#{result[:x]}, #{result[:y]})"
 ====
 [source,ruby]
 ----
-translate = Postsvg::Matrix.new(e: 50, f: 50)
-scale = Postsvg::Matrix.new(a: 2, d: 2)
+translate = Eikogram::Postsvg::Matrix.new(e: 50, f: 50)
+scale = Eikogram::Postsvg::Matrix.new(a: 2, d: 2)
 
 # Translate then scale
 t_then_s = translate.multiply(scale)
@@ -286,14 +286,14 @@ Equivalent to multiplying by translation matrix `[1 0 0 1 tx ty]`
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:29-31`](../../lib/postsvg/matrix.rb:29)
+[`lib/eikogram/postsvg/matrix.rb:29-31`](../../lib/eikogram/postsvg/matrix.rb:29)
 
 .Translate coordinates
 [example]
 ====
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
 translated = matrix.translate(100, 50)
 
 # Apply to origin
@@ -307,7 +307,7 @@ puts "(#{result[:x]}, #{result[:y]})"  # → "(100, 50)"
 ====
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
   .translate(50, 50)   # Move to (50, 50)
   .translate(30, 20)   # Then move by (30, 20)
 
@@ -344,14 +344,14 @@ Equivalent to multiplying by scaling matrix `[sx 0 0 sy 0 0]`
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:33-35`](../../lib/postsvg/matrix.rb:33)
+[`lib/eikogram/postsvg/matrix.rb:33-35`](../../lib/eikogram/postsvg/matrix.rb:33)
 
 .Scale uniformly
 [example]
 ====
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
 scaled = matrix.scale(2, 2)  # Double size
 
 result = scaled.apply_point(50, 50)
@@ -364,7 +364,7 @@ puts "(#{result[:x]}, #{result[:y]})"  # → "(100, 100)"
 ====
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
 stretched = matrix.scale(3, 1)  # 3x wide, same height
 
 result = stretched.apply_point(10, 20)
@@ -378,7 +378,7 @@ puts "(#{result[:x]}, #{result[:y]})"  # → "(30, 20)"
 [source,ruby]
 ----
 # Negative scale flips axis
-flipped = Postsvg::Matrix.new.scale(-1, 1)
+flipped = Eikogram::Postsvg::Matrix.new.scale(-1, 1)
 
 result = flipped.apply_point(50, 30)
 puts "(#{result[:x]}, #{result[:y]})"  # → "(-50, 30)"
@@ -418,14 +418,14 @@ Equivalent to multiplying by rotation matrix:
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:37-45`](../../lib/postsvg/matrix.rb:37)
+[`lib/eikogram/postsvg/matrix.rb:37-45`](../../lib/eikogram/postsvg/matrix.rb:37)
 
 .Rotate 90 degrees
 [example]
 ====
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
 rotated = matrix.rotate(90)  # 90° counter-clockwise
 
 result = rotated.apply_point(100, 0)
@@ -440,7 +440,7 @@ puts "(#{result[:x].round(2)}, #{result[:y].round(2)})"
 ====
 [source,ruby]
 ----
-rotated = Postsvg::Matrix.new.rotate(45)
+rotated = Eikogram::Postsvg::Matrix.new.rotate(45)
 
 result = rotated.apply_point(100, 0)
 # √2/2 * 100 ≈ 70.71
@@ -455,7 +455,7 @@ puts "(#{result[:x].round(2)}, #{result[:y].round(2)})"
 [source,ruby]
 ----
 # Negative angle = clockwise
-clockwise = Postsvg::Matrix.new.rotate(-90)
+clockwise = Eikogram::Postsvg::Matrix.new.rotate(-90)
 
 result = clockwise.apply_point(100, 0)
 puts "(#{result[:x].round(2)}, #{result[:y].round(2)})"
@@ -489,14 +489,14 @@ Equivalent to multiplying by skew matrix `[1 0 tan(θ) 1 0 0]`
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:47-50`](../../lib/postsvg/matrix.rb:47)
+[`lib/eikogram/postsvg/matrix.rb:47-50`](../../lib/eikogram/postsvg/matrix.rb:47)
 
 .Skew horizontally
 [example]
 ====
 [source,ruby]
 ----
-skewed = Postsvg::Matrix.new.skew_x(30)
+skewed = Eikogram::Postsvg::Matrix.new.skew_x(30)
 
 # Points at different y-values shift differently
 result1 = skewed.apply_point(0, 0)
@@ -536,14 +536,14 @@ Equivalent to multiplying by skew matrix `[1 tan(θ) 0 1 0 0]`
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:52-55`](../../lib/postsvg/matrix.rb:52)
+[`lib/eikogram/postsvg/matrix.rb:52-55`](../../lib/eikogram/postsvg/matrix.rb:52)
 
 .Skew vertically
 [example]
 ====
 [source,ruby]
 ----
-skewed = Postsvg::Matrix.new.skew_y(30)
+skewed = Eikogram::Postsvg::Matrix.new.skew_y(30)
 
 # Points at different x-values shift differently
 result1 = skewed.apply_point(0, 0)
@@ -575,14 +575,14 @@ String in format `"matrix(a b c d e f)"`
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:57-59`](../../lib/postsvg/matrix.rb:57)
+[`lib/eikogram/postsvg/matrix.rb:57-59`](../../lib/eikogram/postsvg/matrix.rb:57)
 
 .Generate SVG transform
 [example]
 ====
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
   .translate(50, 100)
   .rotate(45)
   .scale(2, 2)
@@ -629,7 +629,7 @@ y' = b*x + d*y + f
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:61-66`](../../lib/postsvg/matrix.rb:61)
+[`lib/eikogram/postsvg/matrix.rb:61-66`](../../lib/eikogram/postsvg/matrix.rb:61)
 
 .Transform point
 [example]
@@ -637,7 +637,7 @@ y' = b*x + d*y + f
 [source,ruby]
 ----
 # Translate by (100, 50)
-matrix = Postsvg::Matrix.new(e: 100, f: 50)
+matrix = Eikogram::Postsvg::Matrix.new(e: 100, f: 50)
 
 result = matrix.apply_point(10, 20)
 puts "(#{result[:x]}, #{result[:y]})"  # → "(110, 70)"
@@ -649,7 +649,7 @@ puts "(#{result[:x]}, #{result[:y]})"  # → "(110, 70)"
 ====
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
   .translate(50, 50)
   .rotate(90)
   .scale(2, 2)
@@ -688,7 +688,7 @@ Hash containing transformation components:
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:68-121`](../../lib/postsvg/matrix.rb:68)
+[`lib/eikogram/postsvg/matrix.rb:68-121`](../../lib/eikogram/postsvg/matrix.rb:68)
 
 **Special Cases:**
 
@@ -700,7 +700,7 @@ Hash containing transformation components:
 ====
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
   .translate(100, 50)
   .rotate(45)
   .scale(2, 3)
@@ -727,7 +727,7 @@ puts "Skew: (#{components[:skew][:x].round(2)}, #{components[:skew][:y].round(2)
 [source,ruby]
 ----
 # Matrix from external source
-unknown = Postsvg::Matrix.new(
+unknown = Eikogram::Postsvg::Matrix.new(
   a: 1.5, b: 0.5,
   c: -0.5, d: 1.5,
   e: 200, f: 100
@@ -764,7 +764,7 @@ For matrix M, finds M⁻¹ such that M × M⁻¹ = I (identity)
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:123-138`](../../lib/postsvg/matrix.rb:123)
+[`lib/eikogram/postsvg/matrix.rb:123-138`](../../lib/eikogram/postsvg/matrix.rb:123)
 
 **Edge Cases:**
 
@@ -777,7 +777,7 @@ For matrix M, finds M⁻¹ such that M × M⁻¹ = I (identity)
 [source,ruby]
 ----
 # Apply transformation
-forward = Postsvg::Matrix.new
+forward = Eikogram::Postsvg::Matrix.new
   .translate(100, 50)
   .rotate(30)
   .scale(2, 2)
@@ -802,7 +802,7 @@ puts "Back to original: (#{original[:x].round(2)}, #{original[:y].round(2)})"
 [source,ruby]
 ----
 # User applies transformations
-user_transform = Postsvg::Matrix.new
+user_transform = Eikogram::Postsvg::Matrix.new
   .translate(150, 200)
   .rotate(45)
 
@@ -839,20 +839,20 @@ Boolean:
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:140-142`](../../lib/postsvg/matrix.rb:140)
+[`lib/eikogram/postsvg/matrix.rb:140-142`](../../lib/eikogram/postsvg/matrix.rb:140)
 
 .Check for identity
 [example]
 ====
 [source,ruby]
 ----
-identity = Postsvg::Matrix.new
+identity = Eikogram::Postsvg::Matrix.new
 puts identity.identity?  # → true
 
-translated = Postsvg::Matrix.new(e: 10, f: 10)
+translated = Eikogram::Postsvg::Matrix.new(e: 10, f: 10)
 puts translated.identity?  # → false
 
-scaled = Postsvg::Matrix.new(a: 2, d: 2)
+scaled = Eikogram::Postsvg::Matrix.new(a: 2, d: 2)
 puts scaled.identity?  # → false
 ----
 ====
@@ -872,8 +872,8 @@ def apply_if_needed(matrix, point)
 end
 
 # Usage
-no_op = Postsvg::Matrix.new
-transform = Postsvg::Matrix.new.scale(2, 2)
+no_op = Eikogram::Postsvg::Matrix.new
+transform = Eikogram::Postsvg::Matrix.new.scale(2, 2)
 
 apply_if_needed(no_op, [10, 20])       # Fast path: no transformation
 apply_if_needed(transform, [10, 20])   # Slow path: actual transformation
@@ -902,14 +902,14 @@ matrix.f = value  # Vertical translation
 
 **Source:**
 
-[`lib/postsvg/matrix.rb:7`](../../lib/postsvg/matrix.rb:7)
+[`lib/eikogram/postsvg/matrix.rb:7`](../../lib/eikogram/postsvg/matrix.rb:7)
 
 .Modify matrix coefficients
 [example]
 ====
 [source,ruby]
 ----
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
 
 # Set custom coefficients
 matrix.a = 2.0   # Scale x by 2
@@ -929,10 +929,10 @@ puts "(#{result[:x]}, #{result[:y]})"  # → "(70, 130)"
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Build complex transformation via chaining
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
   .translate(200, 150)  # Move to center
   .rotate(45)           # Rotate
   .scale(2, 2)          # Scale up
@@ -951,13 +951,13 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def interpolate_matrices(m1, m2, t)
   # Linear interpolation between two matrices
   # t = 0.0 → m1, t = 1.0 → m2
 
-  Postsvg::Matrix.new(
+  Eikogram::Postsvg::Matrix.new(
     a: m1.a + (m2.a - m1.a) * t,
     b: m1.b + (m2.b - m1.b) * t,
     c: m1.c + (m2.c - m1.c) * t,
@@ -968,8 +968,8 @@ def interpolate_matrices(m1, m2, t)
 end
 
 # Animate from identity to transformed
-start = Postsvg::Matrix.new
-end_matrix = Postsvg::Matrix.new.translate(100, 100).rotate(90)
+start = Eikogram::Postsvg::Matrix.new
+end_matrix = Eikogram::Postsvg::Matrix.new.translate(100, 100).rotate(90)
 
 # Generate 10 frames
 frames = (0..10).map do |i|
@@ -982,7 +982,7 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class CoordinateConverter
   def initialize(source_bounds, target_bounds)
@@ -992,7 +992,7 @@ class CoordinateConverter
     sx = target_bounds[:width].to_f / source_bounds[:width]
     sy = target_bounds[:height].to_f / source_bounds[:height]
 
-    @transform = Postsvg::Matrix.new
+    @transform = Eikogram::Postsvg::Matrix.new
       .translate(-source_bounds[:x], -source_bounds[:y])
       .scale(sx, sy)
       .translate(target_bounds[:x], target_bounds[:y])
@@ -1018,11 +1018,11 @@ puts "(#{screen_pos[:x].round}, #{screen_pos[:y].round})"
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class TransformStack
   def initialize
-    @stack = [Postsvg::Matrix.new]  # Start with identity
+    @stack = [Eikogram::Postsvg::Matrix.new]  # Start with identity
   end
 
   def push
@@ -1080,7 +1080,7 @@ The `Matrix` class is **immutable in practice** - all transformation methods ret
 [source,ruby]
 ----
 # Safe: Immutable transformation methods
-shared_matrix = Postsvg::Matrix.new
+shared_matrix = Eikogram::Postsvg::Matrix.new
 
 threads = 10.times.map do
   Thread.new do
@@ -1137,11 +1137,11 @@ end
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'benchmark'
 
 # Create complex transformation once
-matrix = Postsvg::Matrix.new
+matrix = Eikogram::Postsvg::Matrix.new
   .translate(100, 100)
   .rotate(45)
   .scale(2, 2)

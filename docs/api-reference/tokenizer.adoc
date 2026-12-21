@@ -4,7 +4,7 @@
 
 == Purpose
 
-The [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8) class provides lexical analysis for PostScript code, breaking source code into discrete tokens that can be interpreted. It handles all PostScript token types including numbers, strings, operators, procedures, arrays, and dictionaries.
+The [`Tokenizer`](../../lib/eikogram/postsvg/tokenizer.rb:8) class provides lexical analysis for PostScript code, breaking source code into discrete tokens that can be interpreted. It handles all PostScript token types including numbers, strings, operators, procedures, arrays, and dictionaries.
 
 == References
 
@@ -30,7 +30,7 @@ The [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8) class provides lexical analy
 
 == Class Overview
 
-The [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8) class is defined in [`lib/postsvg/tokenizer.rb`](../../lib/postsvg/tokenizer.rb:1).
+The [`Tokenizer`](../../lib/eikogram/postsvg/tokenizer.rb:8) class is defined in [`lib/eikogram/postsvg/tokenizer.rb`](../../lib/eikogram/postsvg/tokenizer.rb:1).
 
 **Responsibilities:**
 
@@ -44,7 +44,7 @@ The [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8) class is defined in [`lib/po
 
 **Token Structure:**
 
-Tokens are represented using the [`Token`](../../lib/postsvg/tokenizer.rb:5) struct:
+Tokens are represented using the [`Token`](../../lib/eikogram/postsvg/tokenizer.rb:5) struct:
 
 [source,ruby]
 ----
@@ -72,7 +72,7 @@ Tokenize PostScript source code into an array of tokens.
 
 [source,ruby]
 ----
-tokens = Postsvg::Tokenizer.tokenize(ps_code) <1>
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code) <1>
 ----
 <1> Parse PostScript code and return token array
 
@@ -82,7 +82,7 @@ tokens = Postsvg::Tokenizer.tokenize(ps_code) <1>
 
 **Returns:**
 
-Array of [`Token`](../../lib/postsvg/tokenizer.rb:5) objects, each with:
+Array of [`Token`](../../lib/eikogram/postsvg/tokenizer.rb:5) objects, each with:
 * `type` - String indicating token type
 * `value` - Token value (String or as-is)
 
@@ -96,17 +96,17 @@ Array of [`Token`](../../lib/postsvg/tokenizer.rb:5) objects, each with:
 
 **Source:**
 
-[`lib/postsvg/tokenizer.rb:9-33`](../../lib/postsvg/tokenizer.rb:9)
+[`lib/eikogram/postsvg/tokenizer.rb:9-33`](../../lib/eikogram/postsvg/tokenizer.rb:9)
 
 .Basic tokenization
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_code = "10 20 add"
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 tokens.each do |token|
   puts "#{token.type}: #{token.value}"
@@ -130,7 +130,7 @@ ps_code = <<~PS
   [1 2 3] length
 PS
 
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 puts "Total tokens: #{tokens.length}"
 tokens.each do |token|
@@ -169,7 +169,7 @@ ps_code = <<~PS
   30 sub
 PS
 
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 # Comments are removed during tokenization
 puts tokens.map(&:value).join(" ")
@@ -183,7 +183,7 @@ puts tokens.map(&:value).join(" ")
 [source,ruby]
 ----
 ps_code = '(Hello World) show'
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 puts tokens[0].type   # → "string"
 puts tokens[0].value  # → "Hello World"
@@ -200,7 +200,7 @@ Match a single token at the specified position (private class method).
 
 [source,ruby]
 ----
-token, new_index = Postsvg::Tokenizer.match_token(ps, index) <1>
+token, new_index = Eikogram::Postsvg::Tokenizer.match_token(ps, index) <1>
 ----
 <1> Internal method for matching tokens
 
@@ -213,7 +213,7 @@ token, new_index = Postsvg::Tokenizer.match_token(ps, index) <1>
 **Returns:**
 
 Array containing:
-* `token` - [`Token`](../../lib/postsvg/tokenizer.rb:5) object or `nil` if no match
+* `token` - [`Token`](../../lib/eikogram/postsvg/tokenizer.rb:5) object or `nil` if no match
 * `new_index` - Updated position after token
 
 **Matching Order:**
@@ -228,7 +228,7 @@ Array containing:
 
 **Source:**
 
-[`lib/postsvg/tokenizer.rb:35-77`](../../lib/postsvg/tokenizer.rb:35)
+[`lib/eikogram/postsvg/tokenizer.rb:35-77`](../../lib/eikogram/postsvg/tokenizer.rb:35)
 
 === match_string
 
@@ -238,7 +238,7 @@ Parse a PostScript string literal (private class method).
 
 [source,ruby]
 ----
-token, new_index = Postsvg::Tokenizer.match_string(ps, index) <1>
+token, new_index = Eikogram::Postsvg::Tokenizer.match_string(ps, index) <1>
 ----
 <1> Internal method for parsing strings
 
@@ -275,7 +275,7 @@ Array containing:
 
 **Source:**
 
-[`lib/postsvg/tokenizer.rb:79-140`](../../lib/postsvg/tokenizer.rb:79)
+[`lib/eikogram/postsvg/tokenizer.rb:79-140`](../../lib/eikogram/postsvg/tokenizer.rb:79)
 
 .String with escape sequences
 [example]
@@ -283,7 +283,7 @@ Array containing:
 [source,ruby]
 ----
 ps_code = '(Line1\nLine2\tTabbed)'
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 puts tokens[0].value
 # Output:
@@ -298,7 +298,7 @@ puts tokens[0].value
 [source,ruby]
 ----
 ps_code = '(outer (nested) string)'
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 puts tokens[0].value  # → "outer (nested) string"
 ----
@@ -311,7 +311,7 @@ puts tokens[0].value  # → "outer (nested) string"
 ----
 # \101 is octal for 'A'
 ps_code = '(\101\102\103)'
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 puts tokens[0].value  # → "ABC"
 ----
@@ -325,7 +325,7 @@ Parse a hexadecimal string literal (private class method).
 
 [source,ruby]
 ----
-token, new_index = Postsvg::Tokenizer.match_hex_string(ps, index) <1>
+token, new_index = Eikogram::Postsvg::Tokenizer.match_hex_string(ps, index) <1>
 ----
 <1> Internal method for parsing hex strings
 
@@ -350,7 +350,7 @@ Array containing:
 
 **Source:**
 
-[`lib/postsvg/tokenizer.rb:142-159`](../../lib/postsvg/tokenizer.rb:142)
+[`lib/eikogram/postsvg/tokenizer.rb:142-159`](../../lib/eikogram/postsvg/tokenizer.rb:142)
 
 .Hexadecimal string
 [example]
@@ -359,7 +359,7 @@ Array containing:
 ----
 # <48656C6C6F> is "Hello" in hex
 ps_code = '<48656C6C6F>'
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 puts tokens[0].type   # → "hexstring"
 puts tokens[0].value  # → "Hello"
@@ -373,7 +373,7 @@ puts tokens[0].value  # → "Hello"
 ----
 # Whitespace is ignored in hex strings
 ps_code = '<48 65 6C 6C 6F>'
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 puts tokens[0].value  # → "Hello"
 ----
@@ -402,7 +402,7 @@ puts tokens[0].value  # → "Hello"
 [source,ruby]
 ----
 ps_code = "10 -5 3.14 .5 1e3 2.5e-2"
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 tokens.each do |token|
   puts token.value
@@ -443,7 +443,7 @@ examples = [
 ]
 
 examples.each do |ps|
-  token = Postsvg::Tokenizer.tokenize(ps)[0]
+  token = Eikogram::Postsvg::Tokenizer.tokenize(ps)[0]
   puts "Input: #{ps}"
   puts "Value: #{token.value.inspect}\n\n"
 end
@@ -464,7 +464,7 @@ end
 [source,ruby]
 ----
 ps_code = "moveto lineto stroke gsave grestore"
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 tokens.each do |token|
   puts "#{token.type}: #{token.value}"
@@ -488,7 +488,7 @@ end
 [source,ruby]
 ----
 ps_code = "/name1 /name2 /123"
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 tokens.each do |token|
   puts "#{token.type}: #{token.value}"
@@ -513,7 +513,7 @@ end
 [source,ruby]
 ----
 ps_code = "{ 10 20 moveto }"
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 tokens.each do |token|
   puts "#{token.type}: #{token.value}"
@@ -540,7 +540,7 @@ end
 [source,ruby]
 ----
 ps_code = "[1 2 3 4 5]"
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 tokens.each do |token|
   puts "#{token.type}: #{token.value}"
@@ -569,7 +569,7 @@ end
 [source,ruby]
 ----
 ps_code = "<< /Type /Pattern /Width 100 >>"
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 tokens.each do |token|
   puts "#{token.type}: #{token.value}"
@@ -591,11 +591,11 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def process_postscript(ps_code)
   # Tokenize
-  tokens = Postsvg::Tokenizer.tokenize(ps_code)
+  tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
   # Analyze tokens
   stats = {
@@ -610,7 +610,7 @@ def process_postscript(ps_code)
   stats.each { |key, value| puts "  #{key}: #{value}" }
 
   # Pass to interpreter
-  interpreter = Postsvg::Interpreter.new
+  interpreter = Eikogram::Postsvg::Interpreter.new
   interpreter.interpret(tokens, bbox)
 end
 ----
@@ -619,11 +619,11 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class TokenAnalyzer
   def initialize(ps_code)
-    @tokens = Postsvg::Tokenizer.tokenize(ps_code)
+    @tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
   end
 
   def find_operator_usage(operator_name)
@@ -689,10 +689,10 @@ puts "Procedures found: #{analyzer.extract_procedures.length}"
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def filter_tokens(ps_code, &block)
-  tokens = Postsvg::Tokenizer.tokenize(ps_code)
+  tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
   tokens.select(&block)
 end
 
@@ -713,11 +713,11 @@ puts "Strings: #{strings.length} found"
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class TokenValidator
   def initialize(ps_code)
-    @tokens = Postsvg::Tokenizer.tokenize(ps_code)
+    @tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
     @errors = []
   end
 
@@ -797,7 +797,7 @@ ps_files = Dir.glob('*.ps')
 threads = ps_files.map do |file|
   Thread.new do
     ps_code = File.read(file)
-    tokens = Postsvg::Tokenizer.tokenize(ps_code)
+    tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
     { file: file, token_count: tokens.length }
   end
 end
@@ -835,7 +835,7 @@ end
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'benchmark'
 
 # Generate large PostScript file
@@ -846,7 +846,7 @@ end.join("\n")
 puts "Source size: #{ps_code.bytesize / 1024} KB"
 
 time = Benchmark.measure do
-  @tokens = Postsvg::Tokenizer.tokenize(ps_code)
+  @tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 end
 
 puts "Tokenized in #{'%.3f' % time.real}s"
@@ -885,7 +885,7 @@ Consider post-tokenization validation for critical applications (see Pattern 4 a
 ----
 def safe_tokenize(ps_code)
   begin
-    tokens = Postsvg::Tokenizer.tokenize(ps_code)
+    tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
     # Check for reasonable token count
     if tokens.length > 1_000_000

@@ -4,7 +4,7 @@
 
 == Purpose
 
-The [`Colors`](../../lib/postsvg/colors.rb:4) module provides utility functions for converting PostScript color values to RGB color strings suitable for SVG output. It supports RGB, grayscale, and CMYK color models commonly used in PostScript graphics.
+The [`Colors`](../../lib/eikogram/postsvg/colors.rb:4) module provides utility functions for converting PostScript color values to RGB color strings suitable for SVG output. It supports RGB, grayscale, and CMYK color models commonly used in PostScript graphics.
 
 == References
 
@@ -29,7 +29,7 @@ The [`Colors`](../../lib/postsvg/colors.rb:4) module provides utility functions 
 
 == Module Overview
 
-The [`Colors`](../../lib/postsvg/colors.rb:4) module is defined in [`lib/postsvg/colors.rb`](../../lib/postsvg/colors.rb:1).
+The [`Colors`](../../lib/eikogram/postsvg/colors.rb:4) module is defined in [`lib/eikogram/postsvg/colors.rb`](../../lib/eikogram/postsvg/colors.rb:1).
 
 **Responsibilities:**
 
@@ -56,7 +56,7 @@ Convert PostScript RGB values to SVG RGB color string.
 
 [source,ruby]
 ----
-rgb_string = Postsvg::Colors.color2rgb(rgb) <1>
+rgb_string = Eikogram::Postsvg::Colors.color2rgb(rgb) <1>
 ----
 <1> Convert PostScript RGB array to SVG color string
 
@@ -79,33 +79,33 @@ String in format `"rgb(R, G, B)"` where R, G, B are integers 0-255
 
 **Source:**
 
-[`lib/postsvg/colors.rb:7-13`](../../lib/postsvg/colors.rb:7)
+[`lib/eikogram/postsvg/colors.rb:7-13`](../../lib/eikogram/postsvg/colors.rb:7)
 
 .Convert pure colors
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Pure red
-red = Postsvg::Colors.color2rgb([1.0, 0.0, 0.0])
+red = Eikogram::Postsvg::Colors.color2rgb([1.0, 0.0, 0.0])
 puts red  # → "rgb(255, 0, 0)"
 
 # Pure green
-green = Postsvg::Colors.color2rgb([0.0, 1.0, 0.0])
+green = Eikogram::Postsvg::Colors.color2rgb([0.0, 1.0, 0.0])
 puts green  # → "rgb(0, 255, 0)"
 
 # Pure blue
-blue = Postsvg::Colors.color2rgb([0.0, 0.0, 1.0])
+blue = Eikogram::Postsvg::Colors.color2rgb([0.0, 0.0, 1.0])
 puts blue  # → "rgb(0, 0, 255)"
 
 # Black
-black = Postsvg::Colors.color2rgb([0.0, 0.0, 0.0])
+black = Eikogram::Postsvg::Colors.color2rgb([0.0, 0.0, 0.0])
 puts black  # → "rgb(0, 0, 0)"
 
 # White
-white = Postsvg::Colors.color2rgb([1.0, 1.0, 1.0])
+white = Eikogram::Postsvg::Colors.color2rgb([1.0, 1.0, 1.0])
 puts white  # → "rgb(255, 255, 255)"
 ----
 ====
@@ -116,19 +116,19 @@ puts white  # → "rgb(255, 255, 255)"
 [source,ruby]
 ----
 # Orange (mix of red and green)
-orange = Postsvg::Colors.color2rgb([1.0, 0.5, 0.0])
+orange = Eikogram::Postsvg::Colors.color2rgb([1.0, 0.5, 0.0])
 puts orange  # → "rgb(255, 128, 0)"
 
 # Purple (mix of red and blue)
-purple = Postsvg::Colors.color2rgb([0.5, 0.0, 0.5])
+purple = Eikogram::Postsvg::Colors.color2rgb([0.5, 0.0, 0.5])
 puts purple  # → "rgb(128, 0, 128)"
 
 # Gray
-gray = Postsvg::Colors.color2rgb([0.5, 0.5, 0.5])
+gray = Eikogram::Postsvg::Colors.color2rgb([0.5, 0.5, 0.5])
 puts gray  # → "rgb(128, 128, 128)"
 
 # Pastel pink
-pink = Postsvg::Colors.color2rgb([1.0, 0.75, 0.8])
+pink = Eikogram::Postsvg::Colors.color2rgb([1.0, 0.75, 0.8])
 puts pink  # → "rgb(255, 191, 204)"
 ----
 ====
@@ -139,15 +139,15 @@ puts pink  # → "rgb(255, 191, 204)"
 [source,ruby]
 ----
 # Values > 1.0 are clamped
-over = Postsvg::Colors.color2rgb([1.5, 1.2, 1.0])
+over = Eikogram::Postsvg::Colors.color2rgb([1.5, 1.2, 1.0])
 puts over  # → "rgb(255, 255, 255)"
 
 # Values < 0.0 are clamped
-under = Postsvg::Colors.color2rgb([-0.5, 0.5, 0.2])
+under = Eikogram::Postsvg::Colors.color2rgb([-0.5, 0.5, 0.2])
 puts under  # → "rgb(0, 128, 51)"
 
 # Mixed clamping
-mixed = Postsvg::Colors.color2rgb([1.2, -0.1, 0.5])
+mixed = Eikogram::Postsvg::Colors.color2rgb([1.2, -0.1, 0.5])
 puts mixed  # → "rgb(255, 0, 128)"
 ----
 ====
@@ -161,7 +161,7 @@ puts mixed  # → "rgb(255, 0, 128)"
 postscript_color = [0.8, 0.2, 0.4]  # PostScript RGB
 
 # Convert for SVG
-svg_color = Postsvg::Colors.color2rgb(postscript_color)
+svg_color = Eikogram::Postsvg::Colors.color2rgb(postscript_color)
 
 # Use in SVG path
 svg = %Q{<path fill="#{svg_color}" d="M 10 10 L 50 50"/>}
@@ -177,7 +177,7 @@ Convert PostScript grayscale value to SVG RGB color string.
 
 [source,ruby]
 ----
-rgb_string = Postsvg::Colors.gray2rgb(gray) <1>
+rgb_string = Eikogram::Postsvg::Colors.gray2rgb(gray) <1>
 ----
 <1> Convert PostScript grayscale to SVG color string
 
@@ -200,33 +200,33 @@ String in format `"rgb(V, V, V)"` where V is an integer 0-255 (same value for R,
 
 **Source:**
 
-[`lib/postsvg/colors.rb:16-19`](../../lib/postsvg/colors.rb:16)
+[`lib/eikogram/postsvg/colors.rb:16-19`](../../lib/eikogram/postsvg/colors.rb:16)
 
 .Convert grayscale values
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Black
-black = Postsvg::Colors.gray2rgb(0.0)
+black = Eikogram::Postsvg::Colors.gray2rgb(0.0)
 puts black  # → "rgb(0, 0, 0)"
 
 # White
-white = Postsvg::Colors.gray2rgb(1.0)
+white = Eikogram::Postsvg::Colors.gray2rgb(1.0)
 puts white  # → "rgb(255, 255, 255)"
 
 # 50% gray
-gray50 = Postsvg::Colors.gray2rgb(0.5)
+gray50 = Eikogram::Postsvg::Colors.gray2rgb(0.5)
 puts gray50  # → "rgb(128, 128, 128)"
 
 # 25% gray (dark)
-gray25 = Postsvg::Colors.gray2rgb(0.25)
+gray25 = Eikogram::Postsvg::Colors.gray2rgb(0.25)
 puts gray25  # → "rgb(64, 64, 64)"
 
 # 75% gray (light)
-gray75 = Postsvg::Colors.gray2rgb(0.75)
+gray75 = Eikogram::Postsvg::Colors.gray2rgb(0.75)
 puts gray75  # → "rgb(191, 191, 191)"
 ----
 ====
@@ -239,7 +239,7 @@ puts gray75  # → "rgb(191, 191, 191)"
 # Create grayscale gradient
 gradient = (0..10).map do |i|
   value = i / 10.0
-  Postsvg::Colors.gray2rgb(value)
+  Eikogram::Postsvg::Colors.gray2rgb(value)
 end
 
 puts gradient.join("\n")
@@ -257,11 +257,11 @@ puts gradient.join("\n")
 [source,ruby]
 ----
 # Over maximum
-over = Postsvg::Colors.gray2rgb(1.5)
+over = Eikogram::Postsvg::Colors.gray2rgb(1.5)
 puts over  # → "rgb(255, 255, 255)"
 
 # Under minimum
-under = Postsvg::Colors.gray2rgb(-0.5)
+under = Eikogram::Postsvg::Colors.gray2rgb(-0.5)
 puts under  # → "rgb(0, 0, 0)"
 ----
 ====
@@ -274,7 +274,7 @@ Convert PostScript CMYK values to SVG RGB color string.
 
 [source,ruby]
 ----
-rgb_string = Postsvg::Colors.cmyk2rgb(cmyk) <1>
+rgb_string = Eikogram::Postsvg::Colors.cmyk2rgb(cmyk) <1>
 ----
 <1> Convert PostScript CMYK array to SVG color string
 
@@ -305,33 +305,33 @@ B = 255 × (1 - Y) × (1 - K)
 
 **Source:**
 
-[`lib/postsvg/colors.rb:22-31`](../../lib/postsvg/colors.rb:22)
+[`lib/eikogram/postsvg/colors.rb:22-31`](../../lib/eikogram/postsvg/colors.rb:22)
 
 .Convert pure CMYK colors
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Cyan (C=1, M=0, Y=0, K=0)
-cyan = Postsvg::Colors.cmyk2rgb([1.0, 0.0, 0.0, 0.0])
+cyan = Eikogram::Postsvg::Colors.cmyk2rgb([1.0, 0.0, 0.0, 0.0])
 puts cyan  # → "rgb(0, 255, 255)"
 
 # Magenta (C=0, M=1, Y=0, K=0)
-magenta = Postsvg::Colors.cmyk2rgb([0.0, 1.0, 0.0, 0.0])
+magenta = Eikogram::Postsvg::Colors.cmyk2rgb([0.0, 1.0, 0.0, 0.0])
 puts magenta  # → "rgb(255, 0, 255)"
 
 # Yellow (C=0, M=0, Y=1, K=0)
-yellow = Postsvg::Colors.cmyk2rgb([0.0, 0.0, 1.0, 0.0])
+yellow = Eikogram::Postsvg::Colors.cmyk2rgb([0.0, 0.0, 1.0, 0.0])
 puts yellow  # → "rgb(255, 255, 0)"
 
 # Black (K=1)
-black = Postsvg::Colors.cmyk2rgb([0.0, 0.0, 0.0, 1.0])
+black = Eikogram::Postsvg::Colors.cmyk2rgb([0.0, 0.0, 0.0, 1.0])
 puts black  # → "rgb(0, 0, 0)"
 
 # White (all zeros)
-white = Postsvg::Colors.cmyk2rgb([0.0, 0.0, 0.0, 0.0])
+white = Eikogram::Postsvg::Colors.cmyk2rgb([0.0, 0.0, 0.0, 0.0])
 puts white  # → "rgb(255, 255, 255)"
 ----
 ====
@@ -342,19 +342,19 @@ puts white  # → "rgb(255, 255, 255)"
 [source,ruby]
 ----
 # Red (M=1, Y=1)
-red = Postsvg::Colors.cmyk2rgb([0.0, 1.0, 1.0, 0.0])
+red = Eikogram::Postsvg::Colors.cmyk2rgb([0.0, 1.0, 1.0, 0.0])
 puts red  # → "rgb(255, 0, 0)"
 
 # Green (C=1, Y=1)
-green = Postsvg::Colors.cmyk2rgb([1.0, 0.0, 1.0, 0.0])
+green = Eikogram::Postsvg::Colors.cmyk2rgb([1.0, 0.0, 1.0, 0.0])
 puts green  # → "rgb(0, 255, 0)"
 
 # Blue (C=1, M=1)
-blue = Postsvg::Colors.cmyk2rgb([1.0, 1.0, 0.0, 0.0])
+blue = Eikogram::Postsvg::Colors.cmyk2rgb([1.0, 1.0, 0.0, 0.0])
 puts blue  # → "rgb(0, 0, 255)"
 
 # Orange (M=0.5, Y=1)
-orange = Postsvg::Colors.cmyk2rgb([0.0, 0.5, 1.0, 0.0])
+orange = Eikogram::Postsvg::Colors.cmyk2rgb([0.0, 0.5, 1.0, 0.0])
 puts orange  # → "rgb(255, 128, 0)"
 ----
 ====
@@ -365,13 +365,13 @@ puts orange  # → "rgb(255, 128, 0)"
 [source,ruby]
 ----
 # Pure cyan with varying black
-cyan_light = Postsvg::Colors.cmyk2rgb([1.0, 0.0, 0.0, 0.0])
+cyan_light = Eikogram::Postsvg::Colors.cmyk2rgb([1.0, 0.0, 0.0, 0.0])
 puts cyan_light  # → "rgb(0, 255, 255)" - Full brightness
 
-cyan_dark = Postsvg::Colors.cmyk2rgb([1.0, 0.0, 0.0, 0.5])
+cyan_dark = Eikogram::Postsvg::Colors.cmyk2rgb([1.0, 0.0, 0.0, 0.5])
 puts cyan_dark  # → "rgb(0, 128, 128)" - 50% darker
 
-cyan_black = Postsvg::Colors.cmyk2rgb([1.0, 0.0, 0.0, 1.0])
+cyan_black = Eikogram::Postsvg::Colors.cmyk2rgb([1.0, 0.0, 0.0, 1.0])
 puts cyan_black  # → "rgb(0, 0, 0)" - Completely black
 
 # The K component darkens all colors proportionally
@@ -384,13 +384,13 @@ puts cyan_black  # → "rgb(0, 0, 0)" - Completely black
 [source,ruby]
 ----
 # Common printing colors
-process_blue = Postsvg::Colors.cmyk2rgb([1.0, 0.72, 0.0, 0.0])
+process_blue = Eikogram::Postsvg::Colors.cmyk2rgb([1.0, 0.72, 0.0, 0.0])
 puts process_blue  # → "rgb(0, 71, 255)"
 
-pantone_red = Postsvg::Colors.cmyk2rgb([0.0, 0.91, 0.76, 0.0])
+pantone_red = Eikogram::Postsvg::Colors.cmyk2rgb([0.0, 0.91, 0.76, 0.0])
 puts pantone_red  # → "rgb(255, 23, 61)"
 
-rich_black = Postsvg::Colors.cmyk2rgb([0.6, 0.4, 0.4, 1.0])
+rich_black = Eikogram::Postsvg::Colors.cmyk2rgb([0.6, 0.4, 0.4, 1.0])
 puts rich_black  # → "rgb(0, 0, 0)"
 ----
 ====
@@ -401,19 +401,19 @@ puts rich_black  # → "rgb(0, 0, 0)"
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def convert_postscript_color(color)
   case color.length
   when 1
     # Grayscale
-    Postsvg::Colors.gray2rgb(color[0])
+    Eikogram::Postsvg::Colors.gray2rgb(color[0])
   when 3
     # RGB
-    Postsvg::Colors.color2rgb(color)
+    Eikogram::Postsvg::Colors.color2rgb(color)
   when 4
     # CMYK
-    Postsvg::Colors.cmyk2rgb(color)
+    Eikogram::Postsvg::Colors.cmyk2rgb(color)
   else
     raise ArgumentError, "Unknown color format: #{color.inspect}"
   end
@@ -429,30 +429,30 @@ puts convert_postscript_color([0.0, 1.0, 1.0, 0.0])  # CMYK
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class ColorPalette
   def self.grayscale_ramp(steps = 10)
     (0..steps).map do |i|
       value = i.to_f / steps
-      Postsvg::Colors.gray2rgb(value)
+      Eikogram::Postsvg::Colors.gray2rgb(value)
     end
   end
 
   def self.rgb_primaries(intensity = 1.0)
     {
-      red: Postsvg::Colors.color2rgb([intensity, 0, 0]),
-      green: Postsvg::Colors.color2rgb([0, intensity, 0]),
-      blue: Postsvg::Colors.color2rgb([0, 0, intensity])
+      red: Eikogram::Postsvg::Colors.color2rgb([intensity, 0, 0]),
+      green: Eikogram::Postsvg::Colors.color2rgb([0, intensity, 0]),
+      blue: Eikogram::Postsvg::Colors.color2rgb([0, 0, intensity])
     }
   end
 
   def self.cmyk_primaries
     {
-      cyan: Postsvg::Colors.cmyk2rgb([1, 0, 0, 0]),
-      magenta: Postsvg::Colors.cmyk2rgb([0, 1, 0, 0]),
-      yellow: Postsvg::Colors.cmyk2rgb([0, 0, 1, 0]),
-      black: Postsvg::Colors.cmyk2rgb([0, 0, 0, 1])
+      cyan: Eikogram::Postsvg::Colors.cmyk2rgb([1, 0, 0, 0]),
+      magenta: Eikogram::Postsvg::Colors.cmyk2rgb([0, 1, 0, 0]),
+      yellow: Eikogram::Postsvg::Colors.cmyk2rgb([0, 0, 1, 0]),
+      black: Eikogram::Postsvg::Colors.cmyk2rgb([0, 0, 0, 1])
     }
   end
 end
@@ -470,19 +470,19 @@ puts primaries.inspect
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class ColorValidator
   def self.normalize_rgb(values)
     # Ensure values are in [0.0, 1.0] range
     normalized = values.map { |v| [[v, 0.0].max, 1.0].min }
-    Postsvg::Colors.color2rgb(normalized)
+    Eikogram::Postsvg::Colors.color2rgb(normalized)
   end
 
   def self.normalize_cmyk(values)
     # Ensure values are in [0.0, 1.0] range
     normalized = values.map { |v| [[v, 0.0].max, 1.0].min }
-    Postsvg::Colors.cmyk2rgb(normalized)
+    Eikogram::Postsvg::Colors.cmyk2rgb(normalized)
   end
 
   def self.validate_and_convert(color_space, values)
@@ -496,7 +496,7 @@ class ColorValidator
     when :gray
       raise ArgumentError unless values.length == 1
       gray = [[values[0], 0.0].max, 1.0].min
-      Postsvg::Colors.gray2rgb(gray)
+      Eikogram::Postsvg::Colors.gray2rgb(gray)
     else
       raise ArgumentError, "Unknown color space: #{color_space}"
     end
@@ -512,7 +512,7 @@ puts safe_color
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 class PostScriptColorProcessor
   def initialize
@@ -546,14 +546,14 @@ class PostScriptColorProcessor
   def convert_color(color, color_space)
     case color_space
     when :DeviceRGB
-      Postsvg::Colors.color2rgb(color)
+      Eikogram::Postsvg::Colors.color2rgb(color)
     when :DeviceGray
-      Postsvg::Colors.gray2rgb(color[0])
+      Eikogram::Postsvg::Colors.gray2rgb(color[0])
     when :DeviceCMYK
-      Postsvg::Colors.cmyk2rgb(color)
+      Eikogram::Postsvg::Colors.cmyk2rgb(color)
     else
       # Default to RGB
-      Postsvg::Colors.color2rgb(color)
+      Eikogram::Postsvg::Colors.color2rgb(color)
     end
   end
 
@@ -595,7 +595,7 @@ threads = 1000.times.map do |i|
     g = ((i * 2) % 256) / 255.0
     b = ((i * 3) % 256) / 255.0
 
-    Postsvg::Colors.color2rgb([r, g, b])
+    Eikogram::Postsvg::Colors.color2rgb([r, g, b])
   end
 end
 
@@ -629,20 +629,20 @@ puts "Converted #{results.length} colors concurrently"
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 require 'benchmark'
 
 iterations = 100_000
 
 rgb_time = Benchmark.measure do
   iterations.times do |i|
-    Postsvg::Colors.color2rgb([0.5, 0.3, 0.8])
+    Eikogram::Postsvg::Colors.color2rgb([0.5, 0.3, 0.8])
   end
 end
 
 cmyk_time = Benchmark.measure do
   iterations.times do |i|
-    Postsvg::Colors.cmyk2rgb([0.5, 0.3, 0.8, 0.1])
+    Eikogram::Postsvg::Colors.cmyk2rgb([0.5, 0.3, 0.8, 0.1])
   end
 end
 

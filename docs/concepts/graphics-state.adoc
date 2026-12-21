@@ -4,7 +4,7 @@
 
 == Purpose
 
-This document provides a comprehensive explanation of graphics state management in Postsvg. The graphics state is central to PostScript's imaging model, tracking all parameters that affect how graphics are rendered. Understanding graphics state management is essential for working with complex PostScript documents and troubleshooting rendering issues.
+This document provides a comprehensive explanation of graphics state management in Eikogram::Postsvg. The graphics state is central to PostScript's imaging model, tracking all parameters that affect how graphics are rendered. Understanding graphics state management is essential for working with complex PostScript documents and troubleshooting rendering issues.
 
 == References
 
@@ -145,7 +145,7 @@ newpath
 
 === Color Spaces
 
-Postsvg supports multiple color spaces:
+Eikogram::Postsvg supports multiple color spaces:
 
 **DeviceRGB**:: Three components (red, green, blue) each in range [0, 1]
 
@@ -182,7 +182,7 @@ Graphics state maintains separate colors for filling and stroking:
 
 === Color Representation
 
-In the [`GraphicsState`](../../lib/postsvg/graphics_state.rb:5) class:
+In the [`GraphicsState`](../../lib/eikogram/postsvg/graphics_state.rb:5) class:
 
 [source,ruby]
 ----
@@ -435,7 +435,7 @@ Translate → Rotate:         Rotate → Translate:
 
 === CTM Implementation
 
-In Postsvg, the CTM is managed by the [`Matrix`](../../lib/postsvg/matrix.rb:6) class:
+In Eikogram::Postsvg, the CTM is managed by the [`Matrix`](../../lib/eikogram/postsvg/matrix.rb:6) class:
 
 [source,ruby]
 ----
@@ -490,7 +490,7 @@ Initial State: linewidth=1, color=black, CTM=identity
 
 === Stack Implementation
 
-The stack is implemented in [`ExecutionContext`](../../lib/postsvg/execution_context.rb:9):
+The stack is implemented in [`ExecutionContext`](../../lib/eikogram/postsvg/execution_context.rb:9):
 
 [source,ruby]
 ----
