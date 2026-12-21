@@ -1,6 +1,6 @@
-# Deploying Postsvg Documentation
+# Deploying Eikogram::Postsvg Documentation
 
-This guide explains how to deploy the Postsvg documentation site to various platforms.
+This guide explains how to deploy the Eikogram::Postsvg documentation site to various platforms.
 
 ## Quick Deploy to GitHub Pages
 
@@ -302,7 +302,7 @@ jobs:
 ```sh
 # Check Actions tab in repository
 # Or use GitHub API:
-curl https://api.github.com/repos/metanorma/postsvg/pages/builds/latest
+curl https://api.github.com/repos/eikogram/eikogram-postsvg/pages/builds/latest
 ```
 
 **Netlify:**
@@ -435,7 +435,7 @@ For deployment issues:
 - Check [GitHub Pages documentation](https://docs.github.com/en/pages)
 - Review [Jekyll documentation](https://jekyllrb.com/docs/)
 - See [just-the-docs theme docs](https://just-the-docs.com/)
-- Create issue at https://github.com/metanorma/postsvg/issues
+- Create issue at https://github.com/eikogram/eikogram-postsvg/issues
 
 ## Quick Reference
 
@@ -450,7 +450,7 @@ cd docs && bundle exec jekyll build
 git push origin main
 
 # Check build status
-# Visit: https://github.com/metanorma/postsvg/actions
+# Visit: https://github.com/eikogram/eikogram-postsvg/actions
 
 # Access deployed site
 # Visit: https://metanorma.github.io/postsvg

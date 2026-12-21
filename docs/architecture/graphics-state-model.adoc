@@ -3,7 +3,7 @@
 
 == Purpose
 
-This document describes Postsvg's graphics state management architecture, which maintains drawing parameters, transformation matrices, and path construction throughout PostScript execution. Understanding the graphics state model helps developers comprehend state persistence, transformation handling, and rendering parameter management.
+This document describes Eikogram::Postsvg's graphics state management architecture, which maintains drawing parameters, transformation matrices, and path construction throughout PostScript execution. Understanding the graphics state model helps developers comprehend state persistence, transformation handling, and rendering parameter management.
 
 == References
 
@@ -72,7 +72,7 @@ This document describes Postsvg's graphics state management architecture, which 
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:399
+# lib/eikogram/postsvg/execution_context.rb:399
 def default_graphics_state
   {
     ctm: Matrix.new,                    # Transformation matrix
@@ -101,7 +101,7 @@ end
 
 === ExecutionContext State Management
 
-**Location:** [`lib/postsvg/execution_context.rb`](../../lib/postsvg/execution_context.rb:9)
+**Location:** [`lib/eikogram/postsvg/execution_context.rb`](../../lib/eikogram/postsvg/execution_context.rb:9)
 
 **Responsibilities:**
 
@@ -115,7 +115,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:14
+# lib/eikogram/postsvg/execution_context.rb:14
 def initialize
   @stack = []                          # Operand stack
   @graphics_state = default_graphics_state
@@ -146,7 +146,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:54
+# lib/eikogram/postsvg/execution_context.rb:54
 def save_graphics_state
   # Save current CTM for transform detection
   @saved_ctm_at_gsave = clone_matrix(@graphics_state[:ctm])
@@ -178,7 +178,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:68
+# lib/eikogram/postsvg/execution_context.rb:68
 def restore_graphics_state
   return if @g_stack.empty?
 
@@ -256,7 +256,7 @@ Where:
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:6
+# lib/eikogram/postsvg/matrix.rb:6
 class Matrix
   attr_accessor :a, :b, :c, :d, :e, :f
 
@@ -279,7 +279,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:18
+# lib/eikogram/postsvg/matrix.rb:18
 def multiply(matrix)
   result = Matrix.new
   result.a = (@a * matrix.a) + (@c * matrix.b)
@@ -296,7 +296,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:29
+# lib/eikogram/postsvg/matrix.rb:29
 def translate(tx, ty)
   multiply(Matrix.new(e: tx, f: ty))
 end
@@ -311,7 +311,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:33
+# lib/eikogram/postsvg/matrix.rb:33
 def scale(sx, sy)
   multiply(Matrix.new(a: sx, d: sy))
 end
@@ -326,7 +326,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:37
+# lib/eikogram/postsvg/matrix.rb:37
 def rotate(degrees)
   radians = degrees * Math::PI / 180.0
   m = Matrix.new
@@ -349,7 +349,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:61
+# lib/eikogram/postsvg/matrix.rb:61
 def apply_point(x, y)
   {
     x: (x * @a) + (y * @c) + @e,
@@ -385,7 +385,7 @@ Result: (20, 30)
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:68
+# lib/eikogram/postsvg/matrix.rb:68
 def decompose
   det = (@a * @d) - (@b * @c)
   return identity_decomposition if det.abs < 1e-10
@@ -422,7 +422,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/matrix.rb:123
+# lib/eikogram/postsvg/matrix.rb:123
 def invert
   det = (@a * @d) - (@b * @c)
   return Matrix.new if det.abs < 1e-10  # Singular matrix
@@ -446,7 +446,7 @@ end
 
 === PathBuilder Architecture
 
-**Location:** [`lib/postsvg/path_builder.rb`](../../lib/postsvg/path_builder.rb:7)
+**Location:** [`lib/eikogram/postsvg/path_builder.rb`](../../lib/eikogram/postsvg/path_builder.rb:7)
 
 **Purpose:** Build SVG path data string incrementally.
 
@@ -454,7 +454,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:10
+# lib/eikogram/postsvg/path_builder.rb:10
 def initialize
   @parts = []           # Path command strings
   @last_command = nil   # Track last command type
@@ -469,7 +469,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:22
+# lib/eikogram/postsvg/path_builder.rb:22
 def move_to(x, y)
   @parts << "M #{num_fmt(x)} #{num_fmt(y)}"
   @last_command = :move
@@ -482,7 +482,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:34
+# lib/eikogram/postsvg/path_builder.rb:34
 def line_to(x, y)
   @parts << "L #{num_fmt(x)} #{num_fmt(y)}"
   @last_command = :line
@@ -495,7 +495,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:46
+# lib/eikogram/postsvg/path_builder.rb:46
 def curve_to(x1, y1, x2, y2, x, y)
   @parts << "C #{num_fmt(x1)} #{num_fmt(y1)} " \
             "#{num_fmt(x2)} #{num_fmt(y2)} " \
@@ -510,7 +510,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:70
+# lib/eikogram/postsvg/path_builder.rb:70
 def close
   @parts << "Z"
   @last_command = :close
@@ -523,7 +523,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:108
+# lib/eikogram/postsvg/path_builder.rb:108
 def current_point
   [@current_x, @current_y]
 end
@@ -533,7 +533,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:103
+# lib/eikogram/postsvg/path_builder.rb:103
 def has_content?
   @parts.length > 1  # More than just a moveto
 end
@@ -543,7 +543,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/path_builder.rb:75
+# lib/eikogram/postsvg/path_builder.rb:75
 def to_path
   @parts.join(" ")
 end
@@ -634,7 +634,7 @@ rgb_to_hex(0.5, 0.5, 0.5) → "#808080" (gray)
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:374
+# lib/eikogram/postsvg/execution_context.rb:374
 def sanitize_color_value(color)
   return color if color.is_a?(String)
   "none"  # For patterns, procedures, etc.
@@ -791,7 +791,7 @@ clip_path_d = path_builder.to_path
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:282
+# lib/eikogram/postsvg/execution_context.rb:282
 unless g_state[:clip_stack].empty?
   clip_path_d = g_state[:clip_stack].last
 
@@ -827,7 +827,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:422
+# lib/eikogram/postsvg/execution_context.rb:422
 def clone_graphics_state(state)
   {
     ctm: Matrix.new(
@@ -903,7 +903,7 @@ Determine when paths need to be wrapped in SVG `<g transform="...">` element.
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:351
+# lib/eikogram/postsvg/execution_context.rb:351
 def needs_transform_wrapper?
   # Not inside gsave/grestore block
   return false if @saved_ctm_at_gsave.nil?
@@ -948,7 +948,7 @@ end
 
 [source,ruby]
 ----
-# lib/postsvg/execution_context.rb:390
+# lib/eikogram/postsvg/execution_context.rb:390
 def matrices_equal?(m1, m2)
   (m1.a - m2.a).abs < 1e-10 &&
     (m1.b - m2.b).abs < 1e-10 &&

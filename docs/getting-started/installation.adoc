@@ -4,14 +4,14 @@
 
 == Purpose
 
-This guide provides detailed instructions for installing Postsvg on various platforms and environments. Whether you're installing for development, production use, or integration into an existing project, this guide covers all installation methods.
+This guide provides detailed instructions for installing Eikogram::Postsvg on various platforms and environments. Whether you're installing for development, production use, or integration into an existing project, this guide covers all installation methods.
 
 == References
 
 * link:../index.adoc[Documentation Home]
 * link:../getting-started.adoc[Getting Started Overview]
 * link:basic-usage.adoc[Basic Usage]
-* link:https://rubygems.org/gems/postsvg[RubyGems Package]
+* link:https://rubygems.org/gems/eikogram-postsvg[RubyGems Package]
 
 == Concepts
 
@@ -25,7 +25,7 @@ This guide provides detailed instructions for installing Postsvg on various plat
 
 === Ruby Version
 
-Postsvg requires **Ruby 2.7 or higher**.
+Eikogram::Postsvg requires **Ruby 2.7 or higher**.
 
 Check your Ruby version:
 
@@ -37,7 +37,7 @@ ruby -v
 
 === Operating Systems
 
-Postsvg works on all platforms that support Ruby:
+Eikogram::Postsvg works on all platforms that support Ruby:
 
 * **macOS**: 10.15 (Catalina) or higher
 * **Linux**: Any modern distribution (Ubuntu, Debian, CentOS, etc.)
@@ -45,7 +45,7 @@ Postsvg works on all platforms that support Ruby:
 
 === Dependencies
 
-**None!** Postsvg is a pure Ruby library with no external dependencies. You don't need:
+**None!** Eikogram::Postsvg is a pure Ruby library with no external dependencies. You don't need:
 
 * ❌ Ghostscript
 * ❌ Inkscape
@@ -56,11 +56,11 @@ Postsvg works on all platforms that support Ruby:
 
 === Method 1: Install from RubyGems (Recommended)
 
-The simplest way to install Postsvg:
+The simplest way to install Eikogram::Postsvg:
 
 [source,sh]
 ----
-gem install postsvg
+gem install eikogram-postsvg
 ----
 
 This installs:
@@ -106,9 +106,9 @@ bundle install
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
-svg = Postsvg.convert(ps_content)
+svg = Eikogram::Postsvg.convert(ps_content)
 ----
 
 **4. Run CLI via Bundler:**
@@ -136,20 +136,20 @@ gem 'postsvg'
 
 === Method 3: Install from Source (For Development)
 
-For contributing to Postsvg or using unreleased features:
+For contributing to Eikogram::Postsvg or using unreleased features:
 
 [source,sh]
 ----
 # Clone repository
-git clone https://github.com/metanorma/postsvg.git
+git clone https://github.com/eikogram/eikogram-postsvg.git
 cd postsvg
 
 # Install dependencies
 bundle install
 
 # Build and install gem locally
-gem build postsvg.gemspec
-gem install postsvg-*.gem
+gem build eikogram-postsvg.gemspec
+gem install eikogram-postsvg-*.gem
 
 # Or use directly via bundle exec
 bundle exec postsvg version
@@ -172,11 +172,11 @@ rbenv install 3.2.0
 rbenv global 3.2.0
 ----
 
-**2. Install Postsvg:**
+**2. Install Eikogram::Postsvg:**
 
 [source,sh]
 ----
-gem install postsvg
+gem install eikogram-postsvg
 ----
 
 **3. Verify installation:**
@@ -220,15 +220,15 @@ sudo apt-get install ruby-full
 ruby -v
 ----
 
-**2. Install Postsvg:**
+**2. Install Eikogram::Postsvg:**
 
 [source,sh]
 ----
 # Install for current user (recommended)
-gem install --user-install postsvg
+gem install --user-install eikogram-postsvg
 
 # Or system-wide (requires sudo)
-sudo gem install postsvg
+sudo gem install eikogram-postsvg
 ----
 
 **3. Add to PATH (if using --user-install):**
@@ -253,11 +253,11 @@ sudo yum install ruby ruby-devel
 curl -fsSL https://github.com/rbenv/rbenv-installer/raw/main/bin/rbenv-installer | bash
 ----
 
-**2. Install Postsvg:**
+**2. Install Eikogram::Postsvg:**
 
 [source,sh]
 ----
-gem install postsvg
+gem install eikogram-postsvg
 ----
 
 === Windows
@@ -270,11 +270,11 @@ Download and install from link:https://rubyinstaller.org/[RubyInstaller for Wind
 * Run installer with default options
 * Select "Add Ruby executables to PATH"
 
-**2. Install Postsvg:**
+**2. Install Eikogram::Postsvg:**
 
 [source,cmd]
 ----
-gem install postsvg
+gem install eikogram-postsvg
 ----
 
 **3. Verify:**
@@ -312,8 +312,8 @@ For containerized deployments:
 ----
 FROM ruby:3.2-slim
 
-# Install Postsvg
-RUN gem install postsvg
+# Install Eikogram::Postsvg
+RUN gem install eikogram-postsvg
 
 # Set working directory
 WORKDIR /app
@@ -357,8 +357,8 @@ jobs:
         with:
           ruby-version: '3.2'
 
-      - name: Install Postsvg
-        run: gem install postsvg
+      - name: Install Eikogram::Postsvg
+        run: gem install eikogram-postsvg
 
       - name: Convert files
         run: postsvg batch ps_files/ svg_files/
@@ -371,7 +371,7 @@ jobs:
 convert:
   image: ruby:3.2
   script:
-    - gem install postsvg
+    - gem install eikogram-postsvg
     - postsvg batch ps_files/ svg_files/
   artifacts:
     paths:
@@ -380,7 +380,7 @@ convert:
 
 == Verifying Installation
 
-After installation, verify Postsvg is working correctly:
+After installation, verify Eikogram::Postsvg is working correctly:
 
 [source,sh]
 ----
@@ -404,7 +404,7 @@ cat test.svg
 
 Expected output should include valid SVG markup.
 
-== Updating Postsvg
+== Updating Eikogram::Postsvg
 
 === Update via RubyGems
 
@@ -417,7 +417,7 @@ gem update postsvg
 gem list postsvg
 
 # Install specific version
-gem install postsvg -v '0.2.0'
+gem install eikogram-postsvg -v '0.2.0'
 ----
 
 === Update via Bundler
@@ -437,7 +437,7 @@ bundle update
 
 [source,sh]
 ----
-# Uninstall Postsvg
+# Uninstall Eikogram::Postsvg
 gem uninstall postsvg
 
 # Remove all versions
@@ -469,10 +469,10 @@ Permission denied
 [source,sh]
 ----
 # Use user install
-gem install --user-install postsvg
+gem install --user-install eikogram-postsvg
 
 # Or use sudo (not recommended)
-sudo gem install postsvg
+sudo gem install eikogram-postsvg
 ----
 
 === Command Not Found
@@ -499,7 +499,7 @@ export PATH="$PATH:$(gem environment gemdir)/bin"
 **Problem:**
 [source]
 ----
-Postsvg requires Ruby >= 2.7
+Eikogram::Postsvg requires Ruby >= 2.7
 ----
 
 **Solution:**
@@ -528,7 +528,7 @@ After successful installation:
 
 == Bibliography
 
-* link:https://rubygems.org/gems/postsvg[Postsvg on RubyGems]
+* link:https://rubygems.org/gems/eikogram-postsvg[Eikogram::Postsvg on RubyGems]
 * link:https://bundler.io/[Bundler Documentation]
 * link:https://www.ruby-lang.org/[Ruby Programming Language]
 * link:basic-usage.adoc[Basic Usage Guide]
