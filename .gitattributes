@@ -7,3 +7,6 @@ spec/fixtures/ledger/corpus.yml text eol=lf
 
 # Canonical SVG goldens and their manifest are compared byte for byte.
 spec/fixtures/canonical_svg/** text eol=lf
+
+# PS operator coverage census is compared byte for byte. Keep LF on every OS.
+docs/coverage/ps-operators.adoc text eol=lf
