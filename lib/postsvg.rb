@@ -73,6 +73,7 @@ module Postsvg
   autoload :Svg, "postsvg/svg"
   autoload :Translation, "postsvg/translation"
   autoload :CLI, "postsvg/cli"
+  autoload :Coverage, "postsvg/coverage"
 
   # Legacy implementations retained on disk for reference. Not on the
   # public autoload path; require explicitly if needed:
