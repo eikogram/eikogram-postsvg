@@ -16,14 +16,6 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor do
     end
   end
 
-  it "consumes the operand of shfill and setcolorspace" do
-    visitor.stack.push(1, "dict", "space")
-    visitor.dispatch(:visit_shfill, operator_class.new("shfill"), nil)
-    visitor.dispatch(:visit_setcolorspace, operator_class.new("setcolorspace"), nil)
-
-    expect(visitor.stack).to eq([1])
-  end
-
   it "falls back to the unhandled-operator ledger entry for a visitor method that does not exist" do
     visitor.dispatch(:visit_futureop, operator_class.new("futureop"), nil)
 

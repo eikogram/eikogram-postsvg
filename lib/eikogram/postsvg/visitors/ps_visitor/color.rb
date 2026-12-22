@@ -8,18 +8,18 @@ module Eikogram
         # GraphicsContext; the next paint operator reads the new colors.
         module Color
           def visit_setgray(op, _ctx)
-            color = Postscript::Color.gray(op.gray.to_f)
+            color = Eikogram::Postscript::Color.gray(op.gray.to_f)
             @graphics.update(fill_color: color, stroke_color: color)
           end
 
           def visit_setrgbcolor(op, _ctx)
-            color = Postscript::Color.rgb(op.red.to_f, op.green.to_f,
+            color = Eikogram::Postscript::Color.rgb(op.red.to_f, op.green.to_f,
                                           op.blue.to_f)
             @graphics.update(fill_color: color, stroke_color: color)
           end
 
           def visit_setcmykcolor(op, _ctx)
-            color = Postscript::Color.cmyk(op.cyan.to_f, op.magenta.to_f,
+            color = Eikogram::Postscript::Color.cmyk(op.cyan.to_f, op.magenta.to_f,
                                            op.yellow.to_f, op.key.to_f)
             @graphics.update(fill_color: color, stroke_color: color)
           end
@@ -30,33 +30,27 @@ module Eikogram
             @graphics.update(fill_color: color, stroke_color: color)
           end
 
-          # Colour spaces, patterns and shading are not rendered. Each is a
-          # declared loss; the current paint is left unchanged.
-          def visit_setcolorspace(_op, _ctx)
-            @stack.pop
-            record_color_loss("setcolorspace", "colour space ignored; current colour kept")
+          # eikogram-postscript models these as typed operators. postsvg does
+          # not render them yet, so route them through the unhandled-operator
+          # path (ledger entry and SVG comment), as the previous
+          # UnknownOperator nodes did.
+          def visit_setcolorspace(op, ctx)
+            visit_unknown(op, ctx)
           end
 
-          def visit_setcolor(_op, _ctx)
-            record_color_loss("setcolor", "colour components ignored; current colour kept")
+          def visit_setcolor(op, ctx)
+            visit_unknown(op, ctx)
           end
 
-          def visit_setpattern(_op, _ctx)
-            record_color_loss("setpattern", "pattern paint ignored; current colour kept")
+          def visit_setpattern(op, ctx)
+            visit_unknown(op, ctx)
           end
 
-          def visit_shfill(_op, _ctx)
-            @stack.pop
-            record_color_loss("shfill", "shading fill omitted")
+          def visit_shfill(op, ctx)
+            visit_unknown(op, ctx)
           end
 
           private
-
-          def record_color_loss(feature, detail)
-            @ledger.record(direction: :ps_to_svg, feature: feature,
-                           kind: :dropped, detail: detail)
-            @builder.comment("unhandled operator: #{feature}")
-          end
 
           # HSB to RGB. Standard algorithm.
           def hsb_to_color(h, s, v)
@@ -77,7 +71,7 @@ module Eikogram
               when 4 then [t, p, v]
               else        [v, p, q]
               end
-            Postscript::Color.rgb(r, g, b)
+            Eikogram::Postscript::Color.rgb(r, g, b)
           end
         end
       end

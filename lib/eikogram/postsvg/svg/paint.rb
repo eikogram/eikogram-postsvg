@@ -16,7 +16,7 @@ module Eikogram
           end
 
           color = begin
-            ::Postscript::Color.parse(text.to_s)
+            ::Eikogram::Postscript::Color.parse(text.to_s)
           rescue ArgumentError
             nil
           end
