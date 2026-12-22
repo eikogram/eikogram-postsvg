@@ -37,7 +37,7 @@ module Eikogram
         open_svg
         wrap_y_flip do
           visitor.visit_program(program)
-        rescue Postscript::QuitSignal
+        rescue Eikogram::Postscript::QuitSignal
           # PS +quit+ ends program execution; suppress and finalize SVG.
         end
         builder.close_svg
