@@ -2,8 +2,5 @@
 
 eval_gemfile "../../Gemfile"
 
-# Match compiler_version in postscript's vendored grammars/postscript.json.
+# Match compiler_version in eikogram-postscript's vendored grammars/postscript.json.
 gem "parsanol", "1.5.15"
-# Pinned to the last pre-rename commit: the postscript gem is still published as
-# `postscript` (namespace Postscript); eikogram-postscript is not on RubyGems yet.
-gem "postscript", git: "https://github.com/eikogram/eikogram-postscript-ruby.git", ref: "54b8e6f9b0ef5e0e485f787426e6e964529e2d39"
