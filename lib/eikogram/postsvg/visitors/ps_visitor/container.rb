@@ -117,7 +117,7 @@ module Eikogram
                 descend_into_procedure(body)
               end
             end
-          rescue Postscript::ExitSignal
+          rescue Eikogram::Postscript::ExitSignal
             nil
           end
 
