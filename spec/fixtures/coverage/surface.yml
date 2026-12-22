@@ -5,8 +5,8 @@ dsc_comments:
   - "%%HiResBoundingBox"
   total: 2
 ps_operators:
-  handled: 127
-  total: 127
+  handled: 131
+  total: 131
   keywords:
     ISOLatin1Encoding: visit_unknown
     StandardEncoding: visit_unknown
@@ -107,6 +107,8 @@ ps_operators:
     scalefont: visit_scalefont
     search: visit_search
     setcmykcolor: visit_setcmykcolor
+    setcolor: visit_setcolor
+    setcolorspace: visit_setcolorspace
     setdash: visit_setdash
     setfont: visit_setfont
     setgray: visit_setgray
@@ -116,7 +118,9 @@ ps_operators:
     setlinewidth: visit_setlinewidth
     setmatrix: visit_setmatrix
     setmiterlimit: visit_setmiterlimit
+    setpattern: visit_setpattern
     setrgbcolor: visit_setrgbcolor
+    shfill: visit_shfill
     show: visit_show
     showpage: visit_showpage
     sin: visit_sin
