@@ -18,7 +18,7 @@ RSpec.describe Eikogram::Postsvg::FontMetrics do
   end
 
   def render(ps, **options)
-    renderer = Eikogram::Postsvg::Renderer.new(Postscript::Source.parse(ps), Eikogram::Postsvg::Options.new(**options))
+    renderer = Eikogram::Postsvg::Renderer.new(Eikogram::Postscript::Source.parse(ps), Eikogram::Postsvg::Options.new(**options))
     renderer.call
     renderer
   end
