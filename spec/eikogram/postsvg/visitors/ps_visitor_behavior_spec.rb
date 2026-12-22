@@ -4,7 +4,7 @@ require "spec_helper"
 
 RSpec.describe "PsVisitor arithmetic behavior" do
   def evaluate(ps_body)
-    program = Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\nshowpage\n")
+    program = Eikogram::Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\nshowpage\n")
     builder = Eikogram::Postsvg::SvgBuilder.new
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: builder)
     visitor.visit_program(program)
@@ -81,7 +81,7 @@ end
 
 RSpec.describe "PsVisitor boolean behavior" do
   def evaluate(ps_body)
-    program = Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
+    program = Eikogram::Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
     visitor.visit_program(program)
     visitor
@@ -103,7 +103,7 @@ end
 
 RSpec.describe "PsVisitor control flow behavior" do
   def evaluate(ps_body)
-    program = Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
+    program = Eikogram::Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
     visitor.visit_program(program)
     visitor
@@ -140,7 +140,7 @@ end
 
 RSpec.describe "PsVisitor dictionary behavior" do
   def evaluate(ps_body)
-    program = Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
+    program = Eikogram::Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
     visitor.visit_program(program)
     visitor
@@ -149,7 +149,7 @@ RSpec.describe "PsVisitor dictionary behavior" do
   it "def and load round-trip a value" do
     v = evaluate("/foo 42 def /foo load")
     # Stored value is a Number wrapper; visitor pushes it as-is.
-    expect(v.stack.last).to be_a(Postscript::Model::Literals::Number)
+    expect(v.stack.last).to be_a(Eikogram::Postscript::Model::Literals::Number)
     expect(v.stack.last.value).to eq(42)
   end
 
@@ -205,7 +205,7 @@ end
 
 RSpec.describe "PsVisitor container behavior" do
   def evaluate(ps_body)
-    program = Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
+    program = Eikogram::Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
     visitor.visit_program(program)
     visitor
@@ -225,7 +225,7 @@ RSpec.describe "PsVisitor container behavior" do
   end
 
   it "rejects negative array sizes" do
-    expect { evaluate("-1 array") }.to raise_error(Postscript::RenderError, "array: invalid size")
+    expect { evaluate("-1 array") }.to raise_error(Eikogram::Postscript::RenderError, "array: invalid size")
   end
 
   it "concatenates a runtime matrix inside a bound procedure" do
@@ -251,7 +251,7 @@ end
 
 RSpec.describe "PsVisitor font behavior" do
   def evaluate(ps_body)
-    program = Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
+    program = Eikogram::Postscript::Source.parse("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 100 100\n#{ps_body}\n")
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
     visitor.visit_program(program)
     visitor

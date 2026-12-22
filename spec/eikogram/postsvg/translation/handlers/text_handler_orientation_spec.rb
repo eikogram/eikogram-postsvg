@@ -17,10 +17,10 @@ RSpec.describe Eikogram::Postsvg::Translation::Handlers::TextHandler do
   # Inspect the executed PS state before show, rather than the SVG renderer:
   # its text output discards the CTM's effect on glyph orientation.
   def text_points(svg, eps:)
-    program = Postscript::Source.parse(Eikogram::Postsvg.to_ps(svg, eps: eps))
+    program = Eikogram::Postscript::Source.parse(Eikogram::Postsvg.to_ps(svg, eps: eps))
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
     program.body.each do |statement|
-      break if statement.is_a?(Postscript::Model::Operators::Font::Show)
+      break if statement.is_a?(Eikogram::Postscript::Model::Operators::Font::Show)
 
       statement.accept(visitor, nil)
     end

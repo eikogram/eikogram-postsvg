@@ -13,10 +13,11 @@ module Eikogram
             "DeviceCMYK" => [:cmyk, 4],
           }.freeze
 
-          # Level 2/3 color operators. The released postscript parser may
-          # leave these as UnknownOperator; PsVisitor#visit_unknown routes
-          # them here. Their operands are always read from the runtime
-          # stack, because the AST builder keeps every literal in the body.
+          # Level 2/3 color operators. eikogram-postscript emits them as typed
+          # operators; a parser that leaves them as UnknownOperator is routed
+          # here by PsVisitor#visit_unknown. Their operands are always read
+          # from the runtime stack, because the AST builder keeps every
+          # literal in the body.
           RUNTIME_KEYWORDS = %w[setcolorspace setcolor setpattern shfill].freeze
 
           # Component counts of the CIE-based spaces, which have no sRGB
@@ -37,7 +38,7 @@ module Eikogram
             when "Indexed", "Separation", "DeviceN"
               initial = Array.new(component_count(space)) { color_family(space) == "Indexed" ? 0 : 1.0 }
               set_paint(space_color(space, initial, "setcolorspace"), color_space: space)
-            else set_paint(Postscript::Color::BLACK, color_space: space)
+            else set_paint(Eikogram::Postscript::Color::BLACK, color_space: space)
             end
           end
 
@@ -78,13 +79,13 @@ module Eikogram
           end
 
           def visit_setgray(op, _ctx)
-            color = Postscript::Color.gray(op.gray.to_f)
+            color = Eikogram::Postscript::Color.gray(op.gray.to_f)
             set_paint(color, color_space: "DeviceGray")
           end
 
           def visit_setrgbcolor(op, _ctx)
-            color = Postscript::Color.rgb(op.red.to_f, op.green.to_f,
-                                          op.blue.to_f)
+            color = Eikogram::Postscript::Color.rgb(op.red.to_f, op.green.to_f,
+                                                    op.blue.to_f)
             set_paint(color, color_space: "DeviceRGB")
           end
 
@@ -160,7 +161,7 @@ module Eikogram
               record_color_loss(feature, "DeviceCMYK: converting to sRGB")
             end
             values = Array.new(arity) { |index| components[index].to_f.clamp(0, 1) }
-            Postscript::Color.public_send(method, *values)
+            Eikogram::Postscript::Color.public_send(method, *values)
           end
 
           def indexed_color(space, index, feature, record_tint)
@@ -189,7 +190,7 @@ module Eikogram
               record_none_space(space, feature) if record_tint
               return nil
             end
-            return Postscript::Color.gray(1 - components.first.to_f.clamp(0, 1)) if names == ["All"]
+            return Eikogram::Postscript::Color.gray(1 - components.first.to_f.clamp(0, 1)) if names == ["All"]
 
             _, _, alternate, procedure = space
             values = procedure_components(procedure, components, component_count(alternate))
@@ -205,7 +206,7 @@ module Eikogram
 
           def unsupported_tint(space, label, feature, record_tint)
             @failed_tint_spaces ||= {}
-            return Postscript::Color::BLACK if !record_tint && @failed_tint_spaces[space]
+            return Eikogram::Postscript::Color::BLACK if !record_tint && @failed_tint_spaces[space]
 
             @failed_tint_spaces[space] = true
             unsupported_paint(feature, "tint transform for #{label}", "black")
@@ -236,7 +237,8 @@ module Eikogram
             return unless evaluator.ledger.entries.empty?
 
             result if result.length == count && result.all? { |value| finite_component?(value) }
-          rescue Postscript::RenderError, Postscript::ExitSignal, Postscript::QuitSignal
+          rescue Eikogram::Postscript::RenderError, Eikogram::Postscript::ExitSignal,
+                 Eikogram::Postscript::QuitSignal
             nil
           end
 
@@ -366,7 +368,7 @@ module Eikogram
 
           # Inside a literal array, true is a Boolean::True operator node.
           def extend_flag?(flag)
-            flag == true || flag.is_a?(Postscript::Model::Operators::Boolean::True)
+            flag == true || flag.is_a?(Eikogram::Postscript::Model::Operators::Boolean::True)
           end
 
           def shading_domain(shading)
@@ -402,7 +404,7 @@ module Eikogram
 
           def unsupported_paint(feature, label, fallback)
             record_color_loss(feature, "unsupported #{label}: using #{fallback}")
-            fallback == "black" ? Postscript::Color::BLACK : @graphics.current.fill_color
+            fallback == "black" ? Eikogram::Postscript::Color::BLACK : @graphics.current.fill_color
           end
 
           def record_color_loss(feature, detail)
@@ -429,7 +431,7 @@ module Eikogram
               when 4 then [t, p, v]
               else        [v, p, q]
               end
-            Postscript::Color.rgb(r, g, b)
+            Eikogram::Postscript::Color.rgb(r, g, b)
           end
         end
       end

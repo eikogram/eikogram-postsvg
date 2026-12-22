@@ -198,7 +198,7 @@ module Eikogram
               y: -screen_pos[:y],
               font_family: @graphics.current.font_name,
               font_size: @graphics.current.font_size,
-              color: color || Postscript::Color::BLACK,
+              color: color || Eikogram::Postscript::Color::BLACK,
               transform: "scale(1 -1)",
             )
           end

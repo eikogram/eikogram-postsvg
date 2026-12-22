@@ -10,7 +10,7 @@ fixtures:
     sha256: 94bd571544e0c879647ef9d84939bdeaccc0863aa9965e8f89e5e37f58f9e823
   ps2svg/new_tests/03_clipping.ps:
     status: error
-    class: Postscript::RenderError
+    class: Eikogram::Postscript::RenderError
     message: 'for: zero increment'
   ps2svg/new_tests/04_text_fonts.ps:
     status: ok
@@ -42,7 +42,7 @@ fixtures:
     sha256: 3782f971f7e4f26b57091f0823517fa2af297c59ed63c5093894c849a0e96ae9
   ps2svg/new_tests/11_level2_level3.ps:
     status: error
-    class: Postscript::SyntaxError
+    class: Eikogram::Postscript::SyntaxError
     message: unbalanced array_close
   ps2svg/new_tests/12_full_feature_test.ps:
     status: ok

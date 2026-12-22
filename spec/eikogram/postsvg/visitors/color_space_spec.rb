@@ -9,7 +9,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
   # ledger, so each example sees only its color-space entries.
   def render(source)
     header = source.include?("%%BoundingBox") ? "" : "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 200 200\n"
-    Eikogram::Postsvg::Renderer.call_with_ledger(Postscript::Source.parse(header + source))
+    Eikogram::Postsvg::Renderer.call_with_ledger(Eikogram::Postscript::Source.parse(header + source))
   end
 
   it "renders the device colors in the color shading fixture" do
@@ -174,7 +174,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
   }.each do |family, prefix|
     it "consumes every #{family} component in setcolor" do
       visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
-      visitor.visit_program(Postscript::Source.parse(prefix))
+      visitor.visit_program(Eikogram::Postscript::Source.parse(prefix))
 
       expect(visitor.stack).to eq([30, 30])
       expect(visitor.ledger.entries).to contain_exactly(

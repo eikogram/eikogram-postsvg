@@ -4,7 +4,7 @@ require "spec_helper"
 
 RSpec.describe "shfill paint extents" do # rubocop:disable RSpec/DescribeClass
   def render_shading(type, coords, extra = "", prefix = "")
-    Eikogram::Postsvg::Renderer.call_with_ledger(Postscript::Source.parse(<<~PS))
+    Eikogram::Postsvg::Renderer.call_with_ledger(Eikogram::Postscript::Source.parse(<<~PS))
       %!PS-Adobe-3.0
       %%BoundingBox: 0 0 400 400
       1 0 0 setrgbcolor newpath 0 0 moveto 400 0 lineto 400 400 lineto 0 400 lineto closepath fill
@@ -104,7 +104,7 @@ RSpec.describe "shfill paint extents" do # rubocop:disable RSpec/DescribeClass
   it "bounds both shadings in example_full so its earlier shapes remain visible" do
     fixture = File.expand_path("../../../fixtures/ps2svg/example_full.ps", __dir__)
     source = File.binread(fixture).force_encoding("UTF-8").scrub
-    svg, ledger = Eikogram::Postsvg::Renderer.call_with_ledger(Postscript::Source.parse(source))
+    svg, ledger = Eikogram::Postsvg::Renderer.call_with_ledger(Eikogram::Postscript::Source.parse(source))
 
     expect(svg.scan(/<g clip-path="url\(#clip\d+\)">\n<path[^>]+fill="url\(#grad\d+\)"/).length).to eq(2)
     expect(svg).to include('d="M 280 40 A 30 30 0 1 1 220 40 A 30 30 0 1 1 280 40 Z"')

@@ -366,16 +366,16 @@ Do not edit goldens by hand or regenerate them merely to silence a regression.
 For `postscript#4` parser parity, the test-support hook
 `RoundTrip::Harness.call(svg, parser: candidate_parser)` accepts a callable
 that receives serialized PS source and returns a compatible program. It
-defaults to `Postscript::Source.parse` and returns an empty diff on a match,
+defaults to `Eikogram::Postscript::Source.parse` and returns an empty diff on a match,
 or indexed expected/actual normalized records on a mismatch. This lets a
 candidate parser reuse the same model contract without changing the public
 conversion API.
 
 The model contract also runs every manifest fixture with
-`Postscript::Source.parse(source, engine: :native)`, comparing normalized
+`Eikogram::Postscript::Source.parse(source, engine: :native)`, comparing normalized
 programs against both Ruby parsing and the emitted model. Run it with
 `bundle exec rspec spec/eikogram/postsvg/round_trip_contract_spec.rb --tag native`.
-When the installed postscript lacks the native API or its optional parsanol
+When the installed eikogram-postscript lacks the native API or its optional parsanol
 native engine is unavailable, examples skip with an explicit reason. These
 skips do not establish native parity; see
 `spec/fixtures/round_trip/README.adoc` for prerequisites and marker behavior.

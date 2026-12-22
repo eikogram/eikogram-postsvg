@@ -39,14 +39,14 @@ module Eikogram
             [count.to_i, LOOP_LIMIT].min.times do
               descend_into_procedure(body)
             end
-          rescue Postscript::ExitSignal
+          rescue Eikogram::Postscript::ExitSignal
             nil
           end
 
           def visit_loop(_op, _ctx)
             body = @stack.pop
             LOOP_LIMIT.times { descend_into_procedure(body) }
-          rescue Postscript::ExitSignal
+          rescue Eikogram::Postscript::ExitSignal
             nil
           end
 
@@ -66,16 +66,16 @@ module Eikogram
               value += increment
               iteration += 1
             end
-          rescue Postscript::ExitSignal
+          rescue Eikogram::Postscript::ExitSignal
             nil
           end
 
           def visit_exit(_op, _ctx)
-            raise Postscript::ExitSignal
+            raise Eikogram::Postscript::ExitSignal
           end
 
           def visit_quit(_op, _ctx)
-            raise Postscript::QuitSignal
+            raise Eikogram::Postscript::QuitSignal
           end
 
           def visit_exec(_op, _ctx)
