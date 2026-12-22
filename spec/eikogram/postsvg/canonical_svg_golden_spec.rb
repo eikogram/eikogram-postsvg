@@ -54,7 +54,7 @@ RSpec.describe "canonical SVG goldens", :canonical do # rubocop:disable RSpec/De
   it "starts ID numbering at one in each fresh SVG builder" do
     source = read_fixture("ps2svg/new_tests/12_full_feature_test.ps")
     renderers = Array.new(2) do
-      Eikogram::Postsvg::Renderer.new(Postscript::Source.parse(source), Eikogram::Postsvg::Options.new)
+      Eikogram::Postsvg::Renderer.new(Eikogram::Postscript::Source.parse(source), Eikogram::Postsvg::Options.new)
     end
     first, second = renderers
     outputs = renderers.map(&:call)
