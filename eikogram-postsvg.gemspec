@@ -35,9 +35,9 @@ Gem::Specification.new do |spec|
   spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
   spec.require_paths = ["lib"]
 
+  spec.add_dependency "eikogram-postscript", "~> 0.2"
   spec.add_dependency "fontisan", "~> 0.4.48"
   spec.add_dependency "leptris", ">= 1.9.399.0"
   spec.add_dependency "parslet"
-  spec.add_dependency "postscript", "~> 0.2"
   spec.add_dependency "thor"
 end

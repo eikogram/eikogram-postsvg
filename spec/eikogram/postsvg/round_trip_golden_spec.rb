@@ -7,12 +7,12 @@ RSpec.describe "round-trip emitted PostScript goldens" do # rubocop:disable RSpe
   let(:root) { File.expand_path("../../fixtures/round_trip", __dir__) }
   # The header names the emitting versions, so a version bump would
   # otherwise invalidate every golden. Two lines carry one: the Title line
-  # names this gem, the Creator line the `postscript` gem that serializes the
-  # program. That dependency is resolved fresh on every CI run (`~> 0.2` in
-  # the gemspec, no committed lock), so its version moves without any change
-  # here. Compare both lines separately.
+  # names this gem, the Creator line the `eikogram-postscript` gem that
+  # serializes the program. That dependency is resolved fresh on every CI run
+  # (`~> 0.2` in the gemspec, no committed lock), so its version moves without
+  # any change here. Compare both lines separately.
   let(:title_line) { /^(%%Title: Translated by Eikogram::Postsvg ).*$/ }
-  let(:creator_line) { /^(%%Creator: Postscript ).*$/ }
+  let(:creator_line) { /^(%%Creator: Eikogram::Postscript ).*$/ }
 
   # Both version lines are stripped for the byte comparison and asserted
   # exactly below, so the goldens pin the emitted program rather than the
@@ -45,7 +45,7 @@ RSpec.describe "round-trip emitted PostScript goldens" do # rubocop:disable RSpe
             "%%Title: Translated by Eikogram::Postsvg #{Eikogram::Postsvg::VERSION}",
           )
           expect(actual[creator_line]).to eq(
-            "%%Creator: Postscript #{Postscript::VERSION}",
+            "%%Creator: Eikogram::Postscript #{Eikogram::Postscript::VERSION}",
           )
         end
       end

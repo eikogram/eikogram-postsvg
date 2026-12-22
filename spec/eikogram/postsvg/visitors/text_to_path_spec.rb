@@ -131,7 +131,7 @@ RSpec.describe "Text to path" do # rubocop:disable RSpec/DescribeClass
 
   it "passes the renderer options to its visitor" do
     options = Eikogram::Postsvg::Options.new(text: :path, fonts: fonts)
-    renderer = Eikogram::Postsvg::Renderer.new(Postscript::Source.parse(source("(A) show")), options)
+    renderer = Eikogram::Postsvg::Renderer.new(Eikogram::Postscript::Source.parse(source("(A) show")), options)
 
     expect(renderer.visitor.options).to equal(options)
   end
@@ -169,7 +169,7 @@ RSpec.describe "Text to path" do # rubocop:disable RSpec/DescribeClass
   it "advances the current point and returns the scaled string width" do
     options = Eikogram::Postsvg::Options.new(text: :path, fonts: fonts)
     renderer = Eikogram::Postsvg::Renderer.new(
-      Postscript::Source.parse(source("(A A) show currentpoint (A A) stringwidth")),
+      Eikogram::Postscript::Source.parse(source("(A A) show currentpoint (A A) stringwidth")),
       options,
     )
     renderer.call
@@ -186,7 +186,7 @@ RSpec.describe "Text to path" do # rubocop:disable RSpec/DescribeClass
   }.each do |transform, position|
     it "preserves the device current point across #{transform}" do
       renderer = Eikogram::Postsvg::Renderer.new(
-        Postscript::Source.parse(source("#{transform} currentpoint (A) show currentpoint")),
+        Eikogram::Postscript::Source.parse(source("#{transform} currentpoint (A) show currentpoint")),
         Eikogram::Postsvg::Options.new(text: :path, fonts: fonts),
       )
       renderer.call
@@ -227,7 +227,7 @@ RSpec.describe "Text to path" do # rubocop:disable RSpec/DescribeClass
 
   it "keeps relative moves and restored points in the active user coordinates" do
     renderer = Eikogram::Postsvg::Renderer.new(
-      Postscript::Source.parse(source("gsave 2 3 scale 1 2 rmoveto currentpoint grestore currentpoint")),
+      Eikogram::Postscript::Source.parse(source("gsave 2 3 scale 1 2 rmoveto currentpoint grestore currentpoint")),
       Eikogram::Postsvg::Options.new,
     )
     renderer.call
@@ -236,12 +236,10 @@ RSpec.describe "Text to path" do # rubocop:disable RSpec/DescribeClass
   end
 
   it "preserves relative path segments when returning to the original matrix" do
-    renderer = Eikogram::Postsvg::Renderer.new(
-      Postscript::Source.parse(source(
-                                 "2 3 scale 1 2 rmoveto 4 5 rlineto [1 0 0 1 0 0] setmatrix currentpoint stroke",
-                               )),
-      Eikogram::Postsvg::Options.new,
+    parsed = Eikogram::Postscript::Source.parse(
+      source("2 3 scale 1 2 rmoveto 4 5 rlineto [1 0 0 1 0 0] setmatrix currentpoint stroke"),
     )
+    renderer = Eikogram::Postsvg::Renderer.new(parsed, Eikogram::Postsvg::Options.new)
     svg = renderer.call
 
     expect(renderer.visitor.stack.last(2)).to eq([20.0, 36.0])
@@ -250,7 +248,7 @@ RSpec.describe "Text to path" do # rubocop:disable RSpec/DescribeClass
 
   it "advances from the preserved endpoint after a second transform change" do
     renderer = Eikogram::Postsvg::Renderer.new(
-      Postscript::Source.parse(source("2 3 scale (A) show 2 1 scale (A) show currentpoint")),
+      Eikogram::Postscript::Source.parse(source("2 3 scale (A) show 2 1 scale (A) show currentpoint")),
       Eikogram::Postsvg::Options.new(text: :path, fonts: fonts),
     )
     renderer.call
@@ -290,13 +288,13 @@ RSpec.describe "Text to path" do # rubocop:disable RSpec/DescribeClass
     ["show", "false charpath"].each do |operator|
       it "consumes the hex string and uses real advances for #{operator} and stringwidth" do
         renderer = Eikogram::Postsvg::Renderer.new(
-          Postscript::Source.parse(source("<412041> #{operator} currentpoint <412041> stringwidth")),
+          Eikogram::Postscript::Source.parse(source("<412041> #{operator} currentpoint <412041> stringwidth")),
           Eikogram::Postsvg::Options.new(text: :path, fonts: fonts),
         )
         renderer.call
 
         expect(renderer.visitor.stack.last(4)).to eq([39.0, 15.0, 29.0, 0])
-        expect(renderer.visitor.stack.grep(Postscript::Model::Literals::HexLiteral)).to be_empty
+        expect(renderer.visitor.stack.grep(Eikogram::Postscript::Model::Literals::HexLiteral)).to be_empty
       end
     end
 

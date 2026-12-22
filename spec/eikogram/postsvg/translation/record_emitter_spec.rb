@@ -45,7 +45,7 @@ RSpec.describe Eikogram::Postsvg::Translation::RecordEmitter do
     SVG
 
     ps = Eikogram::Postsvg.to_ps(svg)
-    moves = Postscript::Source.parse(ps).body.grep(Postscript::Model::Operators::Path::Rmoveto)
+    moves = Eikogram::Postscript::Source.parse(ps).body.grep(Eikogram::Postscript::Model::Operators::Path::Rmoveto)
 
     expect(ps).to match(/5\s+-3\s+rmoveto/)
     expect(moves.map { |move| [move.dx, move.dy] }).to eq([[5, -3]])
