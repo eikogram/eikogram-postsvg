@@ -87,11 +87,11 @@ RSpec.describe Eikogram::Postsvg::Error do
     let(:lib_dir) { File.expand_path("../../../lib", __dir__) }
 
     def run_ruby(script)
-      Open3.capture2e(Gem.ruby, "-I", lib_dir, "-e", script)
+      Open3.capture3(Gem.ruby, "-I", lib_dir, "-e", script)
     end
 
     it "rescues Eikogram::Postsvg::Error after require 'eikogram/postsvg'" do
-      output, status = run_ruby(<<~RUBY)
+      stdout, _stderr, status = run_ruby(<<~RUBY)
         require "eikogram/postsvg"
         begin
           Eikogram::Postsvg.to_svg("%%BoundingBox: 0 0 10 10\\n{{{")
@@ -101,17 +101,17 @@ RSpec.describe Eikogram::Postsvg::Error do
       RUBY
 
       expect(status.success?).to be(true)
-      expect(output).to eq("rescued\n")
+      expect(stdout).to eq("rescued\n")
     end
 
     it "defines Eikogram::Postsvg::Error after a standalone require" do
-      output, status = run_ruby(<<~RUBY)
+      stdout, _stderr, status = run_ruby(<<~RUBY)
         require "eikogram/postsvg/errors"
         print Eikogram::Postsvg::Error < StandardError
       RUBY
 
       expect(status.success?).to be(true)
-      expect(output).to eq("true")
+      expect(stdout).to eq("true")
     end
   end
 end
