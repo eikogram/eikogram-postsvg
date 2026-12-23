@@ -4,6 +4,15 @@ All notable changes to Eikogram::Postsvg will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.2] — 2026-12-22
+
+### Changed — 2026-12-22
+
+* The gem is renamed from `postsvg` to `eikogram-postsvg`: the module is
+  `Eikogram::Postsvg`, and the executable is `eikogram-postsvg`.
+* Depend on `eikogram-postscript` instead of the retired `postscript` gem
+  and use the `Eikogram::Postscript` namespace.
+
 ### Added — 2026-12-14
 
 **Conversion loss ledger, report and strict mode.**
