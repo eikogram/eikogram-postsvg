@@ -3,7 +3,7 @@
 
 == Purpose
 
-This section provides comprehensive documentation for the Postsvg command-line interface. Learn how to use the `postsvg` command for file conversion, batch processing, and validation.
+This section provides comprehensive documentation for the Eikogram::Postsvg command-line interface. Learn how to use the `postsvg` command for file conversion, batch processing, and validation.
 
 == References
 
@@ -34,7 +34,7 @@ link:cli-reference/check-command.adoc[**check Command**]::
 Validate PostScript/EPS files with multiple validation levels and output formats.
 
 link:cli-reference/version-command.adoc[**version Command**]::
-Display the Postsvg version number.
+Display the Eikogram::Postsvg version number.
 
 link:cli-reference/cli-options.adoc[**CLI Options Reference**]::
 Complete reference for all CLI options and flags.
@@ -168,7 +168,7 @@ done
 
 == Exit Codes
 
-All Postsvg commands use standard Unix exit codes:
+All Eikogram::Postsvg commands use standard Unix exit codes:
 
 [cols="1,4"]
 |===
@@ -269,7 +269,7 @@ Found 3 file(s) to convert
 
 == Environment Variables
 
-Postsvg respects standard Ruby environment variables:
+Eikogram::Postsvg respects standard Ruby environment variables:
 
 **RUBY_VERSION**:: Minimum Ruby 2.7 required
 **RUBYOPT**:: Ruby interpreter options
@@ -299,7 +299,7 @@ chmod +x $(which postsvg)
 gem update postsvg
 
 # Or specify version
-gem install postsvg -v '0.1.0'
+gem install eikogram-postsvg -v '0.1.0'
 ----
 
 == Next Steps

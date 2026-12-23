@@ -8,12 +8,12 @@ on:
     - cron: "17 3 * * *"
   pull_request:
     paths:
-      - "lib/postsvg.rb"
-      - "lib/postsvg/**"
-      - "postsvg.gemspec"
+      - "lib/eikogram/postsvg.rb"
+      - "lib/eikogram/postsvg/**"
+      - "eikogram-postsvg.gemspec"
       - "Gemfile"
-      - "spec/postsvg/fuzz/**"
-      - "spec/support/postsvg_fuzz.rb"
+      - "spec/eikogram/postsvg/fuzz/**"
+      - "spec/support/eikogram_postsvg_fuzz.rb"
       - ".github/workflows/fuzz.yml"
 
 jobs:
@@ -26,6 +26,6 @@ jobs:
         with:
           ruby-version: "3.4"
           bundler-cache: true
-      - run: bundle exec rspec spec/postsvg/fuzz/converter_fuzz_spec.rb
+      - run: bundle exec rspec spec/eikogram/postsvg/fuzz/converter_fuzz_spec.rb
         env:
           POSTSVG_ITERATIONS: ${{ github.event_name == 'schedule' && '2000' || '100' }}

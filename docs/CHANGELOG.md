@@ -1,6 +1,6 @@
 # Documentation Changelog
 
-All notable changes to the Postsvg documentation will be documented in this file.
+All notable changes to the Eikogram::Postsvg documentation will be documented in this file.
 
 ## [Unreleased]
 

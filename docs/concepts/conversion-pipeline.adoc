@@ -4,7 +4,7 @@
 
 == Purpose
 
-This document provides a detailed explanation of Postsvg's three-stage conversion pipeline that transforms PostScript into SVG. Understanding this pipeline is essential for comprehending how Postsvg processes PostScript commands and generates standards-compliant SVG output.
+This document provides a detailed explanation of Eikogram::Postsvg's three-stage conversion pipeline that transforms PostScript into SVG. Understanding this pipeline is essential for comprehending how Eikogram::Postsvg processes PostScript commands and generates standards-compliant SVG output.
 
 == References
 
@@ -112,7 +112,7 @@ Tokenization (also called lexical analysis) breaks the PostScript source into me
 
 === Token Types
 
-The [`Tokenizer`](../../lib/postsvg/tokenizer.rb:8) recognizes these token types:
+The [`Tokenizer`](../../lib/eikogram/postsvg/tokenizer.rb:8) recognizes these token types:
 
 **Numeric Tokens**::
 Numbers in PostScript can be integers or floating-point values.
@@ -255,14 +255,14 @@ The comment is stripped; only the command tokens remain.
 
 === Tokenizer Implementation
 
-The tokenizer is implemented in [`lib/postsvg/tokenizer.rb`](../../lib/postsvg/tokenizer.rb:1).
+The tokenizer is implemented in [`lib/eikogram/postsvg/tokenizer.rb`](../../lib/eikogram/postsvg/tokenizer.rb:1).
 
 .Using the Tokenizer
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_code = <<~PS
   newpath
@@ -273,7 +273,7 @@ ps_code = <<~PS
   fill
 PS
 
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 tokens.each do |token|
   puts "#{token[:type].ljust(10)} → #{token[:value]}"
@@ -353,7 +353,7 @@ Step 5: Execute 'mul'
 
 === Execution Context
 
-The [`ExecutionContext`](../../lib/postsvg/execution_context.rb:9) maintains the runtime state:
+The [`ExecutionContext`](../../lib/eikogram/postsvg/execution_context.rb:9) maintains the runtime state:
 
 **Operand Stack**:: Values waiting for operators
 **Dictionary Stack**:: Variable definitions and scopes
@@ -398,11 +398,11 @@ Each PostScript operator is implemented as a command object following the Comman
 .Command Pattern Example
 [example]
 ====
-The `moveto` operator is implemented in [`lib/postsvg/commands/path/moveto.rb`](../../lib/postsvg/commands/path/moveto.rb:1):
+The `moveto` operator is implemented in [`lib/eikogram/postsvg/commands/path/moveto.rb`](../../lib/eikogram/postsvg/commands/path/moveto.rb:1):
 
 [source,ruby]
 ----
-module Postsvg
+module Eikogram::Postsvg
   module Commands
     module Path
       class Moveto < Base
@@ -427,14 +427,14 @@ When the interpreter encounters a `moveto` token:
 
 === Interpreter Implementation
 
-The interpreter is implemented in [`lib/postsvg/interpreter.rb`](../../lib/postsvg/interpreter.rb:1).
+The interpreter is implemented in [`lib/eikogram/postsvg/interpreter.rb`](../../lib/eikogram/postsvg/interpreter.rb:1).
 
 .Interpreting PostScript
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # PostScript code
 ps_code = <<~PS
@@ -449,10 +449,10 @@ ps_code = <<~PS
 PS
 
 # Tokenize
-tokens = Postsvg::Tokenizer.tokenize(ps_code)
+tokens = Eikogram::Postsvg::Tokenizer.tokenize(ps_code)
 
 # Interpret
-interpreter = Postsvg::Interpreter.new
+interpreter = Eikogram::Postsvg::Interpreter.new
 bbox = { llx: 0, lly: 0, urx: 300, ury: 300, width: 300, height: 300 }
 result = interpreter.interpret(tokens, bbox)
 
@@ -670,17 +670,17 @@ Graphics state attributes become SVG style attributes:
 
 === SVG Generator Implementation
 
-The generator is implemented in [`lib/postsvg/svg_generator.rb`](../../lib/postsvg/svg_generator.rb:1).
+The generator is implemented in [`lib/eikogram/postsvg/svg_generator.rb`](../../lib/eikogram/postsvg/svg_generator.rb:1).
 
 .Using the SVG Generator
 [example]
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # The generator is used internally by the interpreter
-generator = Postsvg::SvgGenerator.new
+generator = Eikogram::Postsvg::SvgGenerator.new
 
 # Add paths during interpretation
 generator.add_path(
@@ -804,10 +804,10 @@ Fails immediately on unknown operators or execution errors.
 +
 [source,ruby]
 ----
-interpreter = Postsvg::Interpreter.new(strict_mode: true)
+interpreter = Eikogram::Postsvg::Interpreter.new(strict_mode: true)
 begin
   result = interpreter.interpret(tokens, bbox)
-rescue Postsvg::UnsupportedOperatorError => e
+rescue Eikogram::Postsvg::UnsupportedOperatorError => e
   puts "Unsupported: #{e.message}"
 end
 ----
@@ -817,7 +817,7 @@ Continues processing, adding SVG comments for errors.
 +
 [source,ruby]
 ----
-interpreter = Postsvg::Interpreter.new(strict_mode: false)
+interpreter = Eikogram::Postsvg::Interpreter.new(strict_mode: false)
 result = interpreter.interpret(tokens, bbox)
 # SVG may contain: <!-- Unhandled operator: customop -->
 ----

@@ -2,6 +2,5 @@
 
 eval_gemfile "../../Gemfile"
 
-# Match compiler_version in postscript's vendored grammars/postscript.json.
+# Match compiler_version in eikogram-postscript's vendored grammars/postscript.json.
 gem "parsanol", "1.5.15"
-gem "postscript", git: "https://github.com/claricle/postscript.git", branch: "main"

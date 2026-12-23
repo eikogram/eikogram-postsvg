@@ -5,7 +5,7 @@
 
 == Purpose
 
-This guide demonstrates the fundamental ways to use Postsvg for converting PostScript and EPS files to SVG format. You'll learn both command-line and Ruby API usage patterns that cover most common use cases.
+This guide demonstrates the fundamental ways to use Eikogram::Postsvg for converting PostScript and EPS files to SVG format. You'll learn both command-line and Ruby API usage patterns that cover most common use cases.
 
 == References
 
@@ -20,7 +20,7 @@ This guide demonstrates the fundamental ways to use Postsvg for converting PostS
 
 **Command-Line Interface (CLI)**:: The `postsvg` command that allows conversion without writing Ruby code.
 
-**Ruby API**:: Programmatic interface for integrating Postsvg into Ruby applications.
+**Ruby API**:: Programmatic interface for integrating Eikogram::Postsvg into Ruby applications.
 
 **PostScript File**:: Text file containing PostScript commands (`.ps` extension).
 
@@ -147,21 +147,21 @@ Convert PostScript content to SVG:
 
 [source,ruby]
 ----
-require 'postsvg' <1>
+require 'eikogram/postsvg' <1>
 
 ps_content = File.read('input.ps') <2>
-svg_content = Postsvg.convert(ps_content) <3>
+svg_content = Eikogram::Postsvg.convert(ps_content) <3>
 
 File.write('output.svg', svg_content) <4>
 ----
-<1> Load the Postsvg library
+<1> Load the Eikogram::Postsvg library
 <2> Read PostScript content
 <3> Convert to SVG
 <4> Save SVG to file
 
 Where,
 
-[`Postsvg.convert(ps_content)`](../../lib/postsvg.rb:13):: Converts PostScript string to SVG string
+[`Eikogram::Postsvg.convert(ps_content)`](../../lib/eikogram/postsvg.rb:13):: Converts PostScript string to SVG string
 
 Returns:: SVG markup as a string
 
@@ -170,7 +170,7 @@ Returns:: SVG markup as a string
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_content = <<~PS
   %!PS-Adobe-3.0 EPSF-3.0
@@ -181,7 +181,7 @@ ps_content = <<~PS
   stroke
 PS
 
-svg = Postsvg.convert(ps_content)
+svg = Eikogram::Postsvg.convert(ps_content)
 puts svg
 # Outputs SVG markup
 ----
@@ -193,15 +193,15 @@ Convert files directly:
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
-Postsvg.convert_file('input.ps', 'output.svg') <1>
+Eikogram::Postsvg.convert_file('input.ps', 'output.svg') <1>
 ----
 <1> Read, convert, and save in one call
 
 Where,
 
-[`Postsvg.convert_file(input_path, output_path)`](../../lib/postsvg.rb:24):: Convert file to file
+[`Eikogram::Postsvg.convert_file(input_path, output_path)`](../../lib/eikogram/postsvg.rb:24):: Convert file to file
 
 `input_path`:: Path to PostScript or EPS file
 `output_path`:: (Optional) Path for SVG output. If omitted, returns SVG content without saving.
@@ -213,10 +213,10 @@ Returns:: SVG content string, or output path if `output_path` provided
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Get SVG content
-svg_content = Postsvg.convert_file('input.ps')
+svg_content = Eikogram::Postsvg.convert_file('input.ps')
 
 # Process further
 if svg_content.include?('<path')
@@ -234,10 +234,10 @@ For more control over conversion:
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_content = File.read('input.ps')
-converter = Postsvg::Converter.new(ps_content) <1>
+converter = Eikogram::Postsvg::Converter.new(ps_content) <1>
 svg_output = converter.convert <2>
 
 File.write('output.svg', svg_output)
@@ -247,7 +247,7 @@ File.write('output.svg', svg_output)
 
 Where,
 
-[`Postsvg::Converter.new(ps_content, strict_mode: false)`](../../lib/postsvg/converter.rb:12):: Create converter with options
+[`Eikogram::Postsvg::Converter.new(ps_content, strict_mode: false)`](../../lib/eikogram/postsvg/converter.rb:12):: Create converter with options
 
 `ps_content`:: PostScript content as string
 `strict_mode`:: (Optional) Enable strict validation (default: `false`)
@@ -257,12 +257,12 @@ Where,
 ====
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 ps_content = File.read('input.ps')
 
 # Enable strict mode - fail on unknown operators
-converter = Postsvg::Converter.new(
+converter = Eikogram::Postsvg::Converter.new(
   ps_content,
   strict_mode: true
 )
@@ -270,7 +270,7 @@ converter = Postsvg::Converter.new(
 begin
   svg = converter.convert
   puts "Conversion successful"
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   puts "Error: #{e.message}"
 end
 ----
@@ -295,15 +295,15 @@ fi
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 Dir.glob('*.ps').each do |ps_file|
   svg_file = ps_file.sub('.ps', '.svg')
 
   begin
-    Postsvg.convert_file(ps_file, svg_file)
+    Eikogram::Postsvg.convert_file(ps_file, svg_file)
     puts "✓ Converted #{ps_file}"
-  rescue Postsvg::Error => e
+  rescue Eikogram::Postsvg::Error => e
     puts "✗ Failed #{ps_file}: #{e.message}"
   end
 end
@@ -313,23 +313,23 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def safe_convert(input_file, output_file)
   ps_content = File.read(input_file)
 
   # Try strict mode first
-  converter = Postsvg::Converter.new(ps_content, strict_mode: true)
+  converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: true)
   svg = converter.convert
 
   File.write(output_file, svg)
   puts "Success: #{output_file}"
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   puts "Error: #{e.message}"
   puts "Trying lenient mode..."
 
   # Fall back to lenient mode
-  converter = Postsvg::Converter.new(ps_content, strict_mode: false)
+  converter = Eikogram::Postsvg::Converter.new(ps_content, strict_mode: false)
   svg = converter.convert
   File.write(output_file, svg)
  operators ignored)"
@@ -345,14 +345,14 @@ safe_convert('input.ps', 'output.svg')
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def convert_uploaded_file(upload)
   # Read uploaded content
   ps_content = upload.read
 
   # Convert to SVG
-  svg = Postsvg.convert(ps_content)
+  svg = Eikogram::Postsvg.convert(ps_content)
 
   # Create temporary SVG file
   svg_file = Tempfile.new(['converted', '.svg'])
@@ -439,16 +439,16 @@ stroke
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 begin
-  svg = Postsvg.convert(ps_content)
+  svg = Eikogram::Postsvg.convert(ps_content)
   File.write('output.svg', svg)
-rescue Postsvg::ParseError => e
+rescue Eikogram::Postsvg::ParseError => e
   puts "Parse error: #{e.message}"
-rescue Postsvg::ConversionError => e
+rescue Eikogram::Postsvg::ConversionError => e
   puts "Conversion error: #{e.message}"
-rescue Postsvg::Error => e
+rescue Eikogram::Postsvg::Error => e
   puts "Error: #{e.message}"
 rescue StandardError => e
   puts "Unexpected error: #{e.message}"
@@ -459,7 +459,7 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 def validate_and_convert(ps_file, svg_file)
   # First validate
@@ -471,7 +471,7 @@ def validate_and_convert(ps_file, svg_file)
   end
 
   # Then convert
-  Postsvg.convert_file(ps_file, svg_file)
+  Eikogram::Postsvg.convert_file(ps_file, svg_file)
   true
 rescue => e
   puts "Error: #{e.message}"
@@ -485,14 +485,14 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 files = Dir.glob('*.ps')
 
 # Process in batches to manage memory
 files.each_slice(10) do |batch|
   batch.each do |file|
-    Postsvg.convert_file(file, file.sub('.ps', '.svg'))
+    Eikogram::Postsvg.convert_file(file, file.sub('.ps', '.svg'))
   end
 
   # Force garbage collection between batches
@@ -504,16 +504,16 @@ end
 
 [source,ruby]
 ----
-require 'postsvg'
+require 'eikogram/postsvg'
 
 # Don't do this - creates new instance each time
 files.each do |file|
-  Postsvg.convert_file(file, file.sub('.ps', '.svg'))
+  Eikogram::Postsvg.convert_file(file, file.sub('.ps', '.svg'))
 end
 
 # Better - though note Converter is not thread-safe
 ps_files.map do |ps_content|
-  converter = Postsvg::Converter.new(ps_content)
+  converter = Eikogram::Postsvg::Converter.new(ps_content)
   converter.convert
 end
 ----
@@ -534,5 +534,5 @@ After mastering basic usage:
 * link:first-conversion.adoc[First Conversion Tutorial]
 * link:../api-reference.adoc[API Reference]
 * link:../cli-reference.adoc[CLI Reference]
-* link:https://rubygems.org/gems/postsvg[Postsvg on RubyGems]
+* link:https://rubygems.org/gems/eikogram-postsvg[Eikogram::Postsvg on RubyGems]
   puts "Partial success: #{output_file} (some

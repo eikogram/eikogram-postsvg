@@ -4,7 +4,7 @@ module RoundTrip
   # Runs SVG through the PS serializer/parser boundary and reports normalized
   # records whose keyword or public operand values changed.
   class Harness
-    DEFAULT_PARSER = ->(source) { Postscript::Source.parse(source) }
+    DEFAULT_PARSER = ->(source) { Eikogram::Postscript::Source.parse(source) }
 
     def self.call(svg, parser: DEFAULT_PARSER)
       new(svg, parser: parser).call
@@ -16,9 +16,9 @@ module RoundTrip
     end
 
     def call
-      document = Postsvg::Svg::Parser.call(@svg)
-      expected_program = Postsvg::Translation::PsRenderer.call(document)
-      source = Postscript::Serializer.call(expected_program)
+      document = Eikogram::Postsvg::Svg::Parser.call(@svg)
+      expected_program = Eikogram::Postsvg::Translation::PsRenderer.call(document)
+      source = Eikogram::Postscript::Serializer.call(expected_program)
       actual_program = @parser.call(source)
 
       diff(Normalizer.call(expected_program), Normalizer.call(actual_program))

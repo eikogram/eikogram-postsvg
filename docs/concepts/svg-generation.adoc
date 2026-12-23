@@ -4,7 +4,7 @@
 
 == Purpose
 
-This document explains how Postsvg generates SVG output from interpreted PostScript graphics operations. Understanding the SVG generation process helps when debugging output, optimizing performance, and extending Postsvg's capabilities.
+This document explains how Eikogram::Postsvg generates SVG output from interpreted PostScript graphics operations. Understanding the SVG generation process helps when debugging output, optimizing performance, and extending Eikogram::Postsvg's capabilities.
 
 == References
 
@@ -30,7 +30,7 @@ This document explains how Postsvg generates SVG output from interpreted PostScr
 
 === Complete SVG Document
 
-Postsvg generates well-formed, standards-compliant SVG documents:
+Eikogram::Postsvg generates well-formed, standards-compliant SVG documents:
 
 .SVG Document Template
 [source,xml]
@@ -213,7 +213,7 @@ PostScript (Y ↑)              SVG (Y ↓)
 
 === The Transform Solution
 
-Postsvg uses a transform group to flip the Y-axis:
+Eikogram::Postsvg uses a transform group to flip the Y-axis:
 
 [source,xml]
 ----
@@ -264,7 +264,7 @@ For these elements, additional transforms may be needed.
 
 === From Graphics Operations to SVG Paths
 
-The [`SvgGenerator`](../../lib/postsvg/svg_generator.rb:7) converts path segments to SVG path data.
+The [`SvgGenerator`](../../lib/eikogram/postsvg/svg_generator.rb:7) converts path segments to SVG path data.
 
 .Path Generation Flow
 [source]
@@ -337,7 +337,7 @@ fill
 
 === Path Data Optimization
 
-The [`PathBuilder`](../../lib/postsvg/path_builder.rb:7) optimizes path data:
+The [`PathBuilder`](../../lib/eikogram/postsvg/path_builder.rb:7) optimizes path data:
 
 **Number Formatting:**
 
@@ -560,7 +560,7 @@ stroke                  →   <path d="M 100 100 L 200 200"
 
 === ClipPath Deduplication
 
-Postsvg optimizes by reusing identical clip paths:
+Eikogram::Postsvg optimizes by reusing identical clip paths:
 
 .ClipPath Cache
 [example]
@@ -600,7 +600,7 @@ clip_id = @clippath_cache[clip_path_d]  # => 2 (reused!)
 
 === Step-by-Step Generation
 
-The generation process in [`SvgGenerator`](../../lib/postsvg/svg_generator.rb:7):
+The generation process in [`SvgGenerator`](../../lib/eikogram/postsvg/svg_generator.rb:7):
 
 .Generation Steps
 [source]
@@ -758,7 +758,7 @@ svg = generator.generate(
 
 === Gradients and Patterns
 
-While Postsvg focuses on basic PostScript conversion, SVG supports advanced features:
+While Eikogram::Postsvg focuses on basic PostScript conversion, SVG supports advanced features:
 
 **Linear Gradients:**
 

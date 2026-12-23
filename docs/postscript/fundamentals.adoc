@@ -6,7 +6,7 @@ PostScript is a stack-based, interpreted programming language created by Adobe
 Systems in 1984. It was designed as a page description language for printers
 and imagesetters, but its capabilities extend to general-purpose programming.
 
-The Postsvg library implements the graphics subset of PostScript necessary for
+The Eikogram::Postsvg library implements the graphics subset of PostScript necessary for
 converting vector graphics to SVG format.
 
 == Stack-Based Execution Model
@@ -213,7 +213,7 @@ Special comments:
 %!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 612 792
 %%Title: My Document
-%%Creator: Postsvg Example
+%%Creator: Eikogram::Postsvg Example
 ----
 
 These structured comments provide metadata about the PostScript file.
