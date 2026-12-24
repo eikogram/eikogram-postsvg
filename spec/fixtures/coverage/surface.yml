@@ -5,8 +5,8 @@ dsc_comments:
   - "%%HiResBoundingBox"
   total: 2
 ps_operators:
-  handled: 131
-  total: 131
+  handled: 134
+  total: 147
   keywords:
     ISOLatin1Encoding: visit_unknown
     StandardEncoding: visit_unknown
@@ -17,6 +17,7 @@ ps_operators:
     and: visit_and
     arc: visit_arc
     arcn: visit_arcn
+    arct:
     array: visit_new_array
     astore: visit_astore
     atan: visit_atan
@@ -26,6 +27,8 @@ ps_operators:
     charpath: visit_charpath
     clear: visit_clear
     clip: visit_clip
+    cliprestore:
+    clipsave:
     closepath: visit_closepath
     concat: visit_concat
     copypage: visit_copypage
@@ -33,6 +36,7 @@ ps_operators:
     count: visit_count
     countdictstack: visit_countdictstack
     currentdict: visit_currentdict
+    currentgstate:
     currentmatrix: visit_currentmatrix
     currentpoint: visit_currentpoint
     curveto: visit_curveto
@@ -64,6 +68,7 @@ ps_operators:
     grestore: visit_grestore
     grestoreall: visit_grestoreall
     gsave: visit_gsave
+    gstate:
     gt: visit_gt
     idiv: visit_idiv
     idtransform: visit_idtransform
@@ -97,6 +102,9 @@ ps_operators:
     putinterval: visit_putinterval
     quit: visit_quit
     rcurveto: visit_rcurveto
+    rectclip: visit_rectclip
+    rectfill: visit_rectfill
+    rectstroke: visit_rectstroke
     repeat: visit_repeat
     rlineto: visit_rlineto
     rmoveto: visit_rmoveto
@@ -106,20 +114,25 @@ ps_operators:
     scale: visit_scale
     scalefont: visit_scalefont
     search: visit_search
+    setbbox:
     setcmykcolor: visit_setcmykcolor
     setcolor: visit_setcolor
     setcolorspace: visit_setcolorspace
     setdash: visit_setdash
     setfont: visit_setfont
     setgray: visit_setgray
+    setgstate:
     sethsbcolor: visit_sethsbcolor
     setlinecap: visit_setlinecap
     setlinejoin: visit_setlinejoin
     setlinewidth: visit_setlinewidth
     setmatrix: visit_setmatrix
     setmiterlimit: visit_setmiterlimit
+    setoverprint:
     setpattern: visit_setpattern
     setrgbcolor: visit_setrgbcolor
+    setsmoothness:
+    setstrokeadjust:
     shfill: visit_shfill
     show: visit_show
     showpage: visit_showpage
@@ -136,6 +149,9 @@ ps_operators:
     translate: visit_translate
     'true': visit_true
     truncate: visit_truncate
+    uappend:
+    ucache:
+    upath:
     where: visit_where
     xor: visit_xor
     xyshow: visit_xyshow

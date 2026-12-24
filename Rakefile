@@ -62,6 +62,15 @@ namespace :coverage do
     FileUtils.mkdir_p(File.dirname(CoverageSurface::REPORT))
     File.binwrite(CoverageSurface::REPORT, CoverageSurface.generate)
   end
+
+  desc "Regenerate the measured PS operator and DSC coverage census"
+  task :ps do
+    require_relative "spec/support/coverage/ps_operator_census"
+
+    output = File.join(__dir__, "docs/coverage/ps-operators.adoc")
+    FileUtils.mkdir_p(File.dirname(output))
+    File.binwrite(output, Coverage::PsOperatorCensus.new.report)
+  end
 end
 
 namespace :round_trip do
@@ -123,17 +132,6 @@ namespace :canonical do
       File.delete(File.join(root, name))
     end
     File.binwrite(File.join(root, "manifest.yml"), manifest)
-  end
-end
-
-namespace :coverage do
-  desc "Regenerate the measured PS operator and DSC coverage census"
-  task :ps do
-    require_relative "spec/support/coverage/ps_operator_census"
-
-    output = File.join(__dir__, "docs/coverage/ps-operators.adoc")
-    FileUtils.mkdir_p(File.dirname(output))
-    File.binwrite(output, Coverage::PsOperatorCensus.new.report)
   end
 end
 
