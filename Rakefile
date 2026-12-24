@@ -19,7 +19,7 @@ module LedgerCorpus
   def self.generate
     require "eikogram/postsvg"
 
-    paths = Dir.glob("{ps2svg/**/*.{ps,eps},round_trip/**/*.svg}", base: ROOT)
+    paths = Dir.glob(Eikogram::Postsvg::Coverage::CORPUS_GLOB, base: ROOT)
     YAML.dump(paths.sort.to_h { |path| [path, convert(path)] })
   end
 
@@ -61,6 +61,25 @@ namespace :coverage do
   task :surface do
     FileUtils.mkdir_p(File.dirname(CoverageSurface::REPORT))
     File.binwrite(CoverageSurface::REPORT, CoverageSurface.generate)
+  end
+
+  desc "Regenerate runtime mapping counts for the conversion corpus"
+  task :corpus do
+    require "eikogram/postsvg"
+
+    path = File.join(LedgerCorpus::ROOT, "coverage/corpus.yml")
+    report = Eikogram::Postsvg::Coverage.corpus_report(root: LedgerCorpus::ROOT)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.binwrite(path, YAML.dump(report))
+  end
+
+  desc "Regenerate the measured PS operator and DSC coverage census"
+  task :ps do
+    require_relative "spec/support/coverage/ps_operator_census"
+
+    output = File.join(__dir__, "docs/coverage/ps-operators.adoc")
+    FileUtils.mkdir_p(File.dirname(output))
+    File.binwrite(output, Coverage::PsOperatorCensus.new.report)
   end
 end
 
@@ -123,17 +142,6 @@ namespace :canonical do
       File.delete(File.join(root, name))
     end
     File.binwrite(File.join(root, "manifest.yml"), manifest)
-  end
-end
-
-namespace :coverage do
-  desc "Regenerate the measured PS operator and DSC coverage census"
-  task :ps do
-    require_relative "spec/support/coverage/ps_operator_census"
-
-    output = File.join(__dir__, "docs/coverage/ps-operators.adoc")
-    FileUtils.mkdir_p(File.dirname(output))
-    File.binwrite(output, Coverage::PsOperatorCensus.new.report)
   end
 end
 

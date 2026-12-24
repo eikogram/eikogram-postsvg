@@ -7,7 +7,19 @@ module Eikogram
       # tree via a HandlerRegistry, and produces a Model::Program whose
       # body the Serializer consumes.
       class PsRenderer
-        DEFAULT_REGISTRY = HandlerRegistry.new
+        # Child handlers recurse through this registry, bypassing the
+        # renderer's root dispatch. Keep counts on the translation context
+        # so concurrent conversions never share them.
+        class DefaultRegistry < HandlerRegistry
+          def translate(element, context)
+            counts = context.options[:element_counts]
+            counts[element.class.name] += 1 if counts
+            super
+          end
+        end
+        private_constant :DefaultRegistry
+
+        DEFAULT_REGISTRY = DefaultRegistry.new
         @default_registered = false
 
         class << self
@@ -65,13 +77,15 @@ module Eikogram
           @registry = registry
         end
 
-        def call(ledger: Ledger.new)
+        def call(ledger: Ledger.new, element_counts: nil)
           emitter = RecordEmitter.new
           bbox = compute_viewport_bbox
+          options = { eps: eps }
+          options[:element_counts] = element_counts if element_counts
           context = Context.new(emitter: emitter,
                                 bounding_box: bbox,
                                 clip_path_registry: document.clip_paths,
-                                options: { eps: eps }, ledger: ledger)
+                                options: options, ledger: ledger)
           dispatch(document.root_element, context)
           build_program(emitter, context)
         end
