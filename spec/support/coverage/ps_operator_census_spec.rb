@@ -8,7 +8,7 @@ RSpec.describe Coverage::PsOperatorCensus do
   subject(:census) { described_class.new }
 
   it "pins the handled and total registered operator counts" do
-    expect([census.handlers.values.count(true), census.handlers.size]).to eq([120, 120])
+    expect([census.handlers.values.count(true), census.handlers.size]).to eq([127, 140])
   end
 
   it "counts executed operators, repeated procedure bodies, unknown hits and DSC names" do
@@ -35,7 +35,7 @@ RSpec.describe Coverage::PsOperatorCensus do
 
   it "retains partial counts on failure and starts fresh on the next measurement" do
     sample = census.measure("newpath 1 0 div")
-    expect(sample[:error]).to eq(Postsvg::RenderError.name)
+    expect(sample[:error]).to eq(Eikogram::Postsvg::RenderError.name)
     expect(sample[:operators]).to eq("newpath" => 1, "div" => 1)
 
     expect(census.measure("showpage")[:operators]).to eq("showpage" => 1)
@@ -51,7 +51,7 @@ RSpec.describe Coverage::PsOperatorCensus do
 
       samples = described_class.new(root: root).fixtures
       expect(samples.keys).to eq(%w[spec/fixtures/ps2svg/a.eps spec/fixtures/ps2svg/nested/b.ps])
-      expect(samples.values.map { |sample| sample[:error] }).to eq([Postsvg::RenderError.name, nil])
+      expect(samples.values.map { |sample| sample[:error] }).to eq([Eikogram::Postsvg::RenderError.name, nil])
       expect(samples.values.last[:operators]).to eq("showpage" => 1)
     end
   end

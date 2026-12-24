@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "postsvg"
+require "eikogram/postsvg"
 
 module Coverage
   # Measures visitor availability and actual dispatches without modifying the visitor.
@@ -13,9 +13,9 @@ module Coverage
     end
 
     def handlers
-      Postscript::Model::Operators.load_all!
-      Postscript::Model::Operators.keywords.sort.to_h do |name|
-        [name, Postsvg::Visitors::PsVisitor.public_method_defined?("visit_#{name}")]
+      Eikogram::Postscript::Model::Operators.load_all!
+      Eikogram::Postscript::Model::Operators.keywords.sort.to_h do |name|
+        [name, Eikogram::Postsvg::Visitors::PsVisitor.public_method_defined?("visit_#{name}")]
       end
     end
 
@@ -31,7 +31,7 @@ module Coverage
         result[:dsc][name] += 1
       end
       trace = TracePoint.new(:call) do |event|
-        next unless event.self.is_a?(Postsvg::Visitors::PsVisitor)
+        next unless event.self.is_a?(Eikogram::Postsvg::Visitors::PsVisitor)
         next unless %i[dispatch visit_unknown].include?(event.method_id)
 
         operator = event.binding.local_variable_get(:operator)
@@ -39,7 +39,7 @@ module Coverage
         result[key][operator.keyword] += 1
       end
       begin
-        trace.enable(target_thread: Thread.current) { Postsvg.to_svg(source) }
+        trace.enable(target_thread: Thread.current) { Eikogram::Postsvg.to_svg(source) }
       rescue StandardError => e
         result[:error] = e.class.name
       end
