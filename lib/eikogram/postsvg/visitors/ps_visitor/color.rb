@@ -283,6 +283,13 @@ module Eikogram
           # A missing operand invalidates the transform even when later
           # instructions leave the expected number of components.
           class ColorOperands < Array
+            # dup reads the top operand without popping it.
+            def last(*args)
+              raise StackUnderflowError, "color procedure stack underflow" if args.empty? && empty?
+
+              super
+            end
+
             def pop(*args)
               raise StackUnderflowError, "color procedure stack underflow" if size < args.fetch(0, 1)
 

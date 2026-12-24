@@ -206,6 +206,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
 
   [
     "0 div", "dup", "pop", "pop pop 1", "pop (red)", "pop 1e300 1e300 mul", "quit",
+    "clear pop 1", "clear dup pop 1", "pop dup pop 1",
     # A negative component count would raise ArgumentError in Array#pop.
     "pop [/ICCBased << /N -1 >>] setcolorspace 0 setcolor"
   ].each do |procedure|
@@ -222,6 +223,18 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
                         detail: "unsupported tint transform for Separation Spot: using black"),
       )
     end
+  end
+
+  it "allows a DeviceN tint to clear its inputs and return a valid gray component" do
+    svg, ledger = render(<<~PS)
+      [/DeviceN [/A /B] /DeviceGray { clear 0.25 }] setcolorspace
+      0.5 1 setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#404040"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(kind: :approximated, detail: "DeviceN A, B: using alternate color space"),
+    )
   end
 
   it "restores the path and definitions when a tint fails after drawing" do
