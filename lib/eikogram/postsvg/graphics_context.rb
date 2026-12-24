@@ -14,23 +14,28 @@ module Eikogram
                   :font_name, :font_size, :font_encoding, :clip_paths,
                   :last_text_position, :fill_rule, :color_space
 
-      DEFAULTS = {
-        ctm: Matrix.new,
-        fill_color: Color::BLACK,
-        stroke_color: Color::BLACK,
-        stroke_width: 1.0,
-        line_cap: :butt,
-        line_join: :miter,
-        miter_limit: 10.0,
-        dash: nil,
-        font_name: "Helvetica",
-        font_size: 12.0,
-        font_encoding: "StandardEncoding",
-        clip_paths: [],
-        last_text_position: nil,
-        fill_rule: :nonzero,
-        color_space: "DeviceGray",
-      }.freeze
+      # GLOBAL READ-ONLY: the fields a snapshot starts from, deep-frozen and
+      # shared with every Ractor. Never written -- a snapshot merges its
+      # own fields over it.
+      DEFAULTS = Ractor.make_shareable(
+        {
+          ctm: Matrix.new,
+          fill_color: Color::BLACK,
+          stroke_color: Color::BLACK,
+          stroke_width: 1.0,
+          line_cap: :butt,
+          line_join: :miter,
+          miter_limit: 10.0,
+          dash: nil,
+          font_name: "Helvetica",
+          font_size: 12.0,
+          font_encoding: "StandardEncoding",
+          clip_paths: [],
+          last_text_position: nil,
+          fill_rule: :nonzero,
+          color_space: "DeviceGray",
+        },
+      )
 
       def initialize(**fields)
         merged = DEFAULTS.merge(fields)
