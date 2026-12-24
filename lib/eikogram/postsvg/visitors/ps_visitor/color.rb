@@ -212,21 +212,34 @@ module Eikogram
 
           def tint_color(space, components, feature, record_tint)
             names = colorant_names(space)
-            if names.all?("None")
-              record_none_space(space, feature) if record_tint
-              return nil
-            end
-            return Eikogram::Postscript::Color.gray(1 - components.first.to_f.clamp(0, 1)) if names == ["All"]
-
-            _, _, alternate, procedure = space
-            values = procedure_components(procedure, components, component_count(alternate))
             label = "#{color_family(space)} #{names.join(', ')}"
-            unless values
+            unless valid_components?(components, names.size)
               return unsupported_tint(space, label, feature, record_tint)
             end
 
-            @failed_tint_spaces&.delete(space)
-            record_color_loss(feature, "#{label}: using alternate color space") if record_tint
+            if names.all?("None")
+              record_color_loss(feature, "#{label}: no paint") if record_tint
+              return nil
+            end
+
+            tints = components.map { |value| value.clamp(0, 1) }
+            if names == ["All"]
+              record_color_loss(feature, "#{label}: using inverse gray") if record_tint
+              return Eikogram::Postscript::Color.gray(1 - tints.first)
+            end
+
+            alternate_color(space, tints, label, feature, record_tint)
+          end
+
+          def alternate_color(space, tints, label, feature, record_tint)
+            _, _, alternate, procedure = space
+            values = procedure_components(procedure, tints, component_count(alternate))
+            return unsupported_tint(space, label, feature, record_tint) unless values
+
+            failure = @failed_tint_spaces&.delete(space)
+            if record_tint || failure == :initial
+              record_color_loss(feature, "#{label}: using alternate color space")
+            end
             space_color(alternate, values, feature)
           end
 
@@ -234,8 +247,10 @@ module Eikogram
             @failed_tint_spaces ||= {}
             return Eikogram::Postscript::Color::BLACK if !record_tint && @failed_tint_spaces[space]
 
-            @failed_tint_spaces[space] = true
-            unsupported_paint(feature, "tint transform for #{label}", "black")
+            @failed_tint_spaces[space] = record_tint ? :initial : :subsequent
+            @ledger.record(direction: :ps_to_svg, feature: feature, kind: :dropped,
+                           detail: "unsupported tint transform for #{label}: using black")
+            Eikogram::Postscript::Color::BLACK
           end
 
           # Colorant names may be names or strings, e.g. /Spot or (Spot).
@@ -255,30 +270,52 @@ module Eikogram
           end
 
           def procedure_components(procedure, inputs, count)
-            return unless procedure.is_a?(Model::Literals::Procedure)
+            return unless procedure.is_a?(Model::Literals::Procedure) && count.positive?
 
-            evaluator = procedure_evaluator(inputs)
-            evaluator.descend_into_procedure(procedure)
-            result = evaluator.stack
-            return unless evaluator.ledger.entries.empty?
-
-            result if result.length == count && result.all? { |value| finite_component?(value) }
-          rescue Eikogram::Postscript::RenderError, Eikogram::Postscript::ExitSignal,
-                 Eikogram::Postscript::QuitSignal
+            result = run_color_procedure(procedure, inputs)
+            result if valid_components?(result, count)
+          rescue StandardError, Eikogram::Postscript::ExitSignal, Eikogram::Postscript::QuitSignal
+            # A malformed procedure can also fail inside a Ruby numeric or
+            # collection operation. Report only the enclosing color fallback.
             nil
           end
 
-          # Copies of the program's dictionaries let the procedure resolve
-          # user definitions without its own defs leaking back.
-          def procedure_evaluator(inputs)
-            evaluator = PsVisitor.new(builder: SvgBuilder.new)
-            evaluator.dict_stack.replace(dict_stack.map(&:dup))
-            evaluator.stack.concat(inputs)
-            evaluator
+          # A missing operand invalidates the transform even when later
+          # instructions leave the expected number of components.
+          class ColorOperands < Array
+            def pop(*args)
+              raise StackUnderflowError, "color procedure stack underflow" if size < args.fetch(0, 1)
+
+              super
+            end
+          end
+          private_constant :ColorOperands
+
+          # Keep the visitor's recursion depth and cumulative execution budgets.
+          # Only the procedure's numeric results may escape into the drawing.
+          def run_color_procedure(procedure, inputs)
+            operands = @stack, @dict_stack, @ledger
+            drawing = @builder, @graphics, @path, @saved_paths
+            state = @failed_tint_spaces, @showpage_count, @defined_fonts
+            @stack = ColorOperands.new(inputs)
+            @dict_stack = @dict_stack.map(&:dup)
+            @ledger = Ledger.new
+            @builder = SvgBuilder.new
+            @graphics = GraphicsStack.new
+            @path = PathState.new
+            @saved_paths = []
+            @failed_tint_spaces = @showpage_count = @defined_fonts = nil
+            descend_into_procedure(procedure)
+            @stack if @ledger.empty?
+          ensure
+            @stack, @dict_stack, @ledger = operands
+            @builder, @graphics, @path, @saved_paths = drawing
+            @failed_tint_spaces, @showpage_count, @defined_fonts = state
           end
 
-          def finite_component?(value)
-            value.is_a?(Numeric) && value.finite?
+          def valid_components?(values, count)
+            count.positive? && values&.length == count &&
+              values.all? { |value| value.is_a?(Numeric) && value.real? && value.finite? }
           end
 
           def apply_pattern(pattern, space)
