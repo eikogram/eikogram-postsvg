@@ -12,6 +12,15 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
     Eikogram::Postsvg::Renderer.call_with_ledger(Eikogram::Postscript::Source.parse(header + source))
   end
 
+  %w[shfill setcolorspace setcolor setpattern].each do |keyword|
+    it "preserves the current paint and color space when #{keyword} has no operands" do
+      svg, ledger = render("/DeviceRGB setcolorspace 1 0 0 setcolor #{keyword} #{fill} 0 1 0 setcolor #{fill}")
+
+      expect(svg.scan(/<path [^>]*fill="([^"]+)"/).flatten).to eq(%w[#ff0000 #00ff00])
+      expect(ledger.entries).to contain_exactly(have_attributes(feature: keyword, kind: :dropped))
+    end
+  end
+
   it "renders the device colors in the color shading fixture" do
     fixture = File.expand_path("../../../fixtures/ps2svg/new_tests/06_color_shading.ps", __dir__)
     svg, ledger = render(File.read(fixture))

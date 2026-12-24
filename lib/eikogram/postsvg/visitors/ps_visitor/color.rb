@@ -37,6 +37,8 @@ module Eikogram
           # Indexed index 0, Separation/DeviceN tint 1.0, otherwise black.
           # A Separation/DeviceN loss is recorded here, once per space.
           def visit_setcolorspace(_op, _ctx)
+            return drop_color_operator("setcolorspace") if @stack.empty?
+
             space = @stack.pop
             if (unknown = unknown_color_family(space))
               @ledger.record(direction: :ps_to_svg, feature: "setcolorspace", kind: :dropped,
@@ -54,6 +56,8 @@ module Eikogram
           end
 
           def visit_setcolor(_op, _ctx)
+            return drop_color_operator("setcolor") if @stack.empty?
+
             space = @graphics.current.color_space
             if color_family(space) == "Pattern"
               apply_pattern(@stack.pop, space)
@@ -69,6 +73,8 @@ module Eikogram
           # Outside a Pattern space, setpattern first installs
           # [/Pattern currentcolorspace] (PLRM setpattern).
           def visit_setpattern(_op, _ctx)
+            return drop_color_operator("setpattern") if @stack.empty?
+
             pattern = @stack.pop
             space = @graphics.current.color_space
             unless color_family(space) == "Pattern"
@@ -79,13 +85,14 @@ module Eikogram
           end
 
           def visit_shfill(_op, _ctx)
+            return drop_color_operator("shfill") if @stack.empty?
+
             shading = @stack.pop
             paint = shading_paint(shading, "shfill")
             return unless paint
 
             ctx = @graphics.current
-            bbox = color_numbers(shading_value(shading, "BBox"))
-            d = @builder.shading_path(ctx.ctm, bbox: (bbox if bbox&.size == 4))
+            d = @builder.shading_path(ctx.ctm, bbox: shading_bbox(shading))
             extent_id = shading_extent(shading, ctx.ctm)
             transform = ctx.ctm.to_transform_string unless ctx.ctm.identity?
             @builder.open_group(transform: transform) if transform
@@ -117,6 +124,16 @@ module Eikogram
           end
 
           private
+
+          def drop_color_operator(feature)
+            @ledger.record(direction: :ps_to_svg, feature: feature,
+                           kind: :dropped, detail: "missing operand")
+          end
+
+          def shading_bbox(shading)
+            bbox = color_numbers(shading_value(shading, "BBox"))
+            bbox if bbox&.size == 4
+          end
 
           def emit_shading(d, paint, extent_id)
             @builder.open_group(clip_path_id: extent_id) if extent_id
