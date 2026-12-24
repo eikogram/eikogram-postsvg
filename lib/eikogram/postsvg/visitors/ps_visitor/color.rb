@@ -38,6 +38,12 @@ module Eikogram
           # A Separation/DeviceN loss is recorded here, once per space.
           def visit_setcolorspace(_op, _ctx)
             space = @stack.pop
+            if (unknown = unknown_color_family(space))
+              @ledger.record(direction: :ps_to_svg, feature: "setcolorspace", kind: :dropped,
+                             detail: "unsupported color space #{unknown}: using black")
+              return set_paint(Eikogram::Postscript::Color::BLACK, color_space: space)
+            end
+
             case color_family(space)
             when "Pattern" then @graphics.update(color_space: space)
             when "Indexed", "Separation", "DeviceN"
@@ -51,8 +57,12 @@ module Eikogram
             space = @graphics.current.color_space
             if color_family(space) == "Pattern"
               apply_pattern(@stack.pop, space)
+            elsif unknown_color_family(space)
+              # Discard one fallback operand (the index for an Indexed space).
+              @stack.pop
             else
-              set_paint(space_color(space, pop_components(space), "setcolor", record_tint: false))
+              components = pop_components(space)
+              set_paint(space_color(space, components, "setcolor", record_tint: false))
             end
           end
 
@@ -128,6 +138,17 @@ module Eikogram
 
           def color_family(space)
             normalize_key(color_array(space)&.first || space)
+          end
+
+          # Check the base before running an Indexed lookup. Without a known
+          # component count we cannot read a palette entry or validate a procedure.
+          def unknown_color_family(space)
+            family = color_family(space)
+            family = color_family(color_array(space)&.at(1)) if family == "Indexed"
+            return if DEVICE_COLORS.key?(family) || CIE_COMPONENTS.key?(family)
+            return if %w[ICCBased Pattern Separation DeviceN].include?(family)
+
+            family
           end
 
           def component_count(space)
