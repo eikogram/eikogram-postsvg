@@ -57,10 +57,11 @@ module Eikogram
             space = @graphics.current.color_space
             if color_family(space) == "Pattern"
               apply_pattern(@stack.pop, space)
+            elsif unknown_color_family(space)
+              # Discard one fallback operand (the index for an Indexed space).
+              @stack.pop
             else
               components = pop_components(space)
-              return if unknown_color_family(space)
-
               set_paint(space_color(space, components, "setcolor", record_tint: false))
             end
           end

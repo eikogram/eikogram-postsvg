@@ -74,6 +74,13 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
   end
 
   ["/UnknownSpace", "[/Indexed /UnknownSpace 1 <00ff>]", "[/Indexed /UnknownSpace 1 { pop 1 }]"].each do |space|
+    it "consumes exactly one operand per setcolor in #{space}" do
+      visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
+      visitor.visit_program(Eikogram::Postscript::Source.parse("42 #{space} setcolorspace 1 setcolor 0 setcolor"))
+
+      expect(visitor.stack).to eq([42])
+    end
+
     it "drops #{space} once and paints black from selection onward" do
       svg, ledger = render("1 0 0 setrgbcolor #{space} setcolorspace #{fill} 1 setcolor #{fill}")
 
@@ -83,6 +90,16 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
                         detail: "unsupported color space UnknownSpace: using black"),
       )
     end
+  end
+
+  it "keeps the saved gray value available after an unknown space's setcolor" do
+    svg, ledger = render(<<~PS)
+      0.5 /UnknownSpace setcolorspace 1 setcolor
+      /DeviceGray setcolorspace setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#808080"')
+    expect(ledger.entries).to contain_exactly(have_attributes(feature: "setcolorspace", kind: :dropped))
   end
 
   it "restores the CMYK space after grestore" do
