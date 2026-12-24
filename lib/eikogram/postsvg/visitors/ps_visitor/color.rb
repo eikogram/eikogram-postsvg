@@ -13,6 +13,11 @@ module Eikogram
             "DeviceCMYK" => [:cmyk, 4],
           }.freeze
 
+          # Ledger detail for the profile-free CMYK to sRGB conversion
+          # (docs/color-policy.adoc).
+          CMYK_DETAIL = "converted to sRGB with the profile-free formula " \
+                        "255 * (1 - c) * (1 - k); no color management"
+
           # Level 2/3 color operators. eikogram-postscript emits them as typed
           # operators; a parser that leaves them as UnknownOperator is routed
           # here by PsVisitor#visit_unknown. Their operands are always read
@@ -91,7 +96,7 @@ module Eikogram
 
           def visit_setcmykcolor(op, _ctx)
             components = [op.cyan, op.magenta, op.yellow, op.key].map(&:to_f)
-            color = device_color("DeviceCMYK", components, "setcmykcolor")
+            color = device_color("DeviceCMYK", components)
             set_paint(color, color_space: "DeviceCMYK")
           end
 
@@ -145,7 +150,7 @@ module Eikogram
             family = color_family(space)
             case family
             when *DEVICE_COLORS.keys
-              device_color(family, components, feature)
+              device_color(family, components)
             when "Indexed"
               indexed_color(color_array(space), components.first, feature, record_tint)
             when "Separation", "DeviceN"
@@ -155,11 +160,11 @@ module Eikogram
             end
           end
 
-          def device_color(family, components, feature)
+          # Every CMYK paint, from setcmykcolor or setcolor, records the one
+          # DeviceCMYK entry the color policy names.
+          def device_color(family, components)
             method, arity = DEVICE_COLORS.fetch(family)
-            if family == "DeviceCMYK"
-              record_color_loss(feature, "DeviceCMYK: converting to sRGB")
-            end
+            record_color_loss("DeviceCMYK", CMYK_DETAIL) if family == "DeviceCMYK"
             values = Array.new(arity) { |index| components[index].to_f.clamp(0, 1) }
             Eikogram::Postscript::Color.public_send(method, *values)
           end

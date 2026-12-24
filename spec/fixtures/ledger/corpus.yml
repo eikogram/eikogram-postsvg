@@ -9,70 +9,83 @@ ps2svg/colors.ps:
       location: file
       detail: no %%BoundingBox in the DSC header; using the default A4 page size
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     summary:
       dropped: 0
       approximated: 14
@@ -81,10 +94,11 @@ ps2svg/example_full.ps:
   ledger:
     entries:
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
       feature: image
       kind: dropped
@@ -419,10 +433,11 @@ ps2svg/new_tests/06_color_shading.ps:
       location: file
       detail: unhandled operator
     - direction: ps_to_svg
-      feature: setcmykcolor
+      feature: DeviceCMYK
       kind: approximated
       location: file
-      detail: 'DeviceCMYK: converting to sRGB'
+      detail: converted to sRGB with the profile-free formula 255 * (1 - c) * (1 -
+        k); no color management
     - direction: ps_to_svg
       feature: rectfill
       kind: dropped

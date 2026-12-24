@@ -58,9 +58,12 @@ RSpec.describe RoundTrip::Normalizer do
         Device: %w[Copypage Nulldevice Showpage],
         Dictionary: %w[Begin Countdictstack Currentdict Def Dict Dictstack End
                        Known Load Maxlength Store],
-        GraphicsState: %w[Grestore Grestoreall Gsave],
-        Painting: %w[Clip Eoclip Eofill Fill Stroke],
-        Path: %w[Closepath Currentpoint Newpath],
+        GraphicsState: %w[Cliprestore Clipsave Currentgstate Grestore
+                          Grestoreall Gsave Gstate Setgstate Setoverprint
+                          Setsmoothness Setstrokeadjust],
+        Painting: %w[Clip Eoclip Eofill Fill Rectfill Rectstroke Stroke],
+        Path: %w[Arct Closepath Currentpoint Newpath Rectclip Setbbox Uappend
+                 Ucache Upath],
         Stack: %w[Clear Count Dup Exch Index Pop Roll],
         Transformations: %w[Currentmatrix Dtransform Idtransform Itransform
                             Matrix Transform],

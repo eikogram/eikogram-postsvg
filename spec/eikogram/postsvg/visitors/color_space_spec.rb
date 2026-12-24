@@ -17,7 +17,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
     svg, ledger = render(File.read(fixture))
 
     expect(svg).to include('fill="#00ff00"')
-    expect(ledger.entries).to include(have_attributes(feature: "setcmykcolor", kind: :approximated))
+    expect(ledger.entries).to include(have_attributes(feature: "DeviceCMYK", kind: :approximated))
   end
 
   it "clamps Indexed lookup indices and records no loss for an RGB palette" do
@@ -42,7 +42,9 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
     PS
 
     expect(svg).to include('fill="#808080"', 'fill="#00ffff"')
-    expect(ledger.entries).to contain_exactly(have_attributes(feature: "setcolor", kind: :approximated))
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(feature: "DeviceCMYK", kind: :approximated, detail: a_string_including("profile-free")),
+    )
   end
 
   it "evaluates a Separation tint and records the named colorant" do
