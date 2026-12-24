@@ -69,6 +69,14 @@ module Eikogram
             @stack << @path.current_y
           end
 
+          # eikogram-postscript models the Level 2 rect operators as typed
+          # operators. postsvg does not render them yet, so route them
+          # through the unhandled-operator path (ledger entry and SVG
+          # comment), as the previous UnknownOperator nodes did.
+          def visit_rectclip(op, ctx)
+            visit_unknown(op, ctx)
+          end
+
           private
 
           def clear_current_path
