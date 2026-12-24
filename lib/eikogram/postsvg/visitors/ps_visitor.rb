@@ -127,25 +127,41 @@ module Eikogram
           @stack << node
         end
 
-        # Default: unhandled operator becomes a comment.
+        # Default: unhandled operator becomes a comment. Keywords the parser
+        # does not model yet but a visitor module handles (Color::RUNTIME_KEYWORDS)
+        # are routed to their visit_* method instead.
         def visit_unknown(operator, ctx)
+          if Color::RUNTIME_KEYWORDS.include?(operator.keyword)
+            return public_send(:"visit_#{operator.keyword}", operator, ctx)
+          end
           return visit_where(operator, ctx) if operator.keyword == "where"
           return visit_languagelevel(operator, ctx) if operator.keyword == "languagelevel"
           return visit_new_array if operator.keyword == "array"
           return if handle_font_keyword(operator.keyword)
 
-          # Leave name aliases for numeric_value to resolve when consumed.
+          # Name aliases and FontRefs are pushed as-is (numeric_value resolves
+          # aliases when consumed); def'd procedures run.
           value = lookup_dict(operator.keyword)
-          return @stack << value if value.is_a?(Model::Literals::Name) || value.is_a?(Font::FontRef)
+          return execute_defined(value) unless value.nil?
 
           @ledger.record(direction: :ps_to_svg, feature: operator.keyword,
                          kind: :dropped, detail: "unhandled operator")
           @builder.comment("unhandled operator: #{operator.keyword}")
         end
 
+        # A name bound with def: a procedure runs, any other value is
+        # pushed (PLRM executable-name lookup).
+        def execute_defined(value)
+          case value
+          when Model::Literals::Procedure then descend_into_procedure(value)
+          when Model::Literals::Number then @stack << value.value
+          else @stack << value
+          end
+        end
+
         # InvokeProcedure: descend into the body with the current state.
         def visit_invoke_procedure(invocation, _ctx)
-          descend_into_procedure(invocation.procedure)
+          descend_into_procedure(invocation.procedure, name: invocation.name)
         end
 
         private :execute_nodes, :named_repeat_count, :consume_step!, :check_stack!

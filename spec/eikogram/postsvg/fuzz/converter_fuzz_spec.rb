@@ -335,10 +335,10 @@ RSpec.describe ConverterFuzz do
     expect(expect_conversion(nested, "accumulated clips")).to all(be_a(Eikogram::Postsvg::SizeLimitError))
   end
 
-  it "preserves the selected font when a named size has no runtime operand" do
+  it "preserves the selected font and resolves a def'd font size" do
     source = "/sz 18 def /Times-Roman findfont sz scalefont setfont 10 10 moveto (Hi) show"
     expect(expect_conversion(source, "named font size"))
-      .to all(include('font-family="Times-Roman"', 'font-size="0"', ">Hi</text>"))
+      .to all(include('font-family="Times-Roman"', 'font-size="18"', ">Hi</text>"))
   end
 
   it "enforces the production execution budget across nested repeats" do

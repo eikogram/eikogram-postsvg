@@ -11,8 +11,8 @@ module Eikogram
     class GraphicsContext
       attr_reader :ctm, :fill_color, :stroke_color, :stroke_width,
                   :line_cap, :line_join, :miter_limit, :dash,
-                  :font_name, :font_size, :font_encoding, :clip_paths, :last_text_position,
-                  :fill_rule
+                  :font_name, :font_size, :font_encoding, :clip_paths,
+                  :last_text_position, :fill_rule, :color_space
 
       DEFAULTS = {
         ctm: Matrix.new,
@@ -29,6 +29,7 @@ module Eikogram
         clip_paths: [],
         last_text_position: nil,
         fill_rule: :nonzero,
+        color_space: "DeviceGray",
       }.freeze
 
       def initialize(**fields)
@@ -47,6 +48,7 @@ module Eikogram
         @clip_paths = merged[:clip_paths].freeze
         @last_text_position = merged[:last_text_position]
         @fill_rule = merged[:fill_rule]
+        @color_space = merged[:color_space]
         freeze
       end
 
@@ -67,6 +69,7 @@ module Eikogram
           last_text_position: overrides.fetch(:last_text_position,
                                               @last_text_position),
           fill_rule: overrides.fetch(:fill_rule, @fill_rule),
+          color_space: overrides.fetch(:color_space, @color_space),
         )
       end
 

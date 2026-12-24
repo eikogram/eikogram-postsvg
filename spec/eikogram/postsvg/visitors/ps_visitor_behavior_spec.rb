@@ -11,6 +11,13 @@ RSpec.describe "PsVisitor arithmetic behavior" do
     visitor
   end
 
+  ["/f {f} def f", "/f {g} def /g {f} def f"].each do |source|
+    it "bounds recursion for #{source}" do
+      expect { Eikogram::Postsvg.to_svg(source) }
+        .to raise_error(Eikogram::Postsvg::RecursionLimitError, /recursion limit/)
+    end
+  end
+
   it "add computes a + b" do
     expect(evaluate("3 4 add").stack.last).to eq(7)
   end
