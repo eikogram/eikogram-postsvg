@@ -46,6 +46,24 @@ namespace :ledger do
   end
 end
 
+module CoverageSurface # rubocop:disable Style/OneClassPerFile
+  REPORT = File.expand_path("spec/fixtures/coverage/surface.yml", __dir__)
+
+  def self.generate
+    require "eikogram/postsvg"
+
+    Eikogram::Postsvg::Coverage.new.to_yaml
+  end
+end
+
+namespace :coverage do
+  desc "Regenerate the pinned operator and element mapping report"
+  task :surface do
+    FileUtils.mkdir_p(File.dirname(CoverageSurface::REPORT))
+    File.binwrite(CoverageSurface::REPORT, CoverageSurface.generate)
+  end
+end
+
 namespace :round_trip do
   desc "Regenerate pinned PostScript and EPS output for the round-trip corpus"
   task :regenerate_goldens do

@@ -74,6 +74,7 @@ module Eikogram
     autoload :Svg, "eikogram/postsvg/svg"
     autoload :Translation, "eikogram/postsvg/translation"
     autoload :CLI, "eikogram/postsvg/cli"
+    autoload :Coverage, "eikogram/postsvg/coverage"
 
     # Legacy implementations retained on disk for reference. Not on the
     # public autoload path; require explicitly if needed:
