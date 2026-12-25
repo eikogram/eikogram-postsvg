@@ -9,6 +9,9 @@ module Eikogram
   module Postsvg
     autoload :VERSION, "eikogram/postsvg/version"
 
+    # Per-Ractor state (see Context: Ractor safety)
+    autoload :Context, "eikogram/postsvg/context"
+
     # ============================================================
     # Posts created and managed by the +eikogram-postscript+ gem.
     # ============================================================
@@ -87,6 +90,15 @@ module Eikogram
     #   require "eikogram/postsvg/colors"
 
     class << self
+      # The context of the current Ractor: where per-Ractor state lives
+      # (CONTEXT). Global read-only content -- the element and handler
+      # tables, the encodings, the graphics-state defaults -- is not stored
+      # here: it is deep-frozen with Ractor.make_shareable and shared with
+      # every Ractor. See {Eikogram::Postsvg::Context}.
+      def context
+        Context.current
+      end
+
       # PS/EPS source -> SVG string. With +strict: true+ the conversion
       # raises Eikogram::Postsvg::LossError instead of returning lossy output.
       def to_svg(source, **options)

@@ -7,11 +7,15 @@ module Eikogram
         # Color operator handlers. Each updates the current
         # GraphicsContext; the next paint operator reads the new colors.
         module Color
-          DEVICE_COLORS = {
-            "DeviceGray" => [:gray, 1],
-            "DeviceRGB" => [:rgb, 3],
-            "DeviceCMYK" => [:cmyk, 4],
-          }.freeze
+          # GLOBAL READ-ONLY: built here, deep-frozen, shared with every
+          # Ractor.
+          DEVICE_COLORS = Ractor.make_shareable(
+            {
+              "DeviceGray" => [:gray, 1],
+              "DeviceRGB" => [:rgb, 3],
+              "DeviceCMYK" => [:cmyk, 4],
+            },
+          )
 
           # Ledger detail for the profile-free CMYK to sRGB conversion
           # (docs/color-policy.adoc).
