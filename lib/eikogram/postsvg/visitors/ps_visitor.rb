@@ -35,6 +35,11 @@ module Eikogram
 
         attr_reader :graphics, :stack, :path, :builder, :ledger, :options
 
+        # Optional per-render counters for Coverage.corpus_report. Unknown
+        # routes are a subset of dispatches, including typed fallbacks.
+        # @api private
+        attr_writer :operator_counts, :unknown_counts
+
         def initialize(builder:, graphics: GraphicsStack.new, ledger: Ledger.new, options: Options.new)
           @builder = builder
           @graphics = graphics
@@ -54,6 +59,7 @@ module Eikogram
         # Public entry: dispatch an operator node. Called from
         # Model::Operator#accept.
         def dispatch(method_name, operator, ctx)
+          count_keyword(@operator_counts, operator)
           # A newer postscript release may register operators this visitor has
           # no handler for; those fall back to the unhandled-operator ledger entry.
           method_name = :visit_unknown unless self.class.public_method_defined?(method_name)
@@ -131,6 +137,7 @@ module Eikogram
         # does not model yet but a visitor module handles (Color::RUNTIME_KEYWORDS)
         # are routed to their visit_* method instead.
         def visit_unknown(operator, ctx)
+          count_keyword(@unknown_counts, operator)
           if Color::RUNTIME_KEYWORDS.include?(operator.keyword)
             return public_send(:"visit_#{operator.keyword}", operator, ctx)
           end
@@ -164,7 +171,11 @@ module Eikogram
           descend_into_procedure(invocation.procedure, name: invocation.name)
         end
 
-        private :execute_nodes, :named_repeat_count, :consume_step!, :check_stack!
+        def count_keyword(counts, operator)
+          counts[operator.keyword] += 1 if counts
+        end
+
+        private :execute_nodes, :named_repeat_count, :consume_step!, :check_stack!, :count_keyword
 
         # Helper for popping numbers off the operand stack.
         def pop_number

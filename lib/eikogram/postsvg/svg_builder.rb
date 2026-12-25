@@ -16,6 +16,10 @@ module Eikogram
       GRADIENT_PREFIX = "grad"
       PATTERN_PREFIX = "pattern"
 
+      # Optional per-render counter for Coverage.corpus_report.
+      # @api private
+      attr_writer :element_counts
+
       def initialize
         @buffer = String.new(capacity: 4096)
         @defs_buffer = String.new(capacity: 1024)
@@ -42,6 +46,7 @@ module Eikogram
         @buffer << %(<svg xmlns="http://www.w3.org/2000/svg" )
         @buffer << %(viewBox="#{viewbox}" )
         @buffer << %(width="#{num(width)}" height="#{num(height)}">\n)
+        count_element("svg")
         self
       end
 
@@ -54,6 +59,7 @@ module Eikogram
         attrs << %( transform="#{transform}") if transform
         attrs << %( clip-path="url(##{clip_path_id})") if clip_path_id
         @body_buffer << %(<g#{attrs}>\n)
+        count_element("g")
         @group_depth += 1
         self
       end
@@ -75,6 +81,8 @@ module Eikogram
         @next_clip_id += 1
         @clip_paths[path_d] = id
         @defs_buffer << %(<clipPath id="#{id}"><path d="#{path_d}" /></clipPath>\n)
+        count_element("clipPath")
+        count_element("path")
         id
       end
 
@@ -92,8 +100,10 @@ module Eikogram
         stops.each do |stop|
           @defs_buffer << %(<stop offset="#{num(stop[:offset])}" )
           @defs_buffer << %(stop-color="#{color_attr(stop[:color])}" />\n)
+          count_element("stop")
         end
         @defs_buffer << %(</linearGradient>\n)
+        count_element("linearGradient")
         id
       end
 
@@ -115,8 +125,10 @@ module Eikogram
         stops.each do |stop|
           @defs_buffer << %(<stop offset="#{num(stop[:offset])}" )
           @defs_buffer << %(stop-color="#{color_attr(stop[:color])}" />\n)
+          count_element("stop")
         end
         @defs_buffer << %(</radialGradient>\n)
+        count_element("radialGradient")
         id
       end
 
@@ -153,6 +165,7 @@ module Eikogram
         @defs_buffer << %(patternUnits="userSpaceOnUse">\n)
         body_blocks.each { |b| @defs_buffer << b }
         @defs_buffer << %(</pattern>\n)
+        count_element("pattern")
         id
       end
 
@@ -185,6 +198,7 @@ module Eikogram
         attrs << %( clip-path="url(##{clip_path_id})") if clip_path_id
 
         @body_buffer << %(<path #{attrs} />\n)
+        count_element("path")
         self
       end
 
@@ -199,6 +213,7 @@ module Eikogram
         attrs << %( font-size="#{num(font_size)}")
         attrs << %( fill="#{color_attr(color)}")
         @body_buffer << %(<text#{attrs}>#{escape(content)}</text>\n)
+        count_element("text")
         self
       end
 
@@ -209,6 +224,7 @@ module Eikogram
         attrs << %( width="#{num(width)}" height="#{num(height)}")
         attrs << %( href="#{escape(href)}")
         @body_buffer << %(<image#{attrs} />\n)
+        count_element("image")
         self
       end
 
@@ -224,9 +240,10 @@ module Eikogram
                 "unclosed groups: #{@group_depth}"
         end
 
-        @buffer << "<defs>\n" unless @clip_paths.empty? && @gradients.empty? && @patterns.empty?
-        @buffer << @defs_buffer
-        @buffer << "</defs>\n" unless @clip_paths.empty? && @gradients.empty? && @patterns.empty?
+        unless @defs_buffer.empty?
+          @buffer << "<defs>\n" << @defs_buffer << "</defs>\n"
+          count_element("defs")
+        end
         @buffer << @body_buffer
         @buffer << "</svg>\n"
         @svg_open = false
@@ -253,6 +270,10 @@ module Eikogram
       end
 
       private
+
+      def count_element(name)
+        @element_counts[name] += 1 if @element_counts
+      end
 
       def shading_points(ctm, bbox = nil)
         x, y, width, height = @viewbox

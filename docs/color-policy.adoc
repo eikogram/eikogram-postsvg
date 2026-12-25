@@ -42,9 +42,9 @@ The policy's actions map onto `Postsvg::Ledger::KINDS` like this:
   fill or black).
 |===
 
-The "Ledger" column below gives the policy action. Only `DeviceCMYK` records an
-entry in the code today; `setgray`, `setrgbcolor` and `sethsbcolor` are exact
-and record nothing. The other families are not yet implemented.
+The "Ledger" column below gives the policy action. Device gray and RGB
+conversions are exact. An Indexed palette inherits the ledger action of
+its base space.
 
 == Summary
 
@@ -74,7 +74,7 @@ and record nothing. The other families are not yet implemented.
 
 | `Indexed`
 | sRGB hex of the table entry, resolved through its base space
-| Not yet implemented
+| Implemented
 | `converted` (`approximated` if the base space is lossy)
 
 | `Separation`, `DeviceN`
@@ -136,8 +136,9 @@ Each result is clamped to 0..255 and rounded. For example `0 0 0 1 setcmykcolor`
 gives `#000000` and `1 0 0 0 setcmykcolor` gives `#00ffff`.
 
 This is not a color-managed conversion. A printer's CMYK gamut differs from
-sRGB, so the result is an approximation. Each executed `setcmykcolor` records
-one `approximated` ledger entry with feature `DeviceCMYK`, in direction
+sRGB, so the result is an approximation. Each CMYK conversion, whether from
+`setcmykcolor`, `setcolor` or an Indexed lookup, records one
+`approximated` ledger entry with feature `DeviceCMYK`, in direction
 `ps_to_svg`. The detail names the profile-free formula. The SVG paint is
 unchanged by the recording.
 
@@ -169,18 +170,23 @@ for the sRGB model, so it needs no ledger entry.
 
 == Color spaces set with `setcolorspace`
 
-The PS visitor only recognises `setgray`, `setrgbcolor`, `setcmykcolor` and
-`sethsbcolor`. `setcolorspace` and `setcolor` are not interpreted yet (the
-interpreter treats `setcolorspace` as a no-op). The rules below are the
-required policy for when they are.
+`setcolorspace` selects the current color space and its initial paint.
+`setcolor` reads one component for `DeviceGray`, three for `DeviceRGB` or
+four for `DeviceCMYK` from the operand stack. Device spaces start at black.
+`gsave` and `grestore` save and restore both the space and the paint.
+
+Selecting an unrecognized color space records one `dropped` ledger entry
+for `setcolorspace` and falls back to black.
 
 === Indexed
 
-An `Indexed` space is `[/Indexed base hival lookup]`. The index operand of
-`setcolor` selects an entry in `lookup` (a string or procedure). The entry has
-as many components as `base` has. The converter:
+An `Indexed` space is `[/Indexed base hival lookup]`. Selecting the space
+sets the initial paint to entry 0. Each subsequent `setcolor` takes one
+index. The converter
 
-. reads the entry for the index, clamped to `0..hival`,
+. clamps the index to `0..hival`,
+. reads one byte per base component from the lookup string and divides each
+  byte by 255, or calls the lookup procedure with the index to get the components,
 . converts the components through `base` using the rules on this page,
 . emits the resulting sRGB hex.
 
