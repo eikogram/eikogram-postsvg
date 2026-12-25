@@ -21,7 +21,7 @@ require "spec_helper"
 # examples still run on Linux and macOS; on Windows the group is skipped.
 # rubocop:disable-next RSpec/DescribeClass
 RSpec.describe "Eikogram::Postsvg context architecture",
-               skip: (Gem.win_platform? && "in-process Ractor deadlock on Windows Ruby 4.0") do
+               skip: Gem.win_platform? && "in-process Ractor deadlock on Windows Ruby 4.0" do
   # Plain methods rather than constants or +let+: +before(:all)+ may call
   # them, and the sources are handed to worker Ractors as arguments.
   def ps_source
