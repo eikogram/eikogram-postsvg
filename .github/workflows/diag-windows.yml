@@ -15,4 +15,4 @@ jobs:
       - run: bundle install --jobs 4 --retry 3
       - name: Run the suite with example names streamed
         shell: bash
-        run: bundle exec rspec --format documentation --order defined --no-color
+        run: bundle exec rspec --format documentation --no-color

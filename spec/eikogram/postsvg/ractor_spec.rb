@@ -47,6 +47,8 @@ RSpec.describe "Eikogram::Postsvg context architecture" do
     Eikogram::Postsvg.context
     Eikogram::Postsvg.to_svg(ps_source)
     Eikogram::Postsvg.to_ps(svg_source)
+    Eikogram::Postsvg::Svg::Element.registry
+    Eikogram::Postsvg::Translation::PsRenderer.default_registered
   end
 
   describe "CONTEXT (per Ractor)" do
