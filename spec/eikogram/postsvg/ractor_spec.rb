@@ -61,11 +61,23 @@ RSpec.describe "Eikogram::Postsvg context architecture" do
     end
 
     it "gives every Ractor its own element registry" do
+      $stderr.sync = true
+      warn "DIAG step 1: main registry"
       main = Eikogram::Postsvg::Svg::Element.registry
-
+      warn "DIAG step 2: main registry again"
       expect(Eikogram::Postsvg::Svg::Element.registry).to equal(main)
-      expect(ractor_result(Ractor.new { Eikogram::Postsvg::Svg::Element.registry.object_id }))
-        .not_to eq(main.object_id)
+      warn "DIAG step 3: create worker"
+      worker = Ractor.new do
+        warn "DIAG worker step 1: context"
+        ctx = Eikogram::Postsvg.context
+        warn "DIAG worker step 2: registry"
+        reg = Eikogram::Postsvg::Svg::Element.registry
+        warn "DIAG worker step 3: object_id"
+        reg.object_id
+      end
+      warn "DIAG step 4: wait on worker"
+      expect(ractor_result(worker)).not_to eq(main.object_id)
+      warn "DIAG step 5: done"
     end
 
     it "dispatches the same element classes in a worker Ractor" do
