@@ -29,12 +29,24 @@ module Eikogram
           },
         )
 
+        # Child handlers recurse through this registry, bypassing the
+        # renderer's root dispatch. Keep counts on the translation context
+        # so concurrent conversions never share them.
+        class CountingRegistry < HandlerRegistry
+          def translate(element, context)
+            counts = context.options[:element_counts]
+            counts[element.class.name] += 1 if counts
+            super
+          end
+        end
+        private_constant :CountingRegistry
+
         # The default registry. The handle is GLOBAL READ-ONLY -- frozen and
         # shareable, so any Ractor can read the constant -- while the
         # registry it dispatches to is CONTEXT, built and registered in the
         # Ractor that first dispatches (see HandlerRegistry::PerRactor).
         DEFAULT_REGISTRY = HandlerRegistry::PerRactor.new(
-          :postsvg_translation_registry, DEFAULT_HANDLERS
+          :postsvg_translation_registry, CountingRegistry, DEFAULT_HANDLERS
         )
 
         class << self
@@ -87,13 +99,15 @@ module Eikogram
           @registry = registry
         end
 
-        def call(ledger: Ledger.new)
+        def call(ledger: Ledger.new, element_counts: nil)
           emitter = RecordEmitter.new
           bbox = compute_viewport_bbox
+          options = { eps: eps }
+          options[:element_counts] = element_counts if element_counts
           context = Context.new(emitter: emitter,
                                 bounding_box: bbox,
                                 clip_path_registry: document.clip_paths,
-                                options: { eps: eps }, ledger: ledger)
+                                options: options, ledger: ledger)
           dispatch(document.root_element, context)
           build_program(emitter, context)
         end

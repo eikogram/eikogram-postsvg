@@ -12,12 +12,40 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
     Eikogram::Postsvg::Renderer.call_with_ledger(Eikogram::Postscript::Source.parse(header + source))
   end
 
+  %w[shfill setcolorspace setcolor setpattern].each do |keyword|
+    it "preserves the current paint and color space when #{keyword} has no operands" do
+      svg, ledger = render("/DeviceRGB setcolorspace 1 0 0 setcolor #{keyword} #{fill} 0 1 0 setcolor #{fill}")
+
+      expect(svg.scan(/<path [^>]*fill="([^"]+)"/).flatten).to eq(%w[#ff0000 #00ff00])
+      expect(ledger.entries).to contain_exactly(have_attributes(feature: keyword, kind: :dropped))
+    end
+  end
+
   it "renders the device colors in the color shading fixture" do
     fixture = File.expand_path("../../../fixtures/ps2svg/new_tests/06_color_shading.ps", __dir__)
     svg, ledger = render(File.read(fixture))
 
     expect(svg).to include('fill="#00ff00"')
     expect(ledger.entries).to include(have_attributes(feature: "DeviceCMYK", kind: :approximated))
+  end
+
+  it "reads computed RGB components from the runtime stack without a loss" do
+    svg, ledger = render("/DeviceRGB setcolorspace 1 2 div 0 1 setcolor #{fill}")
+
+    expect(svg).to include('fill="#8000ff"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "also consumes runtime operands when both keywords arrive as unknown operators" do
+    visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
+    visitor.stack << "/DeviceRGB"
+    Eikogram::Postscript::Model::UnknownOperator.new(keyword: "setcolorspace").accept(visitor, nil)
+    visitor.stack.push(1, 0, 0)
+    Eikogram::Postscript::Model::UnknownOperator.new(keyword: "setcolor").accept(visitor, nil)
+
+    expect(visitor.graphics.current.fill_color).to eq(Eikogram::Postscript::Color.rgb(1, 0, 0))
+    expect(visitor.stack).to be_empty
+    expect(visitor.ledger.entries).to be_empty
   end
 
   it "clamps Indexed lookup indices and records no loss for an RGB palette" do
@@ -32,6 +60,55 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
 
     expect(svg).to include('fill="#00ff00"')
     expect(ledger.entries).to be_empty
+  end
+
+  it "restores the Indexed procedure and clamps a negative index before calling it" do
+    svg, ledger = render(<<~PS)
+      [/Indexed /DeviceRGB 1 { 0.5 add 0 0 }] setcolorspace
+      gsave /DeviceGray setcolorspace 0.5 setcolor #{fill} grestore
+      -2 setcolor #{fill}
+      1 setcolor #{fill}
+    PS
+
+    expect(svg.scan(/fill="(#[0-9a-f]{6})"/).flatten).to eq(%w[#808080 #800000 #ff0000])
+    expect(ledger.entries).to be_empty
+  end
+
+  it "records only the CMYK conversions for the initial and selected palette entries" do
+    svg, ledger = render("[/Indexed /DeviceCMYK 1 <000000ff ff000000>] setcolorspace 1 setcolor #{fill}")
+
+    expect(svg).to include('fill="#00ffff"')
+    expect(ledger.entries.size).to eq(2)
+    expect(ledger.entries).to all(have_attributes(feature: "DeviceCMYK", kind: :approximated))
+  end
+
+  ["/UnknownSpace", "[/Indexed /UnknownSpace 1 <00ff>]", "[/Indexed /UnknownSpace 1 { pop 1 }]"].each do |space|
+    it "consumes exactly one operand per setcolor in #{space}" do
+      visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
+      visitor.visit_program(Eikogram::Postscript::Source.parse("42 #{space} setcolorspace 1 setcolor 0 setcolor"))
+
+      expect(visitor.stack).to eq([42])
+    end
+
+    it "drops #{space} once and paints black from selection onward" do
+      svg, ledger = render("1 0 0 setrgbcolor #{space} setcolorspace #{fill} 1 setcolor #{fill}")
+
+      expect(svg.scan('fill="#000000"').size).to eq(2)
+      expect(ledger.entries).to contain_exactly(
+        have_attributes(feature: "setcolorspace", kind: :dropped, direction: "ps_to_svg",
+                        detail: "unsupported color space UnknownSpace: using black"),
+      )
+    end
+  end
+
+  it "keeps the saved gray value available after an unknown space's setcolor" do
+    svg, ledger = render(<<~PS)
+      0.5 /UnknownSpace setcolorspace 1 setcolor
+      /DeviceGray setcolorspace setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#808080"')
+    expect(ledger.entries).to contain_exactly(have_attributes(feature: "setcolorspace", kind: :dropped))
   end
 
   it "restores the CMYK space after grestore" do

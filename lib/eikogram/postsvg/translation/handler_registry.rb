@@ -62,11 +62,8 @@ module Eikogram
         # handle itself is frozen and shareable, so every Ractor reads the
         # same object, while +object+ builds the registry of the Ractor that
         # asks -- which is where registration lands.
+        # The registry class each Ractor builds from the shared defaults.
         class PerRactor < Eikogram::Postsvg::Context::PerRactor
-          def initialize(key, defaults)
-            super(key, HandlerRegistry, defaults)
-          end
-
           def register(element_class, handler)
             object.register(element_class, handler)
           end
