@@ -51,7 +51,8 @@ RSpec.describe RoundTrip::Normalizer do
         Arithmetic: %w[Abs Add Atan Ceiling Cos Div Exp Floor Idiv Ln Log Mod
                        Mul Neg Round Sin Sqrt Sub Truncate],
         Boolean: %w[And Bitshift Eq False Ge Gt Le Lt Ne Not Or True Xor],
-        Color: %w[Setcolor Setcolorspace Setpattern Shfill],
+        Color: %w[Colorimage Makepattern Setcolor Setcolorspace Setpattern
+                  Shfill],
         Container: %w[Anchorsearch Astore Cvs Forall Get Getinterval Length Put
                       Putinterval Search String Token],
         ControlFlow: %w[Exec Exit For If Ifelse Loop Quit Repeat Stopped],
@@ -61,7 +62,9 @@ RSpec.describe RoundTrip::Normalizer do
         GraphicsState: %w[Cliprestore Clipsave Currentgstate Grestore
                           Grestoreall Gsave Gstate Setgstate Setoverprint
                           Setsmoothness Setstrokeadjust],
-        Painting: %w[Clip Eoclip Eofill Fill Rectfill Rectstroke Stroke],
+        Painting: %w[Clip Eoclip Eofill Execform Fill Infill Ineofill Instroke
+                     Inueofill Inufill Inustroke Rectfill Rectstroke Stroke
+                     Ueofill Ufill Ustroke Ustrokepath],
         Path: %w[Arct Closepath Currentpoint Newpath Rectclip Setbbox Uappend
                  Ucache Upath],
         Stack: %w[Clear Count Dup Exch Index Pop Roll],
