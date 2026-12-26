@@ -197,18 +197,18 @@ RSpec.describe ConverterFuzz do
     "1e300 string" => Eikogram::Postsvg::SizeLimitError,
     "1 1e300 index" => Eikogram::Postsvg::StackUnderflowError,
     "0 scale 0 0 moveto 1 1 lineto stroke" => Eikogram::Postsvg::RenderError,
-    "0 0 moveto 1e400 1e400 rlineto stroke" => Eikogram::Postsvg::RenderError,
-    "1e400 0 translate 0 0 moveto (a) show" => Eikogram::Postsvg::RenderError,
-    "0 1e400 translate 0 0 moveto (a) show" => Eikogram::Postsvg::RenderError,
-    "1e400 1 scale 0 0 moveto (a) show" => Eikogram::Postsvg::RenderError,
+    "0 0 moveto 1e400 1e400 rlineto stroke" => Eikogram::Postsvg::SyntaxError,
+    "1e400 0 translate 0 0 moveto (a) show" => Eikogram::Postsvg::SyntaxError,
+    "0 1e400 translate 0 0 moveto (a) show" => Eikogram::Postsvg::SyntaxError,
+    "1e400 1 scale 0 0 moveto (a) show" => Eikogram::Postsvg::SyntaxError,
     "[1e400 0 0 1 0 0] setmatrix 0 0 moveto (a) show" => Eikogram::Postsvg::RenderError,
-    "0 0 1e400 0 90 arc (a) show" => Eikogram::Postsvg::RenderError,
-    "1e400 1e400 1 0 90 arc (a) show" => Eikogram::Postsvg::RenderError,
-    "1e400 1 1 sethsbcolor" => Eikogram::Postsvg::RenderError,
-    "-1e400 1 1 sethsbcolor" => Eikogram::Postsvg::RenderError,
-    "1 1e400 0 sethsbcolor" => Eikogram::Postsvg::RenderError,
-    "1 1 1e400 sethsbcolor" => Eikogram::Postsvg::RenderError,
-    "/Helvetica findfont 1e400 scalefont setfont 0 0 moveto (abc) show" => Eikogram::Postsvg::RenderError,
+    "0 0 1e400 0 90 arc (a) show" => Eikogram::Postsvg::SyntaxError,
+    "1e400 1e400 1 0 90 arc (a) show" => Eikogram::Postsvg::SyntaxError,
+    "1e400 1 1 sethsbcolor" => Eikogram::Postsvg::SyntaxError,
+    "-1e400 1 1 sethsbcolor" => Eikogram::Postsvg::SyntaxError,
+    "1 1e400 0 sethsbcolor" => Eikogram::Postsvg::SyntaxError,
+    "1 1 1e400 sethsbcolor" => Eikogram::Postsvg::SyntaxError,
+    "/Helvetica findfont 1e400 scalefont setfont 0 0 moveto (abc) show" => Eikogram::Postsvg::SyntaxError,
   }.each do |source, error|
     it "reports a typed error for #{source}" do
       expect(expect_conversion(source, "QA")).to all(be_a(error))
@@ -216,10 +216,10 @@ RSpec.describe ConverterFuzz do
   end
 
   %i[to_svg to_svg_with_ledger].product(["", "%!PS\n%%BoundingBox: 0 0 10 10\n"]).each do |entry, header|
-    it "rejects a non-finite line width through #{entry} with header #{header.inspect}" do
+    it "rejects an out-of-range line width literal at parse time through #{entry} with header #{header.inspect}" do
       source = "#{header}1e400 setlinewidth 0 0 moveto 1 1 lineto stroke"
       expect { Eikogram::Postsvg.public_send(entry, source) }
-        .to raise_error(Eikogram::Postsvg::RenderError, "non-finite line width")
+        .to raise_error(Eikogram::Postsvg::SyntaxError, "numeric operand out of range")
     end
   end
 
@@ -247,24 +247,11 @@ RSpec.describe ConverterFuzz do
     expect(visitor.stack).to eq([1])
   end
 
-  def expect_parser_contract(source, error_class, label)
-    failure = begin
-      expect(Eikogram::Postsvg.to_svg(source)).to be_a(String).and include("<svg", "</svg>")
-      nil
-    rescue Eikogram::Postsvg::Error
-      nil
-    rescue error_class => e
-      raise unless e.backtrace.any? { |line| line.include?("/postscript/source/ast_builder.rb") }
-
-      e.class
-    end
-
-    pending "Extend postscript fuzzing from the lexer to the parser and DSC (#{label}, #{error_class})"
-    expect(failure).to be_nil
-  end
-
-  it "handles 1e400 { } repeat through the public error contract" do
-    expect_parser_contract("1e400 { } repeat", FloatDomainError, "1e400 { } repeat")
+  # eikogram-postscript validates numeric operands while building the AST, so
+  # an out-of-range literal is rejected before the renderer runs.
+  it "rejects 1e400 { } repeat with a typed parse error" do
+    expect { Eikogram::Postsvg.to_svg("1e400 { } repeat") }
+      .to raise_error(Eikogram::Postsvg::SyntaxError, "numeric operand out of range")
   end
 
   it "handles 20,000 nested brace pairs through the public error contract" do

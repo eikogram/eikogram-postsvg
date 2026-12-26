@@ -4,9 +4,10 @@ module Eikogram
   module Postsvg
     module Svg
       # Element subclass catalogue. Each subclass is registered with its
-      # SVG tag name. The +load_all!+ class method forces each autoload
-      # to fire; this populates the Element.registry so Svg::Parser can
-      # dispatch by tag name.
+      # SVG tag name, and svg.rb loads every one of them at require time --
+      # the registry a Ractor dispatches through has to be seeded from a
+      # table that is already complete (see Svg::Element). +load_all!+ keeps
+      # its name: the autoloads it used to force have all fired by then.
       module Elements
         autoload :Svg, "eikogram/postsvg/svg/elements/svg"
         autoload :Group, "eikogram/postsvg/svg/elements/group"
@@ -31,3 +32,23 @@ module Eikogram
     end
   end
 end
+
+# Load every element class so each registers, then seal the table: from here
+# it is GLOBAL READ-ONLY -- one deep-frozen table for every Ractor -- and a
+# later `Element.register` lands in the calling Ractor's own registry.
+# Leaving these to `Svg::Parser` meant `Element::REGISTRY` filled at runtime,
+# which no worker Ractor can do.
+require "eikogram/postsvg/svg/elements/svg"
+require "eikogram/postsvg/svg/elements/group"
+require "eikogram/postsvg/svg/elements/path"
+require "eikogram/postsvg/svg/elements/rect"
+require "eikogram/postsvg/svg/elements/circle"
+require "eikogram/postsvg/svg/elements/ellipse"
+require "eikogram/postsvg/svg/elements/line"
+require "eikogram/postsvg/svg/elements/polyline"
+require "eikogram/postsvg/svg/elements/polygon"
+require "eikogram/postsvg/svg/elements/text"
+require "eikogram/postsvg/svg/elements/image"
+require "eikogram/postsvg/svg/elements/defs"
+require "eikogram/postsvg/svg/elements/clip_path"
+Eikogram::Postsvg::Svg::Element.seal_registry

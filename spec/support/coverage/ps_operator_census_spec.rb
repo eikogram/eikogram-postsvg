@@ -8,7 +8,7 @@ RSpec.describe Coverage::PsOperatorCensus do
   subject(:census) { described_class.new }
 
   it "pins the handled and total registered operator counts" do
-    expect([census.handlers.values.count(true), census.handlers.size]).to eq([127, 140])
+    expect([census.handlers.values.count(true), census.handlers.size]).to eq([127, 153])
   end
 
   it "counts executed operators, repeated procedure bodies, unknown hits and DSC names" do

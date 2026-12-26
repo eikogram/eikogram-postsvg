@@ -126,13 +126,17 @@ module Eikogram
             font_copy_tokens(procedure) == [1, "index", "FID", "ne", ["def"], %w[pop pop], "ifelse"]
           end
 
+          # DSC markers are comments the parser keeps in the body; they are not
+          # part of the idiom, so they do not contribute a token.
           def font_copy_tokens(procedure)
-            procedure.body.map do |node|
-              case node
-              when Model::Literals::Procedure then font_copy_tokens(node)
-              when Model::Literals::Name, Model::Literals::Number then node.value
-              when Model::Operator then node.keyword
-              end
+            procedure.body.each_with_object([]) do |node, tokens|
+              next if node.is_a?(Model::Program::DSCMarker)
+
+              tokens << case node
+                        when Model::Literals::Procedure then font_copy_tokens(node)
+                        when Model::Literals::Name, Model::Literals::Number then node.value
+                        when Model::Operator then node.keyword
+                        end
             end
           end
 

@@ -6,7 +6,7 @@ dsc_comments:
   total: 2
 ps_operators:
   handled: 134
-  total: 147
+  total: 160
   keywords:
     ISOLatin1Encoding: visit_unknown
     StandardEncoding: visit_unknown
@@ -30,6 +30,7 @@ ps_operators:
     cliprestore:
     clipsave:
     closepath: visit_closepath
+    colorimage:
     concat: visit_concat
     copypage: visit_copypage
     cos: visit_cos
@@ -54,6 +55,7 @@ ps_operators:
     eq: visit_eq
     exch: visit_exch
     exec: visit_exec
+    execform:
     exit: visit_exit
     exp: visit_exp
     'false': visit_false
@@ -75,6 +77,12 @@ ps_operators:
     if: visit_if
     ifelse: visit_ifelse
     index: visit_index
+    ineofill:
+    infill:
+    instroke:
+    inueofill:
+    inufill:
+    inustroke:
     itransform: visit_itransform
     known: visit_known
     languagelevel: visit_languagelevel
@@ -86,6 +94,7 @@ ps_operators:
     log: visit_log
     loop: visit_loop
     lt: visit_lt
+    makepattern:
     matrix: visit_matrix
     maxlength: visit_maxlength
     mod: visit_mod
@@ -151,7 +160,11 @@ ps_operators:
     truncate: visit_truncate
     uappend:
     ucache:
+    ueofill:
+    ufill:
     upath:
+    ustroke:
+    ustrokepath:
     where: visit_where
     xor: visit_xor
     xyshow: visit_xyshow

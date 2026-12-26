@@ -4,6 +4,34 @@ All notable changes to Eikogram::Postsvg will be documented in this file.
 
 ## [Unreleased]
 
+## [0.3.3] — 2026-12-26
+
+### Fixed — 2026-12-26
+
+* The PS→SVG renderer ignores the body DSC markers that `eikogram-postscript`
+  keeps in `Model::Program#body` (`%%Page:`, `%%Trailer`, `%%BeginFont:`, …).
+  They are comments with no painting semantics and their classes define no
+  `accept`, so a program carrying one raised `NoMethodError` instead of
+  converting. A skipped marker is not charged against the execution budget,
+  and a marker inside the font dictionary copy idiom no longer hides the
+  idiom.
+
+### Changed — 2026-12-26
+
+* An out-of-range numeric literal (`1e400 …`) now raises
+  `Eikogram::Postsvg::SyntaxError` ("numeric operand out of range") while the
+  program is parsed, instead of `Eikogram::Postsvg::RenderError` while it is
+  rendered. The change comes from `eikogram-postscript` 0.2.5, which validates
+  numeric operands when it builds the AST. Both classes inherit from
+  `Eikogram::Postsvg::Error`, so a caller rescuing that base class is
+  unaffected; a caller that rescues `RenderError` alone must also rescue
+  `SyntaxError` for these sources.
+* The pinned coverage inventory follows the wider Level 2/3 vocabulary of
+  `eikogram-postscript` 0.2.5. Thirteen newly registered operators are listed
+  as unhandled keywords: `colorimage`, `execform`, `ineofill`, `infill`,
+  `instroke`, `inueofill`, `inufill`, `inustroke`, `makepattern`, `ueofill`,
+  `ufill`, `ustroke` and `ustrokepath`. None of them is rendered yet.
+
 ## [0.3.2] — 2026-12-22
 
 ### Changed — 2026-12-22

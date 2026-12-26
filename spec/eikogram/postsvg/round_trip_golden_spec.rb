@@ -5,20 +5,25 @@ require "yaml"
 
 RSpec.describe "round-trip emitted PostScript goldens" do # rubocop:disable RSpec/DescribeClass
   let(:root) { File.expand_path("../../fixtures/round_trip", __dir__) }
-  # The header names the emitting versions, so a version bump would
-  # otherwise invalidate every golden. Two lines carry one: the Title line
-  # names this gem, the Creator line the `eikogram-postscript` gem that
-  # serializes the program. That dependency is resolved fresh on every CI run
-  # (`~> 0.2` in the gemspec, no committed lock), so its version moves without
-  # any change here. Compare both lines separately.
-  let(:title_line) { /^(%%Title: Translated by Eikogram::Postsvg ).*$/ }
-  let(:creator_line) { /^(%%Creator: Eikogram::Postscript ).*$/ }
-
-  # Both version lines are stripped for the byte comparison and asserted
+  # The Title line names this gem's version, so a release bump would otherwise
+  # invalidate every golden. It is stripped for the byte comparison and asserted
   # exactly below, so the goldens pin the emitted program rather than the
-  # versions that emitted it.
+  # version that emitted it.
+  let(:title_line) { /^(%%Title: Translated by Eikogram::Postsvg ).*$/ }
+  # The Creator line names the `eikogram-postscript` gem that serializes the
+  # program. That dependency is resolved fresh on every CI run (`~> 0.2` in the
+  # gemspec, no committed lock), but since eikogram-postscript-ruby#77 its
+  # default creator is version-free, so the line is stable across dependency
+  # bumps and is pinned verbatim by the byte comparison. Asserting it separately
+  # keeps a reintroduced version from surfacing as an opaque whole-file diff.
+  let(:creator_line) { /^%%Creator: #{Regexp.escape(creator)}$/ }
+  let(:creator) { Eikogram::Postscript::Serializer::DEFAULT_CREATOR }
+
+  # The version line is stripped for the byte comparison and asserted exactly
+  # below, so the goldens pin the emitted program rather than the version that
+  # emitted it.
   def without_versions(ps)
-    ps.sub(title_line, '\\1X').sub(creator_line, '\\1X')
+    ps.sub(title_line, '\\1X')
   end
 
   manifest_root = File.expand_path("../../fixtures/round_trip", __dir__)
@@ -44,9 +49,7 @@ RSpec.describe "round-trip emitted PostScript goldens" do # rubocop:disable RSpe
           expect(actual[title_line]).to eq(
             "%%Title: Translated by Eikogram::Postsvg #{Eikogram::Postsvg::VERSION}",
           )
-          expect(actual[creator_line]).to eq(
-            "%%Creator: Eikogram::Postscript #{Eikogram::Postscript::VERSION}",
-          )
+          expect(actual[creator_line]).to eq("%%Creator: #{creator}")
         end
       end
     end

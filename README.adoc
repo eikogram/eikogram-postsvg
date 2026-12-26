@@ -390,6 +390,11 @@ conversion error. The corpus spec regenerates the report in memory and
 compares it with the pinned file. Review and include the regenerated YAML
 when losses or conversion errors change intentionally.
 
+== Coverage
+
+The surface report lists the mappings available in this build. The corpus
+report measures how often the fixtures exercise them.
+
 === Conversion surface report
 
 Run `bundle exec rake coverage:surface` to regenerate
@@ -406,6 +411,29 @@ The `ps_operators` counts are keywords, not PLRM operators only. They include
 the encoding names `ISOLatin1Encoding`, `StandardEncoding` and
 `WinAnsiEncoding`. These are not PLRM operators. `visit_unknown` pushes them
 while a font dictionary is built, so they are counted as handled keywords.
+
+=== Corpus mapping report
+
+Run `bundle exec rake coverage:corpus` to regenerate
+link:spec/fixtures/coverage/corpus.yml[the pinned corpus counts].
+`Eikogram::Postsvg::Coverage.corpus_report` returns the same data as a Ruby
+hash. It uses the same PS/EPS and SVG fixtures as `ledger:corpus`.
+
+* For `ps_to_svg`, `ps_operators` counts runtime dispatches, including
+  procedure calls and each execution of their bodies. `unknown_operators`
+  counts the subset routed through `visit_unknown`, including keywords that
+  the visitor resolves at runtime. `dsc_comments` counts the header used
+  for the viewport (`%%HiResBoundingBox` takes precedence over
+  `%%BoundingBox`). `svg_elements` counts emitted tags, including groups
+  and definitions.
+* For `svg_to_ps`, `svg_elements` counts visits by SVG element class.
+  For example, the translator visits `defs` but leaves its children alone.
+  `ps_operators` counts operator tokens in the serialized PostScript,
+  including the final `showpage`.
+
+`fixtures` lists paths in order. Failed conversions record the error class
+and message. Only successful conversions contribute to `totals`, grouped
+by direction. Review the regenerated counts when mappings or fixtures change.
 
 == Command-line interface
 

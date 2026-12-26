@@ -11,3 +11,6 @@ spec/fixtures/canonical_svg/** text eol=lf
 
 # PS operator coverage census is compared byte for byte. Keep LF on every OS.
 docs/coverage/ps-operators.adoc text eol=lf
+
+# Conversion surface report is compared byte for byte. Keep LF on every OS.
+spec/fixtures/coverage/surface.yml text eol=lf
