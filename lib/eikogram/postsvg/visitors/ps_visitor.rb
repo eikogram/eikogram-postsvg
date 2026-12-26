@@ -75,6 +75,11 @@ module Eikogram
 
         def execute_nodes(nodes)
           nodes.each_with_index do |node, index|
+            # A body DSC marker is a structural comment: it carries no painting
+            # semantics and defines no #accept, so it is neither dispatched nor
+            # charged against the recursion budget. The Serializer re-emits it.
+            next if node.is_a?(Model::Program::DSCMarker)
+
             consume_step! if @recursion_depth.positive?
             if node.is_a?(Model::UnknownOperator) && (count = named_repeat_count(nodes, index))
               @stack << count
