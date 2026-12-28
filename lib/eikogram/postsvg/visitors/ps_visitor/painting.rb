@@ -4,9 +4,8 @@ module Eikogram
   module Postsvg
     module Visitors
       class PsVisitor
-        # Painting operator handlers. Each flushes the current path
-        # through the SvgBuilder with the appropriate mode and color,
-        # then resets the path.
+        # Stroke and fill consume the current path. Clip and eoclip
+        # intersect the clipping region without consuming the path.
         module Painting
           # Each use of a deduplicated clip can have its own transform.
           TransformedClip = Struct.new(:id, :ctm) do
@@ -65,7 +64,6 @@ module Eikogram
             # Clipping preserves the current point, which may have moved since moveto.
             @graphics.update(clip_paths: ctx.clip_paths + [clip],
                              last_text_position: path_position)
-            @path.reset
           end
 
           def clip_matrix(clip)

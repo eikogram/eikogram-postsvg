@@ -75,6 +75,19 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
   end
 
   %w[clip eoclip].each do |operator|
+    it "preserves the triangle for a second #{operator}, axial shfill and subsequent stroke" do
+      svg, ledger = render(<<~PS)
+        newpath 0 0 moveto 60 0 lineto 60 60 lineto closepath
+        #{operator} #{operator} #{axial} shfill stroke
+      PS
+
+      expect(svg.scan("<clipPath").size).to eq(1)
+      expect(svg).to include('<clipPath id="clip1"><path d="M 0 0 L 60 0 L 60 60 Z"')
+      expect(svg).to include('fill="url(#grad1)" clip-path="url(#clip1)"',
+                             'd="M 0 0 L 60 0 L 60 60 Z" fill="none" stroke="#000000"')
+      expect(ledger.entries).to be_empty
+    end
+
     it "clips an extended axial shading to an empty path after newpath #{operator} until grestore" do
       svg, ledger = render(<<~PS)
         gsave newpath #{operator} #{axial} shfill grestore
