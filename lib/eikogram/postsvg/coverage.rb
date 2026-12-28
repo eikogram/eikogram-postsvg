@@ -11,16 +11,11 @@ module Eikogram
     # The surface report comes from the live registries. The corpus report
     # counts the mappings exercised during conversion in both directions.
     class Coverage
-      # Keywords with no registered operator class that
-      # PsVisitor#visit_unknown interprets instead of dropping, mapped to
-      # the public visitor method that handles them. The encoding names
-      # (see #encoding_routes) are added beside these; they are keywords
-      # in the report, not PLRM operators.
+      # Keywords that visit_unknown routes to a dedicated visitor method.
       UNKNOWN_ROUTES = {
         "where" => :visit_where,
         "languagelevel" => :visit_languagelevel,
         "array" => :visit_new_array,
-        "definefont" => :visit_unknown,
       }.freeze
 
       # DSC comments Renderer#compute_viewbox reads from the program header.
@@ -133,8 +128,12 @@ module Eikogram
           [keyword, :"visit_#{Model::Operators[keyword].allocate.visit_name}"]
         end
         routes.merge!(UNKNOWN_ROUTES.except(*routes.keys))
-        routes.merge!(encoding_routes.except(*routes.keys))
-        routes.transform_values { |name| handled_by(name) }
+        routes.transform_values! { |name| handled_by(name) }
+
+        # Font keywords depend on runtime context and can fall through to
+        # the unhandled-operator ledger entry.
+        font_keywords = Encodings::TABLES.keys + ["definefont"]
+        font_keywords.to_h { |name| [name, nil] }.merge(routes)
       end
 
       # SVG tag -> handler class name, or nil when no handler is registered.
@@ -146,13 +145,6 @@ module Eikogram
       end
 
       private
-
-      # Encoding names visit_unknown pushes while a font dictionary is built
-      # (ISOLatin1Encoding, StandardEncoding, WinAnsiEncoding). They are not
-      # PLRM operators; they count toward the ps_operators totals as keywords.
-      def encoding_routes
-        Encodings::TABLES.keys.to_h { |name| [name, :visit_unknown] }
-      end
 
       def handled_by(method_name)
         method_name.to_s if @visitor_class.public_method_defined?(method_name)
