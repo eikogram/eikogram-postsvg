@@ -84,8 +84,16 @@ RSpec.describe "shfill paint extents" do # rubocop:disable RSpec/DescribeClass
     svg, = render_shading(3, "250 40 0 250 40 30", "/BBox [240 20 270 60]",
                          "newpath 0 0 moveto 300 0 lineto 300 100 lineto closepath clip 10 20 translate")
 
-    expect(svg).to include(%(<g transform="matrix(1 0 0 1 10.0 20.0)">\n<g clip-path="url(#clip2)">))
-    expect(svg).to include('<path d="M 240 20 L 270 20 L 270 60 L 240 60 Z" fill="url(#grad1)" clip-path="url(#clip1)" />')
+    expect(svg).to include(<<~SVG)
+      <g clip-path="url(#clip1)">
+      <g transform="matrix(1 0 0 1 10.0 20.0)">
+      <g clip-path="url(#clip2)">
+      <path d="M 240 20 L 270 20 L 270 60 L 240 60 Z" fill="url(#grad1)" />
+      </g>
+      </g>
+      </g>
+    SVG
+    expect(svg).not_to match(/<path [^>]*clip-path="url\(#clip1\)"/)
   end
 
   it "leaves an empty clip when the axial band lies outside the viewport" do

@@ -18,12 +18,17 @@ module Eikogram
         MAX_INTEGER_BITS = 4096
         MAX_STEPS = 1_000_000
 
+        # Route these through the runtime stack even when the parser
+        # supplies an UnknownOperator instead of a typed operator.
+        RUNTIME_KEYWORDS = %w[setcolorspace setcolor setpattern shfill].freeze
+
         autoload :Stack, "eikogram/postsvg/visitors/ps_visitor/stack"
         autoload :Arithmetic, "eikogram/postsvg/visitors/ps_visitor/arithmetic"
         autoload :Boolean, "eikogram/postsvg/visitors/ps_visitor/boolean"
         autoload :Path, "eikogram/postsvg/visitors/ps_visitor/path"
         autoload :Painting, "eikogram/postsvg/visitors/ps_visitor/painting"
         autoload :Color, "eikogram/postsvg/visitors/ps_visitor/color"
+        autoload :Shading, "eikogram/postsvg/visitors/ps_visitor/shading"
         autoload :GraphicsState, "eikogram/postsvg/visitors/ps_visitor/graphics_state"
         autoload :Transformations, "eikogram/postsvg/visitors/ps_visitor/transformations"
         autoload :Dictionary, "eikogram/postsvg/visitors/ps_visitor/dictionary"
@@ -139,11 +144,11 @@ module Eikogram
         end
 
         # Default: unhandled operator becomes a comment. Keywords the parser
-        # does not model yet but a visitor module handles (Color::RUNTIME_KEYWORDS)
+        # does not model yet but a visitor module handles (RUNTIME_KEYWORDS)
         # are routed to their visit_* method instead.
         def visit_unknown(operator, ctx)
           count_keyword(@unknown_counts, operator)
-          if Color::RUNTIME_KEYWORDS.include?(operator.keyword)
+          if RUNTIME_KEYWORDS.include?(operator.keyword)
             return public_send(:"visit_#{operator.keyword}", operator, ctx)
           end
           return visit_where(operator, ctx) if operator.keyword == "where"
@@ -335,6 +340,7 @@ module Eikogram
         include Path
         include Painting
         include Color
+        include Shading
         include GraphicsState
         include Transformations
         include Dictionary

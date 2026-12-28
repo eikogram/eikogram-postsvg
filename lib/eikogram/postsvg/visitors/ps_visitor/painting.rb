@@ -4,10 +4,15 @@ module Eikogram
   module Postsvg
     module Visitors
       class PsVisitor
-        # Painting operator handlers. Each flushes the current path
-        # through the SvgBuilder with the appropriate mode and color,
-        # then resets the path.
+        # Stroke and fill consume the current path. Clip and eoclip
+        # intersect the clipping region without consuming the path.
         module Painting
+          # Each use of a deduplicated clip can have its own transform.
+          TransformedClip = Struct.new(:id, :ctm) do
+            alias_method :to_s, :id
+          end
+          private_constant :TransformedClip
+
           def visit_stroke(_op, _ctx)
             flush_path(:stroke)
             clear_current_path
@@ -24,21 +29,11 @@ module Eikogram
           end
 
           def visit_clip(_op, _ctx)
-            return if @path.empty?
-
-            ctx = @graphics.current
-            # Each saved state can retain the entire array copied by the next clip.
-            consume_step!(ctx.clip_paths.length) if @recursion_depth.positive?
-            path_d = @path.to_path_d(ctx.ctm)
-            clip_id = @builder.register_clip_path(path_d)
-            # Clipping preserves the current point, which may have moved since moveto.
-            @graphics.update(clip_paths: ctx.clip_paths + [clip_id],
-                             last_text_position: path_position)
-            @path.reset
+            apply_clip(:nonzero)
           end
 
           def visit_eoclip(_op, _ctx)
-            visit_clip(nil, nil)
+            apply_clip(:evenodd)
           end
 
           # eikogram-postscript models the Level 2 rect painting operators as
@@ -54,6 +49,26 @@ module Eikogram
           end
 
           private
+
+          def apply_clip(rule)
+            # Both rules yield an empty intersection for an empty path.
+            if @path.empty?
+              return @graphics.update(clip_paths: [@builder.register_clip_path("")])
+            end
+
+            ctx = @graphics.current
+            # Each saved state can retain the entire array copied by the next clip.
+            consume_step!(ctx.clip_paths.length) if @recursion_depth.positive?
+            clip = @builder.register_clip_path(@path.to_path_d(ctx.ctm), rule: rule)
+            clip = TransformedClip.new(clip, ctx.ctm).freeze unless ctx.ctm.identity?
+            # Clipping preserves the current point, which may have moved since moveto.
+            @graphics.update(clip_paths: ctx.clip_paths + [clip],
+                             last_text_position: path_position)
+          end
+
+          def clip_matrix(clip)
+            clip.is_a?(TransformedClip) ? clip.ctm : GraphicsContext::DEFAULTS.fetch(:ctm)
+          end
 
           # Emit the current path as a <path> element. Takes the current
           # CTM into account: when the CTM is not identity, wraps in a

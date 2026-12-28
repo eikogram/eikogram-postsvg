@@ -22,13 +22,6 @@ module Eikogram
           CMYK_DETAIL = "converted to sRGB with the profile-free formula " \
                         "255 * (1 - c) * (1 - k); no color management"
 
-          # Level 2/3 color operators. eikogram-postscript emits them as typed
-          # operators; a parser that leaves them as UnknownOperator is routed
-          # here by PsVisitor#visit_unknown. Their operands are always read
-          # from the runtime stack, because the AST builder keeps every
-          # literal in the body.
-          RUNTIME_KEYWORDS = %w[setcolorspace setcolor setpattern shfill].freeze
-
           # Component counts of the CIE-based spaces, which have no sRGB
           # mapping yet but must still consume their setcolor operands.
           CIE_COMPONENTS = {
@@ -74,36 +67,6 @@ module Eikogram
             end
           end
 
-          # Outside a Pattern space, setpattern first installs
-          # [/Pattern currentcolorspace] (PLRM setpattern).
-          def visit_setpattern(_op, _ctx)
-            return drop_color_operator("setpattern") if @stack.empty?
-
-            pattern = @stack.pop
-            space = @graphics.current.color_space
-            unless color_family(space) == "Pattern"
-              space = ["Pattern", space || "DeviceGray"]
-              @graphics.update(color_space: space)
-            end
-            apply_pattern(pattern, space)
-          end
-
-          def visit_shfill(_op, _ctx)
-            return drop_color_operator("shfill") if @stack.empty?
-
-            shading = @stack.pop
-            paint = shading_paint(shading, "shfill")
-            return unless paint
-
-            ctx = @graphics.current
-            d = @builder.shading_path(ctx.ctm, bbox: shading_bbox(shading))
-            extent_id = shading_extent(shading, ctx.ctm)
-            transform = ctx.ctm.to_transform_string unless ctx.ctm.identity?
-            @builder.open_group(transform: transform) if transform
-            emit_shading(d, paint, extent_id)
-            @builder.close_group if transform
-          end
-
           def visit_setgray(op, _ctx)
             color = Eikogram::Postscript::Color.gray(op.gray.to_f)
             set_paint(color, color_space: "DeviceGray")
@@ -129,21 +92,9 @@ module Eikogram
 
           private
 
-          def drop_color_operator(feature)
+          def drop_color_operator(feature, detail = "missing operand")
             @ledger.record(direction: :ps_to_svg, feature: feature,
-                           kind: :dropped, detail: "missing operand")
-          end
-
-          def shading_bbox(shading)
-            bbox = color_numbers(shading_value(shading, "BBox"))
-            bbox if bbox&.size == 4
-          end
-
-          def emit_shading(d, paint, extent_id)
-            @builder.open_group(clip_path_id: extent_id) if extent_id
-            @builder.path(d: d, mode: :fill, color: paint,
-                          clip_path_id: @graphics.current.clip_paths.last)
-            @builder.close_group if extent_id
+                           kind: :dropped, detail: detail)
           end
 
           def set_paint(paint, **state)
@@ -176,7 +127,7 @@ module Eikogram
             case color_family(space)
             when "Indexed", "Separation" then 1
             when "DeviceN" then color_array(color_array(space)&.at(1))&.length || 0
-            when "ICCBased" then numeric_value(shading_value(color_array(space)&.at(1), "N")).to_i
+            when "ICCBased" then numeric_value(color_value(color_array(space)&.at(1), "N")).to_i
             when *CIE_COMPONENTS.keys then CIE_COMPONENTS.fetch(color_family(space))
             else DEVICE_COLORS.fetch(color_family(space), [nil, 0]).last
             end
@@ -280,16 +231,6 @@ module Eikogram
             (color_array(names) || [names]).map { |name| string_value(name) || normalize_key(name) }
           end
 
-          def none_space?(space)
-            %w[Separation DeviceN].include?(color_family(space)) &&
-              colorant_names(space).all?("None")
-          end
-
-          def record_none_space(space, feature)
-            @ledger.record(direction: :ps_to_svg, feature: feature,
-                           kind: :dropped, detail: "#{color_family(space)} None: no paint")
-          end
-
           def procedure_components(procedure, inputs, count)
             return unless procedure.is_a?(Model::Literals::Procedure) && count.positive?
 
@@ -346,150 +287,9 @@ module Eikogram
               values.all? { |value| value.is_a?(Numeric) && value.real? && value.finite? }
           end
 
-          def apply_pattern(pattern, space)
-            case numeric_value(shading_value(pattern, "PatternType"))
-            when 2
-              set_paint(shading_paint(shading_value(pattern, "Shading"), "setpattern"))
-            when 1
-              apply_tiling_pattern(pattern, space)
-            else
-              unsupported_paint("setpattern", "pattern", "current color")
-            end
-          end
-
-          def apply_tiling_pattern(pattern, space)
-            if numeric_value(shading_value(pattern, "PaintType")) == 2
-              base = color_array(space)&.at(1)
-              set_paint(space_color(base, pop_components(base), "setpattern"))
-              record_color_loss(
-                "setpattern", "unsupported uncolored tiling pattern: using its underlying color"
-              )
-            else
-              unsupported_paint("setpattern", "colored tiling pattern", "current color")
-            end
-          end
-
-          def shading_value(dictionary, key)
+          def color_value(dictionary, key)
             case dictionary
             when Model::Literals::Dictionary, Hash then dictionary[key]
-            end
-          end
-
-          def color_numbers(value)
-            color_array(value)&.map { |number| numeric_value(number) }
-          end
-
-          def shading_paint(shading, feature)
-            type = numeric_value(shading_value(shading, "ShadingType"))
-            function = shading_value(shading, "Function")
-            space = shading_value(shading, "ColorSpace")
-            if none_space?(space)
-              record_none_space(space, feature)
-              return nil
-            end
-
-            first = color_numbers(shading_value(function, "C0"))
-            coords = color_numbers(shading_value(shading, "Coords"))
-            if shading_gradient?(type, coords, function)
-              record_shading_losses(shading, function, feature)
-              record_radial_geometry_loss(coords, feature) if type == 3
-              stops = shading_stops(space, function, shading_domain(shading), feature)
-              id = register_shading_gradient(type, coords, stops)
-              return "url(##{id})"
-            end
-
-            label = "shading type #{type}"
-            return unsupported_paint(feature, label, "current color") unless first && space
-
-            record_color_loss(feature, "unsupported #{label}: using first stop color")
-            space_color(space, first, feature)
-          end
-
-          def shading_gradient?(type, coords, function)
-            # A missing FunctionType is not a gradient; numeric_value(nil)
-            # would record a spurious operand loss.
-            function_type = shading_value(function, "FunctionType")
-            return false if function_type.nil? || numeric_value(function_type) != 2
-
-            case type
-            when 2 then coords&.size == 4
-            when 3 then radial_coordinates?(coords)
-            else false
-            end
-          end
-
-          def radial_coordinates?(coords)
-            coords&.size == 6 && coords[2] >= 0 && coords[5].positive?
-          end
-
-          def record_radial_geometry_loss(coords, feature)
-            fx, fy, fr, cx, cy, r = coords
-            return if Math.hypot(cx - fx, cy - fy) + fr <= r
-
-            record_color_loss(
-              feature, "unsupported radial shading geometry: approximating with an SVG radial gradient"
-            )
-          end
-
-          def shading_extend(shading)
-            flags = color_array(shading_value(shading, "Extend")) || []
-            [extend_flag?(flags[0]), extend_flag?(flags[1])]
-          end
-
-          def shading_extent(shading, ctm)
-            type = numeric_value(shading_value(shading, "ShadingType"))
-            coords = color_numbers(shading_value(shading, "Coords"))
-            return unless shading_gradient?(type, coords, shading_value(shading, "Function"))
-
-            @builder.register_shading_extent(ctm, type: type, coords: coords,
-                                                  extend: shading_extend(shading))
-          end
-
-          # shfill clips SVG padding to the PS shading extent. Shading
-          # patterns still use the paint server without an extent clip.
-          def record_shading_losses(shading, function, feature)
-            exponent = shading_value(function, "N")
-            if exponent && numeric_value(exponent) != 1
-              record_color_loss(feature, "unsupported shading interpolation: using linear stops")
-            end
-            return if feature == "shfill" || shading_extend(shading).all?
-
-            record_color_loss(feature, "unsupported shading Extend false: padding past the gradient ends")
-          end
-
-          # Inside a literal array, true is a Boolean::True operator node.
-          def extend_flag?(flag)
-            flag == true || flag.is_a?(Eikogram::Postscript::Model::Operators::Boolean::True)
-          end
-
-          def shading_domain(shading)
-            domain = color_numbers(shading_value(shading, "Domain"))
-            domain&.size == 2 ? domain : [0, 1]
-          end
-
-          # Stops are the type 2 function evaluated at the domain ends:
-          # C0 + t^N * (C1 - C0).
-          def shading_stops(space, function, domain, feature)
-            first = color_numbers(shading_value(function, "C0")) || [0]
-            last = color_numbers(shading_value(function, "C1")) || [1]
-            exponent = numeric_value(shading_value(function, "N") || 1)
-            domain.each_with_index.map do |t, index|
-              weight = t.to_f.clamp(0, 1)**exponent
-              values = first.zip(last).map { |c0, c1| c0 + (weight * ((c1 || c0) - c0)) }
-              { offset: index,
-                color: space_color(space, values, feature, record_tint: index.zero?) }
-            end
-          end
-
-          def register_shading_gradient(type, coords, stops)
-            if type == 2
-              x1, y1, x2, y2 = coords
-              @builder.register_linear_gradient(stops: stops, x1: x1, y1: y1,
-                                                x2: x2, y2: y2, user_space: true)
-            else
-              fx, fy, fr, cx, cy, r = coords
-              @builder.register_radial_gradient(stops: stops, cx: cx, cy: cy, r: r,
-                                                fx: fx, fy: fy, fr: fr, user_space: true)
             end
           end
 

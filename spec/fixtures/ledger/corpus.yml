@@ -116,9 +116,9 @@ ps2svg/example_full.ps:
       detail: unhandled operator
     - direction: ps_to_svg
       feature: setpattern
-      kind: approximated
+      kind: dropped
       location: file
-      detail: 'unsupported colored tiling pattern: using current color'
+      detail: 'unsupported colored tiling pattern (PatternType 1): using current color'
     - direction: ps_to_svg
       feature: makepattern
       kind: dropped
@@ -135,8 +135,8 @@ ps2svg/example_full.ps:
       location: file
       detail: 'unsupported pattern: using current color'
     summary:
-      dropped: 4
-      approximated: 4
+      dropped: 5
+      approximated: 3
 ps2svg/file.ps:
   status: ok
   ledger:

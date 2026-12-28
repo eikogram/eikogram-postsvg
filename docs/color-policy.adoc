@@ -84,18 +84,18 @@ its base space.
 
 | `Pattern` (shading pattern), `shfill` type 2 and 3
 | `linearGradient` / `radialGradient` paint server, referenced by `url(#id)`
-| `shfill` only (interpreter path)
-| `converted`
+| Implemented for type 2 functions
+| `converted` or `approximated` as described below
 
 | Other shading types (1, 4, 5, 6, 7)
-| First-stop color of the shading, as a flat fill
-| Not yet implemented
-| `unsupported`
+| Flat fill with the first stop color when available
+| Implemented
+| `unsupported` (`dropped`)
 
 | Tiling `Pattern`
-| Flat fill with the underlying color, or `none` for an uncolored pattern
-| Not yet implemented
-| `unsupported`
+| Current flat color for a colored pattern, underlying color for an uncolored pattern
+| Implemented
+| `unsupported` (`dropped`)
 |===
 
 == Device color spaces
@@ -221,10 +221,20 @@ An axial shading (type 2) maps to `<linearGradient>` and a radial shading
 (type 3) maps to `<radialGradient>`. Both are written in `<defs>` with a
 generated id. The painted shape then uses `fill="url(#id)"`.
 
-The color stops come from the shading function. Eikogram::Postsvg reads the type 2
-(exponential interpolation) function's `C0` and `C1` as the offset 0 and offset 1
-stops. Each stop color is converted through the shading's color space with the
-rules above. The ledger action is `converted`.
+`shfill` paints the intersection of all active clipping paths, or the page
+when there are none. It respects the shading's `BBox` and `Extend` flags.
+A shading pattern (`PatternType 2`) selected with
+`setpattern` or with `setcolor` in a Pattern space sets the paint for subsequent
+drawing. Identical gradients share one definition.
+
+Eikogram::Postsvg evaluates the type 2 (exponential interpolation) function at
+the ends of the shading domain. For the default domain these are `C0` and `C1`.
+Each stop is converted through the shading's color space with the rules above.
+For a shrinking radial shading, the converter reverses the circles, stops and
+`Extend` flags together so the SVG gradient expands from the smaller circle,
+which can be a point. The ledger records approximations for nonlinear
+interpolation, radial circles where neither contains the other, or a shading
+pattern padded beyond an unextended end.
 
 IDs are deterministic: they come from `SvgBuilder`, start at 1 on each new
 builder, and never use time, random numbers or object ids.
@@ -232,15 +242,16 @@ builder, and never use time, random numbers or object ids.
 === Other shading types
 
 Function-based (1), free-form and lattice Gouraud meshes (4, 5) and Coons and
-tensor-product patch meshes (6, 7) have no SVG equivalent. The policy is a
-flat fill using the first stop color of the shading, with a ledger entry of
-`unsupported` that names the shading type.
+tensor-product patch meshes (6, 7) use the first stop color as a flat fill.
+If the function supplies no first stop, the converter uses the current flat
+color or black. A `dropped` entry names the shading type and fallback.
 
 === Tiling patterns
 
-A tiling pattern (`PatternType 1`) is out of scope. A colored pattern falls back
-to a flat fill and an uncolored pattern uses its underlying color. Both are
-`unsupported` in the ledger.
+A colored tiling pattern (`PaintType 1`) uses the current flat color or black.
+An uncolored pattern (`PaintType 2`) uses the supplied components in its
+underlying color space. Both record a `dropped` entry naming `PatternType 1`
+and the fallback color.
 
 == Reverse direction (SVG to PS)
 
