@@ -6,28 +6,6 @@ module Eikogram
       class PsVisitor
         # Shadings paint the current clip directly or supply paint for a pattern.
         module Shading
-          # The builder deduplicates path data. Each use of the same clip ID
-          # can still have a different transform in the graphics state.
-          TransformedClip = Struct.new(:id, :ctm) do
-            alias_method :to_s, :id
-          end
-          private_constant :TransformedClip
-
-          def visit_clip(op, ctx)
-            # Intersecting any clip with an empty path leaves no visible area.
-            # The saved graphics state still owns its original clip stack.
-            if @path.empty?
-              return @graphics.update(clip_paths: [@builder.register_clip_path("")])
-            end
-
-            state = @graphics.current
-            return super if state.ctm.identity?
-
-            super
-            clip = TransformedClip.new(@graphics.current.clip_paths.last, state.ctm).freeze
-            @graphics.update(clip_paths: state.clip_paths + [clip])
-          end
-
           # Outside a Pattern space, setpattern first installs
           # [/Pattern currentcolorspace] (PLRM setpattern).
           def visit_setpattern(_op, _ctx)
@@ -88,10 +66,6 @@ module Eikogram
               frame = matrix
             end
             frame
-          end
-
-          def clip_matrix(clip)
-            clip.is_a?(TransformedClip) ? clip.ctm : GraphicsContext::DEFAULTS.fetch(:ctm)
           end
 
           def shading_transform(from, to)

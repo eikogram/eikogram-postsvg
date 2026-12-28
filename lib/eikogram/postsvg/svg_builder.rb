@@ -24,7 +24,7 @@ module Eikogram
         @buffer = String.new(capacity: 4096)
         @defs_buffer = String.new(capacity: 1024)
         @body_buffer = String.new(capacity: 4096)
-        @clip_paths = {}     # path_d -> id
+        @clip_paths = {}     # [path_d, rule] -> id
         @gradients = {}      # signature -> id
         @patterns = {}       # signature -> id
         @next_clip_id = 1
@@ -72,15 +72,17 @@ module Eikogram
         self
       end
 
-      # Register a clip path. Returns the id used. If +path_d+ was
-      # previously registered, returns the existing id (dedup).
-      def register_clip_path(path_d)
-        return @clip_paths[path_d] if @clip_paths.key?(path_d)
+      # Identical contours can enclose different areas under each winding rule.
+      def register_clip_path(path_d, rule: :nonzero)
+        key = [path_d, rule]
+        return @clip_paths[key] if @clip_paths.key?(key)
 
         id = "#{CLIP_PREFIX}#{@next_clip_id}"
         @next_clip_id += 1
-        @clip_paths[path_d] = id
-        @defs_buffer << %(<clipPath id="#{id}"><path d="#{path_d}" /></clipPath>\n)
+        @clip_paths[key] = id
+        @defs_buffer << %(<clipPath id="#{id}"><path d="#{path_d}")
+        @defs_buffer << ' clip-rule="evenodd"' if rule == :evenodd
+        @defs_buffer << " /></clipPath>\n"
         count_element("clipPath")
         count_element("path")
         id

@@ -128,6 +128,16 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
     expect(ledger.entries).to be_empty
   end
 
+  it "reuses the same even-odd clip definition across shading fills" do
+    source = "gsave newpath 0 0 moveto 60 0 lineto 60 60 lineto closepath eoclip #{axial} shfill grestore "
+    svg, ledger = render(source * 2)
+
+    expect(svg.scan("<clipPath").size).to eq(1)
+    expect(svg).to include('<clipPath id="clip1"><path d="M 0 0 L 60 0 L 60 60 Z" clip-rule="evenodd" /></clipPath>')
+    expect(svg.scan('fill="url(#grad1)" clip-path="url(#clip1)"').size).to eq(2)
+    expect(ledger.entries).to be_empty
+  end
+
   it "paints the page without consuming the current path or changing its paint" do
     svg, = render(<<~PS)
       0.5 setgray newpath 5 5 moveto 10 5 lineto 10 10 lineto closepath
@@ -164,9 +174,10 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
       #{axial} shfill
     PS
 
+    expect(svg).to include('<clipPath id="clip2"><path d="M 0 0 L 60 0 L 60 60 Z" clip-rule="evenodd" /></clipPath>')
     expect(svg).to include(<<~SVG)
       <g clip-path="url(#clip1)">
-      <g transform="matrix(1 0 0 1 10.0 0.0)" clip-path="url(#clip1)">
+      <g transform="matrix(1 0 0 1 10.0 0.0)" clip-path="url(#clip2)">
       <g transform="matrix(1.0 0.0 0.0 1.0 5.0 0.0)">
       <path d="M -15 0 L 85 0 L 85 100 L -15 100 Z" fill="url(#grad1)" />
       </g>
