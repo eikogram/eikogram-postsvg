@@ -340,7 +340,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
 
     expect(svg).to include('fill="#00ff00"')
     expect(ledger.entries).to contain_exactly(
-      have_attributes(kind: :approximated,
+      have_attributes(kind: :dropped,
                       detail: "unsupported shading type 4: using first stop color"),
     )
   end
@@ -354,8 +354,8 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
 
     expect(svg).to include('fill="#ff0000"')
     expect(ledger.entries).to contain_exactly(
-      have_attributes(kind: :approximated,
-                      detail: "unsupported uncolored tiling pattern: using its underlying color"),
+      have_attributes(kind: :dropped,
+                      detail: "unsupported uncolored tiling pattern (PatternType 1): using its underlying color"),
     )
   end
 
@@ -364,8 +364,8 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
 
     expect(svg).to include('fill="#0000ff"')
     expect(ledger.entries).to contain_exactly(
-      have_attributes(kind: :approximated,
-                      detail: "unsupported colored tiling pattern: using current color"),
+      have_attributes(kind: :dropped,
+                      detail: "unsupported colored tiling pattern (PatternType 1): using current color"),
     )
   end
 
@@ -373,7 +373,10 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
     svg, ledger = render("/Pattern setcolorspace << /PatternType 1 /PaintType 1 >> setpattern #{fill}")
 
     expect(svg).to include('fill="#000000"')
-    expect(ledger.entries).to contain_exactly(have_attributes(kind: :approximated))
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(kind: :dropped,
+                      detail: "unsupported colored tiling pattern (PatternType 1): using current color"),
+    )
   end
 
   {
@@ -421,8 +424,8 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
 
     expect(svg).to include('fill="#ff0000"')
     expect(ledger.entries).to contain_exactly(
-      have_attributes(kind: :approximated,
-                      detail: "unsupported uncolored tiling pattern: using its underlying color"),
+      have_attributes(kind: :dropped,
+                      detail: "unsupported uncolored tiling pattern (PatternType 1): using its underlying color"),
     )
   end
 
