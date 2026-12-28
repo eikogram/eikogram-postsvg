@@ -105,6 +105,62 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
                            'd="M 5 5 L 10 5 L 10 10 Z" fill="#808080"')
   end
 
+  it "keeps a clip fixed when the shading is translated afterwards" do
+    svg, ledger = render(<<~PS)
+      newpath 0 0 moveto 20 0 lineto 20 20 lineto closepath clip
+      30 0 translate
+      #{axial} shfill
+    PS
+
+    expect(svg).to include(<<~SVG)
+      <g clip-path="url(#clip1)">
+      <g transform="matrix(1 0 0 1 30.0 0.0)">
+      <path d="M -30 0 L 70 0 L 70 100 L -30 100 Z" fill="url(#grad1)" />
+      </g>
+      </g>
+    SVG
+    expect(ledger.entries).to be_empty
+  end
+
+  it "intersects identical paths clipped at different translations before shfill" do
+    svg, ledger = render(<<~PS)
+      newpath 0 0 moveto 60 0 lineto 60 60 lineto closepath clip
+      10 0 translate
+      newpath 0 0 moveto 60 0 lineto 60 60 lineto closepath eoclip
+      5 0 translate
+      #{axial} shfill
+    PS
+
+    expect(svg).to include(<<~SVG)
+      <g clip-path="url(#clip1)">
+      <g transform="matrix(1 0 0 1 10.0 0.0)" clip-path="url(#clip1)">
+      <g transform="matrix(1.0 0.0 0.0 1.0 5.0 0.0)">
+      <path d="M -15 0 L 85 0 L 85 100 L -15 100 Z" fill="url(#grad1)" />
+      </g>
+      </g>
+      </g>
+    SVG
+    expect(ledger.entries).to be_empty
+  end
+
+  it "preserves a scaled clip when the shading resets the matrix" do
+    svg, ledger = render(<<~PS)
+      [2 0 0 4 10 20] setmatrix
+      newpath 0 0 moveto 20 0 lineto 20 10 lineto closepath clip
+      [1 0 0 1 0 0] setmatrix
+      #{axial} shfill
+    PS
+
+    expect(svg).to include(<<~SVG)
+      <g transform="matrix(2 0 0 4 10 20)" clip-path="url(#clip1)">
+      <g transform="matrix(0.5 0.0 0.0 0.25 -5.0 -5.0)">
+      <path d="M 0 0 L 100 0 L 100 100 L 0 100 Z" fill="url(#grad1)" />
+      </g>
+      </g>
+    SVG
+    expect(ledger.entries).to be_empty
+  end
+
   it "consumes runtime dictionaries through both unknown operator routes" do
     builder = Eikogram::Postsvg::SvgBuilder.new
     builder.open_svg(viewbox: "0 0 100 100", width: 100, height: 100)

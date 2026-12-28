@@ -6,6 +6,22 @@ module Eikogram
       class PsVisitor
         # Shadings paint the current clip directly or supply paint for a pattern.
         module Shading
+          # The builder deduplicates path data. Each use of the same clip ID
+          # can still have a different transform in the graphics state.
+          TransformedClip = Struct.new(:id, :ctm) do
+            alias_method :to_s, :id
+          end
+          private_constant :TransformedClip
+
+          def visit_clip(op, ctx)
+            state = @graphics.current
+            return super if @path.empty? || state.ctm.identity?
+
+            super
+            clip = TransformedClip.new(@graphics.current.clip_paths.last, state.ctm).freeze
+            @graphics.update(clip_paths: state.clip_paths + [clip])
+          end
+
           # Outside a Pattern space, setpattern first installs
           # [/Pattern currentcolorspace] (PLRM setpattern).
           def visit_setpattern(_op, _ctx)
@@ -32,10 +48,7 @@ module Eikogram
             return unless paint
 
             d = @builder.shading_path(ctx.ctm, bbox: shading_bbox(shading))
-            transform = ctx.ctm.to_transform_string unless ctx.ctm.identity?
-            @builder.open_group(transform: transform) if transform
             emit_shading(d, paint, extent_id)
-            @builder.close_group if transform
           end
 
           private
@@ -46,16 +59,42 @@ module Eikogram
           end
 
           def emit_shading(d, paint, extent_id)
-            # Each nested SVG clip intersects the preceding ones. Keep the
-            # last clip on the path so a single clip needs no extra group.
-            clips = @graphics.current.clip_paths
-            outer_clips = clips[0...-1]
-            consume_step!(outer_clips.size) if @recursion_depth.positive?
-            outer_clips.each { |id| @builder.open_group(clip_path_id: id) }
+            ctx = @graphics.current
+            clips = ctx.clip_paths.dup
+            # A clip can live on the path only in the same coordinate system.
+            path_clip = clips.pop if clips.any? && clip_matrix(clips.last).equal?(ctx.ctm)
+            frame = open_shading_clips(clips)
+            transform = shading_transform(frame, ctx.ctm)
+            @builder.open_group(transform: transform) if transform
             @builder.open_group(clip_path_id: extent_id) if extent_id
-            @builder.path(d: d, mode: :fill, color: paint, clip_path_id: clips.last)
+            @builder.path(d: d, mode: :fill, color: paint, clip_path_id: path_clip)
             @builder.close_group if extent_id
-            outer_clips.size.times { @builder.close_group }
+            @builder.close_group if transform
+            clips.size.times { @builder.close_group }
+          end
+
+          def open_shading_clips(clips)
+            consume_step!(clips.size) if @recursion_depth.positive?
+            frame = GraphicsContext::DEFAULTS.fetch(:ctm)
+            clips.each do |clip|
+              matrix = clip_matrix(clip)
+              @builder.open_group(transform: shading_transform(frame, matrix), clip_path_id: clip)
+              frame = matrix
+            end
+            frame
+          end
+
+          def clip_matrix(clip)
+            clip.is_a?(TransformedClip) ? clip.ctm : GraphicsContext::DEFAULTS.fetch(:ctm)
+          end
+
+          def shading_transform(from, to)
+            return if from.equal?(to)
+
+            # Each SVG group inherits its parent's transform. Express the
+            # next absolute PostScript CTM relative to that parent.
+            matrix = from.identity? ? to : @path.coordinate_mapping(to, from)
+            matrix.to_transform_string unless matrix.identity?
           end
 
           def apply_pattern(pattern, space)
