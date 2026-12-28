@@ -74,6 +74,39 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
     expect(ledger.entries).to be_empty
   end
 
+  %w[clip eoclip].each do |operator|
+    it "clips an extended axial shading to an empty path after newpath #{operator} until grestore" do
+      svg, ledger = render(<<~PS)
+        gsave newpath #{operator} #{axial} shfill grestore
+        #{axial} shfill
+      PS
+
+      expect(svg).to include('<clipPath id="clip1"><path d="" /></clipPath>')
+      expect(svg).to include(<<~SVG)
+        <path d="M 0 0 L 100 0 L 100 100 L 0 100 Z" fill="url(#grad1)" clip-path="url(#clip1)" />
+        <path d="M 0 0 L 100 0 L 100 100 L 0 100 Z" fill="url(#grad1)" />
+      SVG
+      expect(ledger.entries).to be_empty
+    end
+  end
+
+  it "keeps the hole in an even-odd clip with two contours of the same winding" do
+    contours = <<~PS
+      newpath 0 0 moveto 80 0 lineto 80 80 lineto 0 80 lineto closepath
+      20 20 moveto 60 20 lineto 60 60 lineto 20 60 lineto closepath
+    PS
+    svg, ledger = render(<<~PS)
+      gsave #{contours} clip #{axial} shfill grestore
+      #{contours} eoclip #{axial} shfill
+    PS
+
+    path = "M 0 0 L 80 0 L 80 80 L 0 80 Z M 20 20 L 60 20 L 60 60 L 20 60 Z"
+    expect(svg).to include(%(<clipPath id="clip1"><path d="#{path}" /></clipPath>),
+                           %(<clipPath id="clip2"><path d="#{path}" clip-rule="evenodd" /></clipPath>))
+    expect(svg.scan(/fill="url\(#grad1\)" clip-path="url\(#(clip\d+)\)"/).flatten).to eq(%w[clip1 clip2])
+    expect(ledger.entries).to be_empty
+  end
+
   it "intersects every active clip with the shading extent and restores the saved clip" do
     svg, ledger = render(<<~PS)
       newpath 0 0 moveto 60 0 lineto 60 100 lineto 0 100 lineto closepath clip

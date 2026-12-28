@@ -14,8 +14,14 @@ module Eikogram
           private_constant :TransformedClip
 
           def visit_clip(op, ctx)
+            # Intersecting any clip with an empty path leaves no visible area.
+            # The saved graphics state still owns its original clip stack.
+            if @path.empty?
+              return @graphics.update(clip_paths: [@builder.register_clip_path("")])
+            end
+
             state = @graphics.current
-            return super if @path.empty? || state.ctm.identity?
+            return super if state.ctm.identity?
 
             super
             clip = TransformedClip.new(@graphics.current.clip_paths.last, state.ctm).freeze
