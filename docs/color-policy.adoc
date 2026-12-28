@@ -79,8 +79,8 @@ its base space.
 
 | `Separation`, `DeviceN`
 | sRGB hex through the alternate space and tint transform
-| Not yet implemented
-| `approximated`
+| Implemented
+| `approximated` (`dropped` if the transform fails)
 
 | `Pattern` (shading pattern), `shfill` type 2 and 3
 | `linearGradient` / `radialGradient` paint server, referenced by `url(#id)`
@@ -195,20 +195,23 @@ action is `approximated`.
 
 === Separation and DeviceN
 
-A `Separation` or `DeviceN` color is a tint (or tints) in a named colorant
-space, with an alternate space and a tint transform procedure. SVG has no
-colorants, so the converter:
+`[/Separation name alternate tintTransform]` takes one tint.
+`[/DeviceN names alternate tintTransform]` takes one tint per colorant, in
+the order given by `names`. Selecting the space sets every tint to 1.
 
-. runs the tint transform to get components in the alternate space,
-. converts them through the alternate space,
-. emits the resulting sRGB hex.
+The converter clamps each tint to 0..1 and runs the procedure on the runtime
+stack within the program's step and recursion limits. It converts the result
+through the alternate space. For example, with `/DeviceGray { 1 exch sub }`,
+a tint of 0.25 produces `#bfbfbf`.
 
-The ledger action is always `approximated`, and the entry names the colorants.
-The special colorants `/None` (paints nothing, so `fill="none"`) and `/All`
-(treated as gray, `1 - tint`) are named exceptions.
+The ledger records an `approximated` entry naming the colorants on the first
+successful mapping in the space. An alternate such as `DeviceCMYK` also records its own
+conversion. Two special colorants bypass the procedure. `/None` paints
+nothing (`fill="none"`), and `/All` gives gray at `1 - tint`.
 
-If the tint transform cannot be evaluated, the entry is `unsupported` and the
-paint falls back to black.
+If the transform fails or leaves the wrong number of finite numeric
+components, the converter records `dropped` and paints black. Repeated
+failures in the same space share one entry until a transform succeeds.
 
 == Patterns and shadings
 

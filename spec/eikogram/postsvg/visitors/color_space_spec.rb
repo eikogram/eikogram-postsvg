@@ -133,6 +133,54 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
     )
   end
 
+  it "transforms a computed Separation tint through DeviceGray" do
+    svg, ledger = render(<<~PS)
+      [/Separation /Spot /DeviceGray { 1 exch sub }] setcolorspace
+      1 4 div setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#bfbfbf"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(feature: "setcolorspace", kind: :approximated, direction: "ps_to_svg",
+                      detail: "Separation Spot: using alternate color space"),
+    )
+  end
+
+  it "uses the DeviceN colorants in order and records both CMYK conversions" do
+    svg, ledger = render(<<~PS)
+      [/DeviceN [/InkA /InkB] /DeviceCMYK { exch 0 0 }] setcolorspace
+      0.25 1 setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#00bfff"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(feature: "setcolorspace", kind: :approximated,
+                      detail: "DeviceN InkA, InkB: using alternate color space"),
+      have_attributes(feature: "DeviceCMYK", kind: :approximated),
+      have_attributes(feature: "DeviceCMYK", kind: :approximated),
+    )
+  end
+
+  it "clamps each tint before running the DeviceN procedure" do
+    svg, = render(<<~PS)
+      [/DeviceN [/InkA /InkB] /DeviceGray { add 2 div }] setcolorspace
+      -1 3 setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#808080"')
+  end
+
+  { "None" => "none", "All" => "#bfbfbf" }.each do |name, paint|
+    it "paints Separation /#{name} without executing the tint procedure" do
+      svg, ledger = render("[/Separation /#{name} /DeviceGray { 0 div }] setcolorspace 0.25 setcolor #{fill}")
+
+      expect(svg).to include(%(fill="#{paint}"))
+      expect(ledger.entries).to contain_exactly(
+        have_attributes(feature: "setcolorspace", kind: :approximated, detail: a_string_including("Separation #{name}")),
+      )
+    end
+  end
+
   it "uses both DeviceN tint operands in the alternate space" do
     svg, ledger = render(<<~PS)
       [/DeviceN [/InkA /InkB] /DeviceRGB { 0 }] setcolorspace
@@ -159,10 +207,91 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
       expect(ledger.entries).to contain_exactly(
         have_attributes(feature: "setcolorspace", kind: :approximated,
                         detail: "#{label}: using alternate color space"),
-        have_attributes(feature: "setcolor", kind: :approximated,
+        have_attributes(feature: "setcolor", kind: :dropped,
                         detail: "unsupported tint transform for #{label}: using black"),
       )
     end
+  end
+
+  [
+    "0 div", "dup", "pop", "pop pop 1", "pop (red)", "pop 1e300 1e300 mul", "quit",
+    "clear pop 1", "clear dup pop 1", "pop dup pop 1",
+    # A negative component count would raise ArgumentError in Array#pop.
+    "pop [/ICCBased << /N -1 >>] setcolorspace 0 setcolor"
+  ].each do |procedure|
+    it "drops a broken tint { #{procedure} } without disturbing the surrounding program" do
+      svg, ledger = render(<<~PS)
+        0.5 [/Separation /Spot /DeviceGray { #{procedure} }] setcolorspace
+        0.25 setcolor #{fill}
+        /DeviceGray setcolorspace setcolor #{fill}
+      PS
+
+      expect(svg.scan(/fill="(#[0-9a-f]{6})"/).flatten).to eq(%w[#000000 #808080])
+      expect(ledger.entries).to contain_exactly(
+        have_attributes(feature: "setcolorspace", kind: :dropped,
+                        detail: "unsupported tint transform for Separation Spot: using black"),
+      )
+    end
+  end
+
+  it "allows a DeviceN tint to clear its inputs and return a valid gray component" do
+    svg, ledger = render(<<~PS)
+      [/DeviceN [/A /B] /DeviceGray { clear 0.25 }] setcolorspace
+      0.5 1 setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#404040"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(kind: :approximated, detail: "DeviceN A, B: using alternate color space"),
+    )
+  end
+
+  it "restores the path and definitions when a tint fails after drawing" do
+    svg, ledger = render(<<~PS)
+      /saved 0.5 def
+      newpath 0 0 moveto 20 0 lineto 20 20 lineto closepath
+      [/Separation /Spot /DeviceGray {
+        /saved 1 def 0 0 moveto 1 1 lineto stroke 0 div
+      }] setcolorspace fill
+      /DeviceGray setcolorspace saved setcolor #{fill}
+    PS
+
+    expect(svg.scan(/fill="(#[0-9a-f]{6})"/).flatten).to eq(%w[#000000 #808080])
+    expect(svg.scan("<path").size).to eq(2)
+    expect(ledger.entries).to contain_exactly(have_attributes(kind: :dropped))
+  end
+
+  it "records the first successful approximation after the initial tint fails" do
+    svg, ledger = render(<<~PS)
+      [/Separation /Spot /DeviceGray { dup 0.5 gt { pop } if }] setcolorspace
+      0.25 setcolor #{fill}
+    PS
+
+    expect(svg).to include('fill="#404040"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(feature: "setcolorspace", kind: :dropped),
+      have_attributes(feature: "setcolor", kind: :approximated,
+                      detail: "Separation Spot: using alternate color space"),
+    )
+  end
+
+  it "charges the initial and selected tints to the same procedure step budget" do
+    stub_const("Eikogram::Postsvg::Visitors::PsVisitor::MAX_STEPS", 4)
+    svg, ledger = render("[/Separation /Spot /DeviceGray { 1 exch sub }] setcolorspace 0.25 setcolor #{fill}")
+
+    expect(svg).to include('fill="#000000"')
+    expect(ledger.entries).to contain_exactly(
+      have_attributes(feature: "setcolorspace", kind: :approximated),
+      have_attributes(feature: "setcolor", kind: :dropped),
+    )
+  end
+
+  it "counts the calling procedure toward the tint recursion limit" do
+    stub_const("Eikogram::Postsvg::Visitors::PsVisitor::MAX_RECURSION", 1)
+    svg, ledger = render("{ [/Separation /Spot /DeviceGray { }] setcolorspace } exec #{fill}")
+
+    expect(svg).to include('fill="#000000"')
+    expect(ledger.entries).to contain_exactly(have_attributes(feature: "setcolorspace", kind: :dropped))
   end
 
   it "deduplicates axial shadings and records no loss for RGB gradient stops" do
@@ -322,7 +451,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
 
     expect(svg).to include('fill="#000000"')
     expect(ledger.entries).to contain_exactly(
-      have_attributes(feature: "setcolorspace", kind: :approximated,
+      have_attributes(feature: "setcolorspace", kind: :dropped,
                       detail: "unsupported tint transform for Separation Spot: using black"),
     )
   end
