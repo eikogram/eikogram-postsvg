@@ -221,17 +221,20 @@ An axial shading (type 2) maps to `<linearGradient>` and a radial shading
 (type 3) maps to `<radialGradient>`. Both are written in `<defs>` with a
 generated id. The painted shape then uses `fill="url(#id)"`.
 
-`shfill` paints the current clip or the page, respecting the shading's
-`BBox` and `Extend` flags. A shading pattern (`PatternType 2`) selected with
+`shfill` paints the intersection of all active clipping paths, or the page
+when there are none. It respects the shading's `BBox` and `Extend` flags.
+A shading pattern (`PatternType 2`) selected with
 `setpattern` or with `setcolor` in a Pattern space sets the paint for subsequent
 drawing. Identical gradients share one definition.
 
 Eikogram::Postsvg evaluates the type 2 (exponential interpolation) function at
 the ends of the shading domain. For the default domain these are `C0` and `C1`.
 Each stop is converted through the shading's color space with the rules above.
-The ledger records approximations for nonlinear interpolation, a radial start
-circle outside the end circle, or a shading pattern padded beyond an unextended
-end.
+For a shrinking radial shading, the converter reverses the circles, stops and
+`Extend` flags together so the SVG gradient expands from the smaller circle,
+which can be a point. The ledger records approximations for nonlinear
+interpolation, radial circles where neither contains the other, or a shading
+pattern padded beyond an unextended end.
 
 IDs are deterministic: they come from `SvgBuilder`, start at 1 on each new
 builder, and never use time, random numbers or object ids.

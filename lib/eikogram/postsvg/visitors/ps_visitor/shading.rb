@@ -24,12 +24,14 @@ module Eikogram
             return drop_color_operator("shfill") if @stack.empty?
 
             shading = @stack.pop
-            paint = shading_paint(shading, "shfill")
+            ctx = @graphics.current
+            extent_id = nil
+            paint = shading_paint(shading, "shfill") do |type, coords, extend|
+              extent_id = @builder.register_shading_extent(ctx.ctm, type: type, coords: coords, extend: extend)
+            end
             return unless paint
 
-            ctx = @graphics.current
             d = @builder.shading_path(ctx.ctm, bbox: shading_bbox(shading))
-            extent_id = shading_extent(shading, ctx.ctm)
             transform = ctx.ctm.to_transform_string unless ctx.ctm.identity?
             @builder.open_group(transform: transform) if transform
             emit_shading(d, paint, extent_id)
@@ -44,10 +46,16 @@ module Eikogram
           end
 
           def emit_shading(d, paint, extent_id)
+            # Each nested SVG clip intersects the preceding ones. Keep the
+            # last clip on the path so a single clip needs no extra group.
+            clips = @graphics.current.clip_paths
+            outer_clips = clips[0...-1]
+            consume_step!(outer_clips.size) if @recursion_depth.positive?
+            outer_clips.each { |id| @builder.open_group(clip_path_id: id) }
             @builder.open_group(clip_path_id: extent_id) if extent_id
-            @builder.path(d: d, mode: :fill, color: paint,
-                          clip_path_id: @graphics.current.clip_paths.last)
+            @builder.path(d: d, mode: :fill, color: paint, clip_path_id: clips.last)
             @builder.close_group if extent_id
+            outer_clips.size.times { @builder.close_group }
           end
 
           def apply_pattern(pattern, space)
@@ -103,10 +111,12 @@ module Eikogram
 
             coords = color_numbers(color_value(shading, "Coords"))
             if shading_gradient?(type, coords, function)
-              record_shading_losses(shading, function, feature)
+              coords, domain, extend = gradient_parameters(shading, type, coords)
+              record_shading_losses(extend, function, feature)
               record_radial_geometry_loss(coords, feature) if type == 3
-              stops = shading_stops(space, function, shading_domain(shading), feature)
+              stops = shading_stops(space, function, domain, feature)
               id = register_shading_gradient(type, coords, stops)
+              yield(type, coords, extend) if block_given?
               return "url(##{id})"
             end
 
@@ -132,7 +142,20 @@ module Eikogram
           end
 
           def radial_coordinates?(coords)
-            coords&.size == 6 && coords[2] >= 0 && coords[5].positive?
+            coords&.size == 6 && coords[2] >= 0 && coords[5] >= 0 &&
+              (coords[2].positive? || coords[5].positive?)
+          end
+
+          # SVG expands from the focal circle to the outer circle. Keep the
+          # endpoint colors and extension flags with their respective circles.
+          def gradient_parameters(shading, type, coords)
+            domain = shading_domain(shading)
+            extend = shading_extend(shading)
+            if type == 3 && coords[2] > coords[5]
+              [coords.rotate(3), domain.reverse, extend.reverse]
+            else
+              [coords, domain, extend]
+            end
           end
 
           def record_radial_geometry_loss(coords, feature)
@@ -149,23 +172,14 @@ module Eikogram
             [extend_flag?(flags[0]), extend_flag?(flags[1])]
           end
 
-          def shading_extent(shading, ctm)
-            type = numeric_value(color_value(shading, "ShadingType"))
-            coords = color_numbers(color_value(shading, "Coords"))
-            return unless shading_gradient?(type, coords, color_value(shading, "Function"))
-
-            @builder.register_shading_extent(ctm, type: type, coords: coords,
-                                                  extend: shading_extend(shading))
-          end
-
           # shfill clips SVG padding to the PS shading extent. Shading
           # patterns still use the paint server without an extent clip.
-          def record_shading_losses(shading, function, feature)
+          def record_shading_losses(extend, function, feature)
             exponent = color_value(function, "N")
             if exponent && numeric_value(exponent) != 1
               record_color_loss(feature, "unsupported shading interpolation: using linear stops")
             end
-            return if feature == "shfill" || shading_extend(shading).all?
+            return if feature == "shfill" || extend.all?
 
             record_color_loss(feature, "unsupported shading Extend false: padding past the gradient ends")
           end

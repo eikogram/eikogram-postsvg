@@ -47,6 +47,54 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
     expect(ledger.entries).to be_empty
   end
 
+  it "reverses the circles and stop colors when a radial shading shrinks to a point" do
+    svg, ledger = render(<<~PS)
+      << /ShadingType 3 /ColorSpace /DeviceRGB /Coords [50 50 50 40 45 0]
+         /Extend [false true]
+         /Function << /FunctionType 2 /C0 [1 0 0] /C1 [0 0 1] /N 1 >> >> shfill
+    PS
+
+    expect(svg).to include('<radialGradient id="grad1"', 'cx="50" cy="50" r="50" fx="40" fy="45"',
+                           'offset="0" stop-color="#0000ff"', 'offset="1" stop-color="#ff0000"')
+    expect(svg).to include('d="M 100 50 A 50 50 0 1 1 0 50 A 50 50 0 1 1 100 50 Z"')
+    expect(svg).to include(%(<g clip-path="url(#clip1)">\n<path d="M 0 0 L 100 0 L 100 100 L 0 100 Z" fill="url(#grad1)" />))
+    expect(ledger.entries).to be_empty
+  end
+
+  it "keeps the domain and one-sided extension aligned with a shrinking radial annulus" do
+    svg, ledger = render(<<~PS)
+      << /ShadingType 3 /ColorSpace /DeviceGray /Coords [50 50 40 50 50 10]
+         /Domain [0.25 0.75] /Extend [true false]
+         /Function << /FunctionType 2 /C0 [0] /C1 [1] /N 1 >> >> shfill
+    PS
+
+    expect(svg).to include('fr="10" cx="50" cy="50" r="40"',
+                           'offset="0" stop-color="#bfbfbf"', 'offset="1" stop-color="#404040"')
+    expect(svg).to include('d="M 0 0 L 100 0 L 100 100 L 0 100 Z M 60 50 A 10 10 0 1 0 40 50 A 10 10 0 1 0 60 50 Z"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "intersects every active clip with the shading extent and restores the saved clip" do
+    svg, ledger = render(<<~PS)
+      newpath 0 0 moveto 60 0 lineto 60 100 lineto 0 100 lineto closepath clip
+      gsave
+      newpath 0 0 moveto 100 0 lineto 100 60 lineto 0 60 lineto closepath clip
+      #{radial} shfill
+      grestore
+      #{axial} shfill
+    PS
+
+    expect(svg).to include(<<~SVG)
+      <g clip-path="url(#clip1)">
+      <g clip-path="url(#clip3)">
+      <path d="M 0 0 L 100 0 L 100 100 L 0 100 Z" fill="url(#grad1)" clip-path="url(#clip2)" />
+      </g>
+      </g>
+      <path d="M 0 0 L 100 0 L 100 100 L 0 100 Z" fill="url(#grad2)" clip-path="url(#clip1)" />
+    SVG
+    expect(ledger.entries).to be_empty
+  end
+
   it "paints the page without consuming the current path or changing its paint" do
     svg, = render(<<~PS)
       0.5 setgray newpath 5 5 moveto 10 5 lineto 10 10 lineto closepath
