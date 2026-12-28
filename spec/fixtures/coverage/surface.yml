@@ -5,12 +5,12 @@ dsc_comments:
   - "%%HiResBoundingBox"
   total: 2
 ps_operators:
-  handled: 134
+  handled: 127
   total: 160
   keywords:
-    ISOLatin1Encoding: visit_unknown
-    StandardEncoding: visit_unknown
-    WinAnsiEncoding: visit_unknown
+    ISOLatin1Encoding:
+    StandardEncoding:
+    WinAnsiEncoding:
     abs: visit_abs
     add: visit_add
     anchorsearch: visit_anchorsearch
@@ -43,7 +43,7 @@ ps_operators:
     curveto: visit_curveto
     cvs: visit_cvs
     def: visit_def
-    definefont: visit_unknown
+    definefont:
     dict: visit_dict
     dictstack: visit_dictstack
     div: visit_div
@@ -111,9 +111,9 @@ ps_operators:
     putinterval: visit_putinterval
     quit: visit_quit
     rcurveto: visit_rcurveto
-    rectclip: visit_rectclip
-    rectfill: visit_rectfill
-    rectstroke: visit_rectstroke
+    rectclip:
+    rectfill:
+    rectstroke:
     repeat: visit_repeat
     rlineto: visit_rlineto
     rmoveto: visit_rmoveto

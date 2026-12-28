@@ -409,8 +409,10 @@ built from the live registries and lists:
 
 The `ps_operators` counts are keywords, not PLRM operators only. They include
 the encoding names `ISOLatin1Encoding`, `StandardEncoding` and
-`WinAnsiEncoding`. These are not PLRM operators. `visit_unknown` pushes them
-while a font dictionary is built, so they are counted as handled keywords.
+`WinAnsiEncoding`. These are not PLRM operators. Only keywords with a
+dedicated visitor method count as handled. The encoding names and
+`definefont` appear as `null` because `visit_unknown` resolves them only
+in the appropriate font context.
 
 === Corpus mapping report
 

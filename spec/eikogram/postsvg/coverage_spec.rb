@@ -29,6 +29,28 @@ RSpec.describe Eikogram::Postsvg::Coverage do
                                 "StandardEncoding")
   end
 
+  %w[rectfill rectstroke rectclip].each do |keyword|
+    it "reports #{keyword} as unhandled when conversion drops it" do
+      source = "0 0 0 1 setcmykcolor 0 0 10 10 #{keyword} showpage"
+      _svg, ledger = Eikogram::Postsvg.to_svg_with_ledger(source)
+
+      expect(ledger.entries).to include(
+        have_attributes(feature: keyword, kind: :dropped, detail: "unhandled operator"),
+      )
+      expect(described_class.new.ps_operators.fetch(keyword)).to be_nil
+    end
+  end
+
+  it "excludes font keywords resolved by visit_unknown from the handled count" do
+    keywords = described_class.new.ps_operators
+
+    %w[ISOLatin1Encoding StandardEncoding WinAnsiEncoding definefont].each do |keyword|
+      expect(keywords.fetch(keyword)).to be_nil
+    end
+    expect(keywords.fetch("array")).to eq("visit_new_array")
+    expect(keywords.fetch("fill")).to eq("visit_fill")
+  end
+
   it "documents that the encoding names are counted as keywords, not PLRM operators" do
     readme = File.read(File.expand_path("../../../README.adoc", __dir__))
     section = readme[/^=== Conversion surface report\n(.*?)(?=^==)/m, 1].to_s
