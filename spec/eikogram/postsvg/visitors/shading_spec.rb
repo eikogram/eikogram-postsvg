@@ -35,6 +35,18 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
     expect(ledger.entries).to be_empty
   end
 
+  it "rejects a negative exponent at the zero endpoint of a type 2 function" do
+    source = <<~PS
+      %!PS
+      %%BoundingBox: 0 0 50 50
+      << /ShadingType 2 /ColorSpace /DeviceGray /Coords [0 0 100 0]
+         /Function << /FunctionType 2 /Domain [0 1] /C0 [0.5] /C1 [0.5] /N -1 >> >> shfill showpage
+    PS
+
+    expect { Eikogram::Postsvg.to_svg_with_ledger(source) }
+      .to raise_error(Eikogram::Postsvg::RenderError, /non-finite shading weight/)
+  end
+
   it "resolves radial stops through the Indexed palette and reuses the gradient" do
     source = "#{radial} shfill " * 2
     svg, ledger = render(source)

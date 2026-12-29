@@ -220,11 +220,18 @@ module Eikogram
             last = color_numbers(color_value(function, "C1")) || [1]
             exponent = numeric_value(color_value(function, "N") || 1)
             domain.each_with_index.map do |t, index|
-              weight = t.to_f.clamp(0, 1)**exponent
+              weight = shading_weight(t, exponent)
               values = first.zip(last).map { |c0, c1| c0 + (weight * ((c1 || c0) - c0)) }
               { offset: index,
                 color: space_color(space, values, feature, record_tint: index.zero?) }
             end
+          end
+
+          def shading_weight(t, exponent)
+            weight = t.to_f.clamp(0, 1)**exponent
+            raise RenderError, "non-finite shading weight" unless weight.finite?
+
+            weight
           end
 
           def register_shading_gradient(type, coords, stops)
