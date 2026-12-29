@@ -23,6 +23,34 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
     Eikogram::Postsvg::Renderer.call_with_ledger(program)
   end
 
+  it "uses a pattern built with the identity matrix as the fill paint" do
+    svg, ledger = Eikogram::Postsvg.to_svg_with_ledger(<<~PS)
+      %!PS
+      %%BoundingBox: 0 0 100 100
+      << /PatternType 2 /Shading << /ShadingType 2 /ColorSpace /DeviceRGB /Coords [0 0 100 0]
+         /Function << /FunctionType 2 /Domain [0 1] /C0 [1 0 0] /C1 [0 0 1] /N 1 >> >> >>
+      matrix makepattern setpattern 0 0 moveto 50 0 lineto 50 50 lineto closepath fill
+    PS
+
+    expect(svg).to include('<linearGradient id="grad1"', 'fill="url(#grad1)"')
+    expect(ledger.entries).to contain_exactly(have_attributes(feature: "setpattern", kind: :approximated,
+                                                              detail: a_string_including("Extend false")))
+  end
+
+  it "distinguishes pattern matrices when selecting named gradients with setcolor" do
+    svg, ledger = render(<<~PS)
+      /Pattern setcolorspace
+      << /PatternType 2 /Shading #{axial} >> matrix makepattern /first exch def
+      /second << /PatternType 2 /Shading #{axial} >> [2 0 0 1 5 0] makepattern def
+      first setcolor #{fill}
+      second setcolor #{fill}
+    PS
+
+    expect(svg).to include('<linearGradient id="grad1"', '<linearGradient id="grad2"',
+                           'gradientTransform="matrix(2 0 0 1 5 0)"', 'fill="url(#grad1)"', 'fill="url(#grad2)"')
+    expect(ledger.entries).to be_empty
+  end
+
   it "shares an axial gradient between shfill and a shading pattern" do
     source = "#{axial} shfill << /PatternType 2 /Shading #{axial} >> setpattern #{fill}"
     svg, ledger = render(source)
