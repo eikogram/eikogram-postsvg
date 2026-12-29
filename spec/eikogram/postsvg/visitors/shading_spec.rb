@@ -37,6 +37,33 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
                                                               detail: a_string_including("Extend false")))
   end
 
+  it "keeps the gradient at the page origin when translated before setpattern" do
+    svg, ledger = render(<<~PS)
+      << /PatternType 2 /Shading #{axial} >> matrix makepattern
+      50 0 translate setpattern #{fill}
+    PS
+
+    expect(svg).to include('<g transform="translate(50 0)">', 'fill="url(#grad1)"',
+                           'gradientTransform="matrix(1.0 0.0 0.0 1.0 -50.0 0.0)"')
+    expect(ledger.entries).to be_empty
+  end
+
+  it "anchors a reused pattern to its creation CTM across fill and stroke" do
+    svg, ledger = render(<<~PS)
+      /Pattern setcolorspace
+      gsave
+        20 40 translate
+        << /PatternType 2 /Shading #{axial} >> [2 0 0 1 6 0] makepattern
+      grestore
+      setcolor #{fill}
+      2 4 scale newpath 0 0 moveto 20 0 lineto stroke
+    PS
+
+    expect(svg).to include('gradientTransform="matrix(2 0 0 1 26.0 40.0)"', 'fill="url(#grad1)"',
+                           'gradientTransform="matrix(1.0 0.0 0.0 0.25 13.0 10.0)"', 'stroke="url(#grad2)"')
+    expect(ledger.entries).to be_empty
+  end
+
   it "distinguishes pattern matrices when selecting named gradients with setcolor" do
     svg, ledger = render(<<~PS)
       /Pattern setcolorspace

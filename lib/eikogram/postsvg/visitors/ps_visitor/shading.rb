@@ -7,6 +7,8 @@ module Eikogram
         # Shadings paint the current clip directly or supply paint for a pattern.
         module Shading
           Pattern = Struct.new(:dictionary, :matrix)
+          PatternGradient = Struct.new(:type, :coords, :stops, :matrix)
+          private_constant :PatternGradient
 
           def visit_makepattern(_op, _ctx)
             matrix = pattern_matrix
@@ -15,6 +17,8 @@ module Eikogram
               return drop_color_operator("makepattern", "invalid pattern operands")
             end
 
+            ctm = @graphics.current.ctm
+            matrix = ctm.multiply(matrix) unless ctm.identity?
             @stack << Pattern.new(dictionary, matrix).freeze
           end
 
@@ -161,9 +165,9 @@ module Eikogram
               record_shading_losses(extend, function, feature)
               record_radial_geometry_loss(coords, feature) if type == 3
               stops = shading_stops(space, function, domain, feature)
-              id = register_shading_gradient(type, coords, stops, matrix)
+              paint = gradient_paint(type, coords, stops, matrix)
               yield(type, coords, extend) if block_given?
-              return "url(##{id})"
+              return paint
             end
 
             label = "shading type #{type}"
@@ -252,6 +256,22 @@ module Eikogram
               { offset: index,
                 color: space_color(space, values, feature, record_tint: index.zero?) }
             end
+          end
+
+          def gradient_paint(type, coords, stops, matrix)
+            return PatternGradient.new(type, coords, stops, matrix).freeze if matrix
+
+            "url(##{register_shading_gradient(type, coords, stops, nil)})"
+          end
+
+          # SVG user-space gradients inherit the painted element's transform.
+          # Undo it for each use so the pattern stays in its makepattern frame.
+          def resolve_paint(paint, ctm)
+            return paint unless paint.is_a?(PatternGradient)
+
+            matrix = ctm.identity? ? paint.matrix : @path.coordinate_mapping(paint.matrix, ctm)
+            id = register_shading_gradient(paint.type, paint.coords, paint.stops, matrix)
+            "url(##{id})"
           end
 
           def register_shading_gradient(type, coords, stops, matrix)

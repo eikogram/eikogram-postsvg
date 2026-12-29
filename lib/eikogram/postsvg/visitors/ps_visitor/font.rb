@@ -192,10 +192,10 @@ module Eikogram
           def emit_text(text, pos)
             ctm = @graphics.current.ctm
             screen_pos = ctm.apply_point(pos[:x], pos[:y])
-            color = @graphics.current.fill_color
             # SVG y is inverted relative to PS — the Y-flip wrapper
             # group already flips the whole body, so we emit a
             # scale(1 -1) per <text> to undo the flip for text only.
+            color = resolve_paint(@graphics.current.fill_color, Matrix.new(d: -1))
             @builder.text(
               content: text,
               x: screen_pos[:x],

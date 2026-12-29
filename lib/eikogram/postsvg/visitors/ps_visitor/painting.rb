@@ -79,10 +79,10 @@ module Eikogram
           end
 
           def emit_path(d, mode, ctx, clip_path_id: nil)
+            paint = mode == :stroke ? ctx.stroke_color : ctx.fill_color
             @builder.path(
               d: d, mode: mode,
-              color: ctx.fill_color,
-              stroke_color: ctx.stroke_color,
+              color: resolve_paint(paint, ctx.ctm),
               stroke_width: ctx.stroke_width,
               line_cap: ctx.line_cap,
               line_join: ctx.line_join,
