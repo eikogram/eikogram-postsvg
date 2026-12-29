@@ -6,6 +6,21 @@ module Eikogram
       class PsVisitor
         # Shadings paint the current clip directly or supply paint for a pattern.
         module Shading
+          Pattern = Struct.new(:dictionary, :matrix)
+          PatternGradient = Struct.new(:type, :coords, :stops, :matrix)
+
+          def visit_makepattern(_op, _ctx)
+            matrix = pattern_matrix
+            dictionary = @stack.pop
+            unless matrix && pattern_dictionary?(dictionary)
+              return drop_color_operator("makepattern", "invalid pattern operands")
+            end
+
+            ctm = @graphics.current.ctm
+            matrix = ctm.multiply(matrix) unless ctm.identity?
+            @stack << Pattern.new(dictionary, matrix).freeze
+          end
+
           # Outside a Pattern space, setpattern first installs
           # [/Pattern currentcolorspace] (PLRM setpattern).
           def visit_setpattern(_op, _ctx)
@@ -36,6 +51,17 @@ module Eikogram
           end
 
           private
+
+          def pattern_dictionary?(value)
+            value.is_a?(Model::Literals::Dictionary) || value.is_a?(Hash)
+          end
+
+          def pattern_matrix
+            return matrix_from_operand(@stack.pop) unless pattern_dictionary?(@stack.last)
+
+            record_color_loss("makepattern", "missing matrix: using identity")
+            Matrix.new
+          end
 
           def shading_bbox(shading)
             bbox = color_numbers(color_value(shading, "BBox"))
@@ -78,9 +104,13 @@ module Eikogram
           end
 
           def apply_pattern(pattern, space)
+            if pattern.is_a?(Pattern)
+              matrix = pattern.matrix
+              pattern = pattern.dictionary
+            end
             case numeric_value(color_value(pattern, "PatternType"))
             when 2
-              set_paint(shading_paint(color_value(pattern, "Shading"), "setpattern"))
+              set_paint(shading_paint(color_value(pattern, "Shading"), "setpattern", matrix))
             when 1
               apply_tiling_pattern(pattern, space)
             else
@@ -119,7 +149,7 @@ module Eikogram
             color_array(value)&.map { |number| numeric_value(number) }
           end
 
-          def shading_paint(shading, feature)
+          def shading_paint(shading, feature, matrix = nil)
             type = numeric_value(color_value(shading, "ShadingType"))
             function = color_value(shading, "Function")
             space = color_value(shading, "ColorSpace")
@@ -134,9 +164,9 @@ module Eikogram
               record_shading_losses(extend, function, feature)
               record_radial_geometry_loss(coords, feature) if type == 3
               stops = shading_stops(space, function, domain, feature)
-              id = register_shading_gradient(type, coords, stops)
+              paint = gradient_paint(type, coords, stops, matrix)
               yield(type, coords, extend) if block_given?
-              return "url(##{id})"
+              return paint
             end
 
             label = "shading type #{type}"
@@ -234,15 +264,32 @@ module Eikogram
             weight
           end
 
-          def register_shading_gradient(type, coords, stops)
+          def gradient_paint(type, coords, stops, matrix)
+            return PatternGradient.new(type, coords, stops, matrix).freeze if matrix
+
+            "url(##{register_shading_gradient(type, coords, stops, nil)})"
+          end
+
+          # SVG user-space gradients inherit the painted element's transform.
+          # Undo it for each use so the pattern stays in its makepattern frame.
+          def resolve_paint(paint, ctm)
+            return paint unless paint.is_a?(PatternGradient)
+
+            matrix = ctm.identity? ? paint.matrix : @path.coordinate_mapping(paint.matrix, ctm)
+            id = register_shading_gradient(paint.type, paint.coords, paint.stops, matrix)
+            "url(##{id})"
+          end
+
+          def register_shading_gradient(type, coords, stops, matrix)
+            transform = matrix.to_transform_string if matrix && !matrix.identity?
             if type == 2
               x1, y1, x2, y2 = coords
               @builder.register_linear_gradient(stops: stops, x1: x1, y1: y1,
-                                                x2: x2, y2: y2, user_space: true)
+                                                x2: x2, y2: y2, user_space: true, transform: transform)
             else
               fx, fy, fr, cx, cy, r = coords
               @builder.register_radial_gradient(stops: stops, cx: cx, cy: cy, r: r,
-                                                fx: fx, fy: fy, fr: fr, user_space: true)
+                                                fx: fx, fy: fy, fr: fr, user_space: true, transform: transform)
             end
           end
         end

@@ -106,37 +106,22 @@ ps2svg/example_full.ps:
       detail: unhandled operator
     - direction: ps_to_svg
       feature: makepattern
-      kind: dropped
+      kind: approximated
       location: file
-      detail: unhandled operator
-    - direction: ps_to_svg
-      feature: pat1
-      kind: dropped
-      location: file
-      detail: unhandled operator
+      detail: 'missing matrix: using identity'
     - direction: ps_to_svg
       feature: setpattern
       kind: dropped
       location: file
       detail: 'unsupported colored tiling pattern (PatternType 1): using current color'
     - direction: ps_to_svg
-      feature: makepattern
+      feature: setpattern
       kind: dropped
       location: file
-      detail: unhandled operator
-    - direction: ps_to_svg
-      feature: operand
-      kind: approximated
-      location: file
-      detail: operand not statically known; using 0
-    - direction: ps_to_svg
-      feature: setpattern
-      kind: approximated
-      location: file
-      detail: 'unsupported pattern: using current color'
+      detail: 'unsupported colored tiling pattern (PatternType 1): using current color'
     summary:
-      dropped: 5
-      approximated: 3
+      dropped: 3
+      approximated: 2
 ps2svg/file.ps:
   status: ok
   ledger:

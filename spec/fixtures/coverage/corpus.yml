@@ -84,7 +84,6 @@ fixtures:
       MyPattern: 1
       h: 3
       image: 1
-      makepattern: 2
       pat1: 1
       pdict: 2
       w: 3
@@ -1020,7 +1019,6 @@ totals:
       image: 2
       initgraphics: 1
       languagelevel: 1
-      makepattern: 2
       mydict: 1
       pat1: 1
       pdict: 2

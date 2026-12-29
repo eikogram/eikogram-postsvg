@@ -88,8 +88,8 @@ module Eikogram
         id
       end
 
-      def register_linear_gradient(stops:, x1:, y1:, x2:, y2:, user_space: false)
-        sig = gradient_signature("linear", stops, [x1, y1, x2, y2, user_space ? 1 : 0])
+      def register_linear_gradient(stops:, x1:, y1:, x2:, y2:, user_space: false, transform: nil)
+        sig = gradient_signature("linear", stops, [x1, y1, x2, y2, user_space ? 1 : 0], transform)
         return @gradients[sig] if @gradients.key?(sig)
 
         id = "#{GRADIENT_PREFIX}#{@next_gradient_id}"
@@ -97,6 +97,7 @@ module Eikogram
         @gradients[sig] = id
         @defs_buffer << %(<linearGradient id="#{id}" )
         @defs_buffer << %(gradientUnits="userSpaceOnUse" ) if user_space
+        @defs_buffer << %(gradientTransform="#{escape(transform)}" ) if transform
         @defs_buffer << %(x1="#{num(x1)}" y1="#{num(y1)}" )
         @defs_buffer << %(x2="#{num(x2)}" y2="#{num(y2)}">\n)
         stops.each do |stop|
@@ -110,10 +111,10 @@ module Eikogram
       end
 
       def register_radial_gradient(stops:, cx:, cy:, r:, fx: nil, fy: nil, fr: 0,
-                                   user_space: false)
+                                   user_space: false, transform: nil)
         fx ||= cx
         fy ||= cy
-        sig = gradient_signature("radial", stops, [cx, cy, r, fx, fy, fr, user_space ? 1 : 0])
+        sig = gradient_signature("radial", stops, [cx, cy, r, fx, fy, fr, user_space ? 1 : 0], transform)
         return @gradients[sig] if @gradients.key?(sig)
 
         id = "#{GRADIENT_PREFIX}#{@next_gradient_id}"
@@ -121,6 +122,7 @@ module Eikogram
         @gradients[sig] = id
         @defs_buffer << %(<radialGradient id="#{id}" )
         @defs_buffer << %(gradientUnits="userSpaceOnUse" ) if user_space
+        @defs_buffer << %(gradientTransform="#{escape(transform)}" ) if transform
         @defs_buffer << %(fr="#{num(fr)}" ) unless fr.zero?
         @defs_buffer << %(cx="#{num(cx)}" cy="#{num(cy)}" r="#{num(r)}" )
         @defs_buffer << %(fx="#{num(fx)}" fy="#{num(fy)}">\n)
@@ -362,9 +364,9 @@ module Eikogram
         %( fill="#{color_attr(color)}")
       end
 
-      def gradient_signature(kind, stops, coords)
+      def gradient_signature(kind, stops, coords, transform)
         stops_str = stops.map { |s| "#{s[:offset]}:#{color_attr(s[:color])}" }.join(",")
-        "#{kind}|#{stops_str}|#{coords.map { |c| num(c) }.join(',')}"
+        "#{kind}|#{stops_str}|#{coords.map { |c| num(c) }.join(',')}|#{transform}"
       end
 
       def escape(text)
