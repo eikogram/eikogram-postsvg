@@ -8,7 +8,6 @@ module Eikogram
         module Shading
           Pattern = Struct.new(:dictionary, :matrix)
           PatternGradient = Struct.new(:type, :coords, :stops, :matrix)
-          private_constant :PatternGradient
 
           def visit_makepattern(_op, _ctx)
             matrix = pattern_matrix

@@ -48,6 +48,21 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
     expect(ledger.entries).to be_empty
   end
 
+  it "shears the path while keeping the axial gradient horizontal on the page" do
+    svg, ledger = render(<<~PS)
+      << /PatternType 2 /Shading #{axial} >> matrix makepattern setpattern
+      [1 0 1 1 0 0] concat #{fill}
+    PS
+
+    expect(svg).to include('gradientTransform="matrix(1.0 0.0 -1.0 1.0 0.0 0.0)"')
+    expect(svg).to include(<<~SVG)
+      <g transform="matrix(1 0 1 1 0 0)">
+      <path d="M 0 0 L 20 0 L 20 20 Z" fill="url(#grad1)" />
+      </g>
+    SVG
+    expect(ledger.entries).to be_empty
+  end
+
   it "anchors a reused pattern to its creation CTM across fill and stroke" do
     svg, ledger = render(<<~PS)
       /Pattern setcolorspace
