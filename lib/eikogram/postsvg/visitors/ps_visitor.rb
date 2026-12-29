@@ -20,7 +20,7 @@ module Eikogram
 
         # Route these through the runtime stack even when the parser
         # supplies an UnknownOperator instead of a typed operator.
-        RUNTIME_KEYWORDS = %w[setcolorspace setcolor setpattern shfill].freeze
+        RUNTIME_KEYWORDS = %w[setcolorspace setcolor makepattern setpattern shfill].freeze
 
         autoload :Stack, "eikogram/postsvg/visitors/ps_visitor/stack"
         autoload :Arithmetic, "eikogram/postsvg/visitors/ps_visitor/arithmetic"

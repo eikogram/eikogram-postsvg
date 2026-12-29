@@ -43,7 +43,7 @@ module Eikogram
           end
 
           def runtime_definition?(op)
-            op.key.is_a?(Model::Computed) || @stack.last.is_a?(Font::FontRef) ||
+            op.key.is_a?(Model::Computed) || @stack.last.is_a?(Font::FontRef) || @stack.last.is_a?(Shading::Pattern) ||
               (op.value.is_a?(Model::Computed) && @stack[-2].equal?(op.key)) ||
               (encoding_assignment?(@stack[-2]) && Encodings::TABLES.key?(@stack.last))
           end

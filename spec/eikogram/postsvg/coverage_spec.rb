@@ -10,6 +10,12 @@ RSpec.describe Eikogram::Postsvg::Coverage do
     expect(described_class.new.to_yaml.b).to eq(pinned)
   end
 
+  it "pins makepattern to the shading visitor that handles it" do
+    operators = YAML.safe_load(pinned).fetch("ps_operators").fetch("keywords")
+
+    expect(operators.fetch("makepattern")).to eq("visit_makepattern")
+  end
+
   it "reports handled and total counts per category" do
     report = described_class.new.to_h
 

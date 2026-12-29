@@ -5,7 +5,7 @@ dsc_comments:
   - "%%HiResBoundingBox"
   total: 2
 ps_operators:
-  handled: 127
+  handled: 128
   total: 160
   keywords:
     ISOLatin1Encoding:
@@ -94,7 +94,7 @@ ps_operators:
     log: visit_log
     loop: visit_loop
     lt: visit_lt
-    makepattern:
+    makepattern: visit_makepattern
     matrix: visit_matrix
     maxlength: visit_maxlength
     mod: visit_mod
