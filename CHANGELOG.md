@@ -2,7 +2,7 @@
 
 All notable changes to Eikogram::Postsvg will be documented in this file.
 
-## [Unreleased]
+## [0.3.4] — 2026-12-31
 
 ### Changed
 
