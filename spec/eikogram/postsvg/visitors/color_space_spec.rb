@@ -9,7 +9,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
   # ledger, so each example sees only its color-space entries.
   def render(source)
     header = source.include?("%%BoundingBox") ? "" : "%!PS-Adobe-3.0\n%%BoundingBox: 0 0 200 200\n"
-    Eikogram::Postsvg::Renderer.call_with_ledger(Eikogram::Postscript::Source.parse(header + source))
+    Eikogram::Postsvg::Renderer.call_with_ledger(Eikogram::Ps::Source.parse(header + source))
   end
 
   %w[shfill setcolorspace setcolor setpattern].each do |keyword|
@@ -39,11 +39,11 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
   it "also consumes runtime operands when both keywords arrive as unknown operators" do
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
     visitor.stack << "/DeviceRGB"
-    Eikogram::Postscript::Model::UnknownOperator.new(keyword: "setcolorspace").accept(visitor, nil)
+    Eikogram::Ps::Model::UnknownOperator.new(keyword: "setcolorspace").accept(visitor, nil)
     visitor.stack.push(1, 0, 0)
-    Eikogram::Postscript::Model::UnknownOperator.new(keyword: "setcolor").accept(visitor, nil)
+    Eikogram::Ps::Model::UnknownOperator.new(keyword: "setcolor").accept(visitor, nil)
 
-    expect(visitor.graphics.current.fill_color).to eq(Eikogram::Postscript::Color.rgb(1, 0, 0))
+    expect(visitor.graphics.current.fill_color).to eq(Eikogram::Ps::Color.rgb(1, 0, 0))
     expect(visitor.stack).to be_empty
     expect(visitor.ledger.entries).to be_empty
   end
@@ -85,7 +85,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
   ["/UnknownSpace", "[/Indexed /UnknownSpace 1 <00ff>]", "[/Indexed /UnknownSpace 1 { pop 1 }]"].each do |space|
     it "consumes exactly one operand per setcolor in #{space}" do
       visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
-      visitor.visit_program(Eikogram::Postscript::Source.parse("42 #{space} setcolorspace 1 setcolor 0 setcolor"))
+      visitor.visit_program(Eikogram::Ps::Source.parse("42 #{space} setcolorspace 1 setcolor 0 setcolor"))
 
       expect(visitor.stack).to eq([42])
     end
@@ -385,7 +385,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Color do # rubocop:disabl
   }.each do |family, prefix|
     it "consumes every #{family} component in setcolor" do
       visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: Eikogram::Postsvg::SvgBuilder.new)
-      visitor.visit_program(Eikogram::Postscript::Source.parse(prefix))
+      visitor.visit_program(Eikogram::Ps::Source.parse(prefix))
 
       expect(visitor.stack).to eq([30, 30])
       expect(visitor.ledger.entries).to contain_exactly(

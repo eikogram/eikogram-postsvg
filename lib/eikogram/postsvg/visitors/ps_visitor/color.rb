@@ -40,7 +40,7 @@ module Eikogram
             if (unknown = unknown_color_family(space))
               @ledger.record(direction: :ps_to_svg, feature: "setcolorspace", kind: :dropped,
                              detail: "unsupported color space #{unknown}: using black")
-              return set_paint(Eikogram::Postscript::Color::BLACK, color_space: space)
+              return set_paint(Eikogram::Ps::Color::BLACK, color_space: space)
             end
 
             case color_family(space)
@@ -48,7 +48,7 @@ module Eikogram
             when "Indexed", "Separation", "DeviceN"
               initial = Array.new(component_count(space)) { color_family(space) == "Indexed" ? 0 : 1.0 }
               set_paint(space_color(space, initial, "setcolorspace"), color_space: space)
-            else set_paint(Eikogram::Postscript::Color::BLACK, color_space: space)
+            else set_paint(Eikogram::Ps::Color::BLACK, color_space: space)
             end
           end
 
@@ -68,12 +68,12 @@ module Eikogram
           end
 
           def visit_setgray(op, _ctx)
-            color = Eikogram::Postscript::Color.gray(op.gray.to_f)
+            color = Eikogram::Ps::Color.gray(op.gray.to_f)
             set_paint(color, color_space: "DeviceGray")
           end
 
           def visit_setrgbcolor(op, _ctx)
-            color = Eikogram::Postscript::Color.rgb(op.red.to_f, op.green.to_f,
+            color = Eikogram::Ps::Color.rgb(op.red.to_f, op.green.to_f,
                                                     op.blue.to_f)
             set_paint(color, color_space: "DeviceRGB")
           end
@@ -159,7 +159,7 @@ module Eikogram
             method, arity = DEVICE_COLORS.fetch(family)
             record_color_loss("DeviceCMYK", CMYK_DETAIL) if family == "DeviceCMYK"
             values = Array.new(arity) { |index| components[index].to_f.clamp(0, 1) }
-            Eikogram::Postscript::Color.public_send(method, *values)
+            Eikogram::Ps::Color.public_send(method, *values)
           end
 
           def indexed_color(space, index, feature, record_tint)
@@ -197,7 +197,7 @@ module Eikogram
             tints = components.map { |value| value.clamp(0, 1) }
             if names == ["All"]
               record_color_loss(feature, "#{label}: using inverse gray") if record_tint
-              return Eikogram::Postscript::Color.gray(1 - tints.first)
+              return Eikogram::Ps::Color.gray(1 - tints.first)
             end
 
             alternate_color(space, tints, label, feature, record_tint)
@@ -217,12 +217,12 @@ module Eikogram
 
           def unsupported_tint(space, label, feature, record_tint)
             @failed_tint_spaces ||= {}
-            return Eikogram::Postscript::Color::BLACK if !record_tint && @failed_tint_spaces[space]
+            return Eikogram::Ps::Color::BLACK if !record_tint && @failed_tint_spaces[space]
 
             @failed_tint_spaces[space] = record_tint ? :initial : :subsequent
             @ledger.record(direction: :ps_to_svg, feature: feature, kind: :dropped,
                            detail: "unsupported tint transform for #{label}: using black")
-            Eikogram::Postscript::Color::BLACK
+            Eikogram::Ps::Color::BLACK
           end
 
           # Colorant names may be names or strings, e.g. /Spot or (Spot).
@@ -236,7 +236,7 @@ module Eikogram
 
             result = run_color_procedure(procedure, inputs)
             result if valid_components?(result, count)
-          rescue StandardError, Eikogram::Postscript::ExitSignal, Eikogram::Postscript::QuitSignal
+          rescue StandardError, Eikogram::Ps::ExitSignal, Eikogram::Ps::QuitSignal
             # A malformed procedure can also fail inside a Ruby numeric or
             # collection operation. Report only the enclosing color fallback.
             nil
@@ -295,7 +295,7 @@ module Eikogram
 
           def unsupported_paint(feature, label, fallback)
             record_color_loss(feature, "unsupported #{label}: using #{fallback}")
-            fallback == "black" ? Eikogram::Postscript::Color::BLACK : @graphics.current.fill_color
+            fallback == "black" ? Eikogram::Ps::Color::BLACK : @graphics.current.fill_color
           end
 
           def record_color_loss(feature, detail)
@@ -322,7 +322,7 @@ module Eikogram
               when 4 then [t, p, v]
               else        [v, p, q]
               end
-            Eikogram::Postscript::Color.rgb(r, g, b)
+            Eikogram::Ps::Color.rgb(r, g, b)
           end
         end
       end

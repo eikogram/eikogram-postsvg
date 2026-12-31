@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require "eikogram-postscript"
+require "eikogram-ps"
 require "parslet"
 require "thor"
 require "leptris"
@@ -13,30 +13,30 @@ module Eikogram
     autoload :Context, "eikogram/postsvg/context"
 
     # ============================================================
-    # Posts created and managed by the +eikogram-postscript+ gem.
+    # Posts created and managed by the +eikogram-ps+ gem.
     # ============================================================
     #
-    # `eikogram-postscript` owns PS source parsing, the typed PS domain model,
+    # `eikogram-ps` owns PS source parsing, the typed PS domain model,
     # and the PS source serializer. The `Postscript` namespace is the
     # canonical location; the aliases below keep existing user code
     # working during the transition (deprecated, will be removed at
     # postsvg 1.0).
     #
-    # If you maintain postsvg, prefer `Eikogram::Postscript::*` in new code.
+    # If you maintain postsvg, prefer `Eikogram::Ps::*` in new code.
 
-    Source       = Eikogram::Postscript::Source
-    Model        = Eikogram::Postscript::Model
-    Serializer   = Eikogram::Postscript::Serializer
-    Matrix       = Eikogram::Postscript::Matrix
-    Color        = Eikogram::Postscript::Color
-    FormatNumber = Eikogram::Postscript::FormatNumber
+    Source       = Eikogram::Ps::Source
+    Model        = Eikogram::Ps::Model
+    Serializer   = Eikogram::Ps::Serializer
+    Matrix       = Eikogram::Ps::Matrix
+    Color        = Eikogram::Ps::Color
+    FormatNumber = Eikogram::Ps::FormatNumber
 
     # ============================================================
     # Errors.
     # ============================================================
     #
     # `postsvg/errors` owns the whole hierarchy and is the ONLY file that
-    # declares a Eikogram::Postsvg error: the PS-side names alias their +eikogram-postscript+
+    # declares a Eikogram::Postsvg error: the PS-side names alias their +eikogram-ps+
     # owners (whose superclass is fixed there), and the SVG-side classes are
     # defined in that file. Declaring any of them in a second place is what
     # made `Eikogram::Postsvg::Error` unloadable (`TypeError: superclass mismatch`).
@@ -111,7 +111,7 @@ module Eikogram
       # conversion recorded. +strict:+ is accepted and ignored here: the
       # ledger is returned for the caller to inspect.
       def to_svg_with_ledger(source, **options)
-        program = Eikogram::Postscript::Source.parse(source)
+        program = Eikogram::Ps::Source.parse(source)
         Renderer.call_with_ledger(program, Options.new(**conversion_options(options)))
       end
 

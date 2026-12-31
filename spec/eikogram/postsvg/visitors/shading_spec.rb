@@ -19,7 +19,7 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
   end
 
   def render(source)
-    program = Eikogram::Postscript::Source.parse("%!PS\n%%BoundingBox: 0 0 100 100\n#{source}")
+    program = Eikogram::Ps::Source.parse("%!PS\n%%BoundingBox: 0 0 100 100\n#{source}")
     Eikogram::Postsvg::Renderer.call_with_ledger(program)
   end
 
@@ -304,10 +304,10 @@ RSpec.describe Eikogram::Postsvg::Visitors::PsVisitor::Shading do # rubocop:disa
     builder = Eikogram::Postsvg::SvgBuilder.new
     builder.open_svg(viewbox: "0 0 100 100", width: 100, height: 100)
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: builder)
-    shading = Eikogram::Postscript::Source.parse(axial).body.first
+    shading = Eikogram::Ps::Source.parse(axial).body.first
     visitor.stack.push(42, { "PatternType" => 2, "Shading" => shading }, shading)
     %w[shfill setpattern].each do |keyword|
-      Eikogram::Postscript::Model::UnknownOperator.new(keyword: keyword).accept(visitor, nil)
+      Eikogram::Ps::Model::UnknownOperator.new(keyword: keyword).accept(visitor, nil)
     end
     builder.close_svg
 

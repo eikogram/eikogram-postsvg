@@ -43,7 +43,7 @@ RSpec.describe Eikogram::Postsvg::Coverage do
 
   it "keeps canonical SVG bytes when counting is enabled" do
     path = "ps2svg/new_tests/12_full_feature_test.ps"
-    program = Eikogram::Postscript::Source.parse(read_fixture(path))
+    program = Eikogram::Ps::Source.parse(read_fixture(path))
     renderer = Eikogram::Postsvg::Renderer.new(program, Eikogram::Postsvg::Options.new)
     renderer.visitor.operator_counts = Hash.new(0)
     renderer.visitor.unknown_counts = Hash.new(0)

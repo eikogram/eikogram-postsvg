@@ -10,14 +10,14 @@ RSpec.describe "round-trip emitted PostScript goldens" do # rubocop:disable RSpe
   # exactly below, so the goldens pin the emitted program rather than the
   # version that emitted it.
   let(:title_line) { /^(%%Title: Translated by Eikogram::Postsvg ).*$/ }
-  # The Creator line names the `eikogram-postscript` gem that serializes the
+  # The Creator line names the `eikogram-ps` gem that serializes the
   # program. That dependency is resolved fresh on every CI run (`~> 0.2` in the
-  # gemspec, no committed lock), but since eikogram-postscript-ruby#77 its
+  # gemspec, no committed lock), but since eikogram-ps-ruby#77 its
   # default creator is version-free, so the line is stable across dependency
   # bumps and is pinned verbatim by the byte comparison. Asserting it separately
   # keeps a reintroduced version from surfacing as an opaque whole-file diff.
   let(:creator_line) { /^%%Creator: #{Regexp.escape(creator)}$/ }
-  let(:creator) { Eikogram::Postscript::Serializer::DEFAULT_CREATOR }
+  let(:creator) { Eikogram::Ps::Serializer::DEFAULT_CREATOR }
 
   # The version line is stripped for the byte comparison and asserted exactly
   # below, so the goldens pin the emitted program rather than the version that

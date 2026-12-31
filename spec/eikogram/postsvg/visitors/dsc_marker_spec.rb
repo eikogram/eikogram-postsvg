@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-# eikogram-postscript keeps body DSC comments (%%Page:, %%Trailer, ...) in
+# eikogram-ps keeps body DSC comments (%%Page:, %%Trailer, ...) in
 # Model::Program#body as Model::Program::DSCMarker records so that it can
 # serialize them back losslessly. They are comments: the renderer must walk
 # past them instead of dispatching them.
@@ -21,19 +21,19 @@ RSpec.describe "Body DSC markers" do # rubocop:disable RSpec/DescribeClass
     PS
   end
   let(:marker_classes) do
-    [Eikogram::Postscript::Model::Program::Page,
-     Eikogram::Postscript::Model::Program::Section]
+    [Eikogram::Ps::Model::Program::Page,
+     Eikogram::Ps::Model::Program::Section]
   end
 
   def visitor_for(source)
     builder = Eikogram::Postsvg::SvgBuilder.new
     visitor = Eikogram::Postsvg::Visitors::PsVisitor.new(builder: builder)
-    [visitor, Eikogram::Postscript::Source.parse(source)]
+    [visitor, Eikogram::Ps::Source.parse(source)]
   end
 
   it "parses Page and Section body comments into DSC markers" do
-    program = Eikogram::Postscript::Source.parse(marked)
-    markers = program.body.grep(Eikogram::Postscript::Model::Program::DSCMarker)
+    program = Eikogram::Ps::Source.parse(marked)
+    markers = program.body.grep(Eikogram::Ps::Model::Program::DSCMarker)
 
     expect(markers.map(&:class)).to match_array(marker_classes)
   end
@@ -75,10 +75,10 @@ RSpec.describe "Body DSC markers" do # rubocop:disable RSpec/DescribeClass
       currentdict end /NewF exch definefont pop
       /NewF findfont 14 scalefont setfont 1 2 moveto <E9> show
     PS
-    program = Eikogram::Postscript::Source.parse(body)
+    program = Eikogram::Ps::Source.parse(body)
     copy_body = program.body.find do |node|
-      node.is_a?(Eikogram::Postscript::Model::Literals::Procedure) &&
-        node.body.any?(Eikogram::Postscript::Model::Program::DSCMarker)
+      node.is_a?(Eikogram::Ps::Model::Literals::Procedure) &&
+        node.body.any?(Eikogram::Ps::Model::Program::DSCMarker)
     end
 
     expect(copy_body).not_to be_nil

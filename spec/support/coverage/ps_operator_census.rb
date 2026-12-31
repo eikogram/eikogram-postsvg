@@ -13,8 +13,8 @@ module Coverage
     end
 
     def handlers
-      Eikogram::Postscript::Model::Operators.load_all!
-      Eikogram::Postscript::Model::Operators.keywords.sort.to_h do |name|
+      Eikogram::Ps::Model::Operators.load_all!
+      Eikogram::Ps::Model::Operators.keywords.sort.to_h do |name|
         [name, Eikogram::Postsvg::Visitors::PsVisitor.public_method_defined?("visit_#{name}")]
       end
     end
