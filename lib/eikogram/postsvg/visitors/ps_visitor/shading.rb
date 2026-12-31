@@ -131,12 +131,12 @@ module Eikogram
 
           def flat_fallback(feature, label)
             paint = @graphics.current.fill_color
-            if paint.is_a?(Eikogram::Postscript::Color)
+            if paint.is_a?(Eikogram::Ps::Color)
               drop_color_operator(feature, "unsupported #{label}: using current color")
               paint
             else
               drop_color_operator(feature, "unsupported #{label}: using black")
-              Eikogram::Postscript::Color::BLACK
+              Eikogram::Ps::Color::BLACK
             end
           end
 
@@ -235,7 +235,7 @@ module Eikogram
 
           # Inside a literal array, true is a Boolean::True operator node.
           def extend_flag?(flag)
-            flag == true || flag.is_a?(Eikogram::Postscript::Model::Operators::Boolean::True)
+            flag == true || flag.is_a?(Eikogram::Ps::Model::Operators::Boolean::True)
           end
 
           def shading_domain(shading)

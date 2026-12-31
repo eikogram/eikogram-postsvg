@@ -4,6 +4,12 @@ All notable changes to Eikogram::Postsvg will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+
+* Depend on `eikogram-ps` (renamed from `eikogram-postscript`): the
+  PostScript model namespace is `Eikogram::Ps` and the require path is
+  `eikogram/ps`.
+
 ## [0.3.3] — 2026-12-26
 
 ### Fixed — 2026-12-26

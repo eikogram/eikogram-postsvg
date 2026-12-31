@@ -74,7 +74,7 @@ module Eikogram
         # Visit a Program body.
         def visit_program(program)
           execute_nodes(program.body)
-        rescue Eikogram::Postscript::ExitSignal
+        rescue Eikogram::Ps::ExitSignal
           raise RenderError, "exit outside a loop"
         end
 
